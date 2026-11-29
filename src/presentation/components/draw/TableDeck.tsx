@@ -5,11 +5,7 @@ import { CardWheelView } from "@/presentation/components/draw/CardWheelView";
 import { DeckStack } from "@/presentation/components/draw/DeckStack";
 import type { HoldHandlers } from "@/presentation/components/draw/useHoldToShuffle";
 import { TableVortex } from "@/presentation/components/draw/TableVortex";
-import {
-  PILE_CENTER,
-  VORTEX_LIFT_SPAN_MS,
-  VORTEX_RITUAL_MS,
-} from "@/presentation/components/draw/tableVortex";
+import { PILE_CENTER } from "@/presentation/components/draw/tableVortex";
 import type { CSSProperties } from "react";
 
 interface TableDeckProps {
@@ -21,6 +17,8 @@ interface TableDeckProps {
   readonly shuffling: boolean;
   readonly holding: boolean;
   readonly gathering: boolean;
+  /** Let go before the whirl was complete: the rest plays faster. */
+  readonly hurried: boolean;
   readonly washSeed: number;
   /** Set while the pile lies on the wheel to choose from. */
   readonly fan?: CardFan;
@@ -42,9 +40,9 @@ interface TableDeckProps {
 }
 
 /**
- * Everything the deck does, on the table itself: the pack in the middle, the
- * vortex it rises into while held, and the wheel along the bottom edge to
- * choose from. It sits above the positions but outside the zoomed canvas, so it
+ * Everything the deck does, on the table itself: the pack in the middle, kept
+ * out of sight so the page opens blank, the star vortex that brings the cards
+ * while the table is held, and the wheel along the bottom edge to choose from. It sits above the positions but outside the zoomed canvas, so it
  * stays in place while the table is zoomed or panned.
  */
 export function TableDeck({
@@ -52,6 +50,7 @@ export function TableDeck({
   shuffling,
   holding,
   gathering,
+  hurried,
   washSeed,
   fan,
   fanReady,
@@ -72,8 +71,6 @@ export function TableDeck({
     "--table-pile-x": PILE_CENTER.x,
     "--table-pile-y": PILE_CENTER.y,
     "--slot-w": `${cardWidth}cqw`,
-    "--vortex-ritual": `${VORTEX_RITUAL_MS}ms`,
-    "--vortex-lift-span": `${VORTEX_LIFT_SPAN_MS}ms`,
   } as CSSProperties;
   return (
     <div
@@ -117,6 +114,7 @@ export function TableDeck({
         <TableVortex
           seed={washSeed}
           gathering={gathering}
+          hurried={hurried}
           backUrl={airBackUrl}
         />
       )}
