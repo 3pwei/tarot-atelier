@@ -1,16 +1,16 @@
 /**
- * Renders the library's card faces and the card back into small WebP images.
+ * Renders the codex's card faces and the card back into small WebP images.
  *
  *   pnpm thumbnails
  *
  * It clears the manifest so the library draws its SVG art, builds the site,
- * opens it in Chrome and captures each standard card. Set
+ * opens the codex in Chrome and captures each standard card, alone on a stage. Set
  * THUMBNAIL_BROWSER_CHANNEL=chrome to use an installed Chrome instead of
  * Playwright's own browser. Commit the images and the manifest afterwards.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { chromium, type Page } from "@playwright/test";
+import { chromium, type Locator, type Page } from "@playwright/test";
 import { pngToWebp } from "../images/webp.ts";
 import { startExportServer } from "../site/exportServer.ts";
 import { run } from "../site/process.ts";
@@ -38,30 +38,66 @@ function writeManifest(manifest: ThumbnailManifest) {
   writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
-/** Lays the grid out at the capture width so every face has the same size. */
-async function fixCatalogWidth(page: Page) {
-  await page.addStyleTag({
-    content: `.card-grid { grid-template-columns: repeat(4, calc(${CAPTURE_CSS_WIDTH}px + 0.9rem)) !important; }
-      .catalog-card, .catalog-card[aria-pressed="true"] { transform: none !important; transition: none !important; }`,
-  });
+/** The codex's section tabs: every standard card is in one of them. */
+const SECTION_TAB = ".codex__tab";
+const CATALOG_CARD = ".codex__thumb[data-card-id]";
+const STAGE_ID = "thumbnail-stage";
+
+/**
+ * Lays one element's markup alone on a stage at the capture width, above
+ * the book, so neither the page's layout nor its clipping changes the image.
+ */
+async function stage(page: Page, markup: string): Promise<Locator> {
+  await page.evaluate(
+    ({ id, markup, width }) => {
+      document.getElementById(id)?.remove();
+      const holder = document.createElement("div");
+      holder.id = id;
+      holder.style.cssText = `position:fixed;left:0;top:0;width:${width}px;z-index:2147483647;`;
+      holder.innerHTML = markup;
+      document.body.append(holder);
+    },
+    { id: STAGE_ID, markup, width: CAPTURE_CSS_WIDTH },
+  );
+  return page.locator(`#${STAGE_ID} > *`);
 }
 
-/** The top card of the deck, drawn at the capture width and at half of it. */
+async function shoot(
+  page: Page,
+  subject: Locator,
+  inset: number,
+): Promise<{
+  readonly png: Buffer;
+  readonly width: number;
+  readonly height: number;
+}> {
+  const box = await subject.boundingBox();
+  if (!box) throw new Error("The staged card has no size; check its markup.");
+  const clip = {
+    x: box.x + inset,
+    y: box.y + inset,
+    width: box.width - inset * 2,
+    height: box.height - inset * 2,
+  };
+  const png = await page.screenshot({ clip, omitBackground: true });
+  return { png, width: clip.width, height: clip.height };
+}
+
+/** The card back, alone, at the capture width and at half of it. */
 async function captureBack(
   page: Page,
   outputDir: string,
 ): Promise<{ readonly back: string; readonly backSmall: string }> {
-  // Captured at rest: no hover tilt, riffle or edge depth of the pack.
-  await page.addStyleTag({
-    content: `.deck-stack { --deck-card-width: ${CAPTURE_CSS_WIDTH}px !important; }
-      .deck-stack__pile, .deck-stack__card { transform: none !important; transition: none !important; animation: none !important; }
-      .deck-stack__pile { box-shadow: none !important; }`,
-  });
-  const back = page.locator("[data-deck-top]");
-  await back.scrollIntoViewIfNeeded();
-  const box = await back.boundingBox();
-  if (!box) throw new Error("The deck's top card is not visible.");
-  const png = await page.screenshot({ clip: box });
+  await page.getByRole("button", { name: "牌背" }).click();
+  const markup = await page
+    .locator("[data-card-back-svg]")
+    .first()
+    .evaluate((svg) => svg.outerHTML);
+  const subject = await stage(
+    page,
+    `<div style="aspect-ratio:2/3;width:100%">${markup.replace("<svg", '<svg width="100%" height="100%"')}</div>`,
+  );
+  const { png } = await shoot(page, subject, 0);
   writeFileSync(path.join(outputDir, BACK_FILE_NAME), await toWebp(page, png));
   writeFileSync(
     path.join(outputDir, BACK_SMALL_FILE_NAME),
@@ -74,36 +110,31 @@ function toWebp(page: Page, png: Buffer, scale = 1): Promise<Buffer> {
   return pngToWebp(page, png, WEBP_QUALITY, scale);
 }
 
+/** Every face in the codex, section by section, each staged alone. */
 async function capture(page: Page, outputDir: string) {
   const cards: Record<string, string> = {};
   let size = { width: 0, height: 0 };
-  const ids = await page
-    .locator(".catalog-card[data-card-id]")
-    .evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("data-card-id") ?? ""),
+  const tabs = page.locator(SECTION_TAB);
+  for (let index = 0; index < (await tabs.count()); index += 1) {
+    await tabs.nth(index).click();
+    const faces = await page.locator(CATALOG_CARD).evaluateAll((elements) =>
+      elements.map((element) => ({
+        id: element.getAttribute("data-card-id") ?? "",
+        markup: element.querySelector(".card-artwork")?.outerHTML ?? "",
+      })),
     );
-  for (const id of ids) {
-    const art = page.locator(
-      `.catalog-card[data-card-id="${id}"] .card-artwork`,
-    );
-    await art.scrollIntoViewIfNeeded();
-    const box = await art.boundingBox();
-    if (!box) throw new Error(`Card ${id} is not visible in the library.`);
-    const png = await page.screenshot({
-      clip: {
-        x: box.x + BORDER_PX,
-        y: box.y + BORDER_PX,
-        width: box.width - BORDER_PX * 2,
-        height: box.height - BORDER_PX * 2,
-      },
-    });
-    const file = thumbnailFileName(id);
-    writeFileSync(path.join(outputDir, file), await toWebp(page, png));
-    cards[id] = file;
-    size = {
-      width: Math.round((box.width - BORDER_PX * 2) * CAPTURE_PIXEL_RATIO),
-      height: Math.round((box.height - BORDER_PX * 2) * CAPTURE_PIXEL_RATIO),
-    };
+    for (const { id, markup } of faces) {
+      if (!markup) throw new Error(`Card ${id} has no artwork in the codex.`);
+      const subject = await stage(page, markup);
+      const shot = await shoot(page, subject, BORDER_PX);
+      const file = thumbnailFileName(id);
+      writeFileSync(path.join(outputDir, file), await toWebp(page, shot.png));
+      cards[id] = file;
+      size = {
+        width: Math.round(shot.width * CAPTURE_PIXEL_RATIO),
+        height: Math.round(shot.height * CAPTURE_PIXEL_RATIO),
+      };
+    }
   }
   return { cards, size };
 }
@@ -125,10 +156,9 @@ async function main() {
       deviceScaleFactor: CAPTURE_PIXEL_RATIO,
       reducedMotion: "reduce",
     });
-    await page.goto(`http://127.0.0.1:${CAPTURE_PORT}/`);
+    await page.goto(`http://127.0.0.1:${CAPTURE_PORT}/#codex`);
     await page.evaluate(() => document.fonts.ready);
-    await fixCatalogWidth(page);
-    await page.mouse.move(0, 0);
+    await page.locator(CATALOG_CARD).first().waitFor();
     const { cards, size } = await capture(page, outputDir);
     const backs = await captureBack(page, outputDir);
     writeManifest({
