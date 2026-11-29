@@ -3,229 +3,220 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BOARD_HEIGHT_CQW } from "@/presentation/components/spread/boardGeometry";
 import {
+  AFTERIMAGES,
   HEAP_CENTER,
   HEAP_SCATTER,
+  LAST_WAVE_SPREAD_MS,
   PILE_CENTER,
+  releaseDelayMs,
+  ringCounts,
+  rotationOf,
   seededRandom,
   SETTLE,
-  VORTEX_LIFT_SPAN_MS,
-  VORTEX_JOIN_PHASE,
-  VORTEX_RITUAL_MS,
-  VORTEX_FIREFLY_COUNT,
-  VORTEX_FIREFLY_DELAY_MS,
-  VORTEX_SCATTER,
-  VORTEX_TIERS,
-  VORTEX_TILT,
-  VORTEX_CLIMB_MS,
-  VORTEX_OUTER_HOLD_MS,
-  VORTEX_DRAW_OUT_SHARE,
-  VORTEX_DRAW_OUT_SLOPE,
-  launchAt,
-  orbitStartMs,
-  rotationOf,
   shortestTurn,
-  vortexCards,
-  vortexFireflies,
+  STAR_ARRIVE_MS,
+  STAR_START_REACH,
+  STAR_TURN_MS,
+  TURN_JITTER_MS,
+  TURN_SPAN_MS,
+  TURN_START_DELAY_MS,
+  VORTEX_COMPLETE_MS,
+  VORTEX_HURRY_RATE,
+  VORTEX_RINGS,
+  VORTEX_SCATTER,
+  VORTEX_STAR_COUNT,
+  VORTEX_WAVES,
+  vortexStars,
+  waveOf,
+  WIND_SCRAP_COUNT,
+  windScraps,
+  ZOOM_FROM_SCALE,
+  ZOOM_MS,
+  ZOOM_START_MS,
 } from "@/presentation/components/draw/tableVortex";
 
-const cards = vortexCards(seededRandom(1));
+const stars = vortexStars(seededRandom(1));
 
-describe("the vortex", () => {
-  it("is a funnel: each ring lower, narrower and quicker than the one above", () => {
-    VORTEX_TIERS.slice(1).forEach((tier, index) => {
-      const above = VORTEX_TIERS[index]!;
-      expect(tier.y).toBeGreaterThan(above.y);
-      expect(tier.radius).toBeLessThan(above.radius);
-      expect(tier.turnMs).toBeLessThan(above.turnMs);
-      expect(tier.cardShare).toBeLessThan(above.cardShare);
+describe("the stars gathering", () => {
+  it("brings one star, then two, four, eight and then all the rest", () => {
+    expect(VORTEX_WAVES.map((wave) => wave.total)).toEqual([
+      1,
+      2,
+      4,
+      8,
+      VORTEX_STAR_COUNT,
+    ]);
+    expect(waveOf(0)).toBe(0);
+    expect(waveOf(1)).toBe(1);
+    expect([waveOf(2), waveOf(3)]).toEqual([2, 2]);
+    expect([waveOf(4), waveOf(7)]).toEqual([3, 3]);
+    expect([waveOf(8), waveOf(VORTEX_STAR_COUNT - 1)]).toEqual([4, 4]);
+  });
+
+  it("sends each wave before the one before it has arrived", () => {
+    VORTEX_WAVES.slice(1).forEach((wave, index) => {
+      const before = VORTEX_WAVES[index]!;
+      expect(wave.startMs).toBeGreaterThan(before.startMs);
+      expect(wave.startMs - before.startMs).toBeLessThan(STAR_ARRIVE_MS);
     });
   });
 
-  it("sends its widest ring past the table's edges, where cards vanish", () => {
-    const top = VORTEX_TIERS[0]!;
-    expect(PILE_CENTER.x + top.radius).toBeGreaterThan(100);
-    expect(PILE_CENTER.x - top.radius).toBeLessThan(0);
+  it("holds thirty-two stars, one for each card in the air", () => {
+    expect(stars).toHaveLength(VORTEX_STAR_COUNT);
+    expect(VORTEX_STAR_COUNT).toBe(32);
   });
 
-  it("keeps every ring's centre on the table, around the pile", () => {
-    for (const tier of VORTEX_TIERS) {
-      expect(tier.y).toBeGreaterThan(0);
-      expect(tier.y).toBeLessThan(100);
-    }
-  });
-
-  it("holds twenty cards once every card is in the air", () => {
-    expect(cards).toHaveLength(20);
-    VORTEX_TIERS.forEach((tier, index) => {
-      expect(cards.filter((card) => card.tier === index)).toHaveLength(
-        tier.cards,
+  it("sets each star off with its wave", () => {
+    stars.forEach((star, order) => {
+      const wave = VORTEX_WAVES[waveOf(order)]!;
+      expect(star.arriveMs).toBeGreaterThanOrEqual(wave.startMs);
+      expect(star.arriveMs).toBeLessThanOrEqual(
+        wave.startMs + LAST_WAVE_SPREAD_MS,
       );
     });
   });
 
-  it("launches cards one by one after the opening, then faster and faster, over a second and a half", () => {
-    const launches = cards.map((card) => card.launchMs);
-    expect(launches[0]).toBe(VORTEX_RITUAL_MS);
-    expect(launches.at(-1)).toBe(VORTEX_RITUAL_MS + VORTEX_LIFT_SPAN_MS);
-    const gaps = launches
-      .slice(1)
-      .map((launch, index) => launch - launches[index]!);
-    for (const gap of gaps) expect(gap).toBeGreaterThan(0);
-    gaps.slice(1).forEach((gap, index) => {
-      expect(gap).toBeLessThanOrEqual(gaps[index]! + 1);
-    });
-    expect(gaps[0]!).toBeGreaterThan(4 * gaps.at(-1)!);
+  it("starts every star past the page's edge, even before the view closes in", () => {
+    expect(STAR_START_REACH * ZOOM_FROM_SCALE).toBeGreaterThan(50);
   });
 
-  it("draws every card out up and to the right at about 45°, each at its own angle", () => {
-    for (const card of cards) {
-      expect(card.drawOutSlope).toBeGreaterThanOrEqual(
-        VORTEX_DRAW_OUT_SLOPE.least,
-      );
-      expect(card.drawOutSlope).toBeLessThanOrEqual(VORTEX_DRAW_OUT_SLOPE.most);
-    }
-    expect(VORTEX_DRAW_OUT_SLOPE.least).toBeLessThan(1);
-    expect(VORTEX_DRAW_OUT_SLOPE.most).toBeGreaterThan(1);
-    expect(
-      new Set(cards.map((card) => card.drawOutSlope)).size,
-    ).toBeGreaterThan(cards.length / 2);
+  it("fills the inner rings first, so the whirl grows out from its eye", () => {
+    const rings = stars.map((star) => star.ring);
+    expect(rings).toEqual([...rings].sort((a, b) => a - b));
+    expect(stars[0]!.ring).toBe(0);
   });
 
-  it("starts each card circling as soon as it is drawn out", () => {
-    expect(orbitStartMs(300)).toBe(
-      300 + Math.round(VORTEX_CLIMB_MS * VORTEX_DRAW_OUT_SHARE),
+  it("shares the stars out by each ring's weight, the outer rings holding more", () => {
+    const counts = ringCounts(VORTEX_STAR_COUNT);
+    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(
+      VORTEX_STAR_COUNT,
     );
-    expect(VORTEX_DRAW_OUT_SHARE).toBeLessThanOrEqual(0.3);
+    counts.slice(1).forEach((count, index) => {
+      expect(count).toBeGreaterThanOrEqual(counts[index]!);
+    });
   });
+});
 
-  it("spaces launches the same way for any number of cards", () => {
-    expect(launchAt(0, 1)).toBe(VORTEX_RITUAL_MS);
-    expect(launchAt(0, 5)).toBe(VORTEX_RITUAL_MS);
-    expect(launchAt(4, 5)).toBe(VORTEX_RITUAL_MS + VORTEX_LIFT_SPAN_MS);
-    expect(launchAt(2, 5) - VORTEX_RITUAL_MS).toBeGreaterThan(
-      VORTEX_LIFT_SPAN_MS / 2,
-    );
-  });
-
-  it("flings every card to the outer ring first, then draws it in to its own", () => {
-    const outer = VORTEX_TIERS[0]!;
-    for (const card of cards) {
-      const ring = VORTEX_TIERS[card.tier]!;
-      expect(card.drawInFrom).toBeCloseTo(outer.radius / ring.radius, 2);
-      expect(card.drawInRise).toBe(outer.y - ring.y);
-      expect(card.outerAirScale / card.airScale).toBeCloseTo(
-        outer.cardShare / ring.cardShare,
-        9,
-      );
-      expect(card.drawInMs).toBe(
-        card.launchMs + VORTEX_CLIMB_MS + VORTEX_OUTER_HOLD_MS,
-      );
-    }
-    const onOuter = cards.filter((card) => card.tier === 0);
-    for (const card of onOuter) {
-      expect(card.drawInFrom).toBe(1);
-      expect(card.drawInRise).toBe(0);
-    }
-  });
-
-  it("fills the rings together rather than one ring after another", () => {
-    const firstHalf = cards.slice(0, cards.length / 2);
-    VORTEX_TIERS.forEach((tier, index) => {
-      const early = firstHalf.filter((card) => card.tier === index).length;
-      expect(Math.abs(early - tier.cards / 2)).toBeLessThanOrEqual(1);
+describe("the whirl, seen from above", () => {
+  it("turns its inner rings fastest and every ring the same way", () => {
+    VORTEX_RINGS.slice(1).forEach((ring, index) => {
+      const inner = VORTEX_RINGS[index]!;
+      expect(ring.radius).toBeGreaterThan(inner.radius);
+      expect(ring.turnMs).toBeGreaterThan(inner.turnMs);
+      expect(ring.drift).toBeGreaterThan(inner.drift);
     });
   });
 
-  it("keeps cards in the air close to the pack's size", () => {
-    for (const card of cards) {
-      const share = VORTEX_TIERS[card.tier]!.cardShare;
-      expect(Math.abs(card.airScale / share - 1)).toBeLessThanOrEqual(
-        VORTEX_SCATTER.size,
-      );
-      expect(card.airScale).toBeGreaterThan(0.5);
-      expect(card.airScale).toBeLessThan(1.15);
-    }
-  });
-
-  it("scatters each card off its ring's path, within bounds", () => {
-    for (const card of cards) {
-      expect(Math.abs(card.radiusScale - 1)).toBeLessThanOrEqual(
-        VORTEX_SCATTER.radius,
-      );
-      expect(Math.abs(card.shiftX)).toBeLessThanOrEqual(VORTEX_SCATTER.shiftX);
-      expect(Math.abs(card.shiftY)).toBeLessThanOrEqual(VORTEX_SCATTER.shiftY);
-    }
-  });
-
-  it("turns and tips every card at angles of its own, and flips them out of step", () => {
-    for (const card of cards) {
-      expect(Math.abs(card.roll)).toBeLessThanOrEqual(VORTEX_SCATTER.rollDeg);
-      expect(card.tip).toBeGreaterThanOrEqual(VORTEX_SCATTER.shortest);
-      expect(card.tip).toBeLessThanOrEqual(1);
-      expect(card.flipPhase).toBeGreaterThanOrEqual(0);
-      expect(card.flipPhase).toBeLessThanOrEqual(1);
-    }
-    expect(new Set(cards.map((card) => card.flipPhase)).size).toBeGreaterThan(
-      cards.length / 2,
+  it("gusts forward only: the uneven turn never goes back", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "src/presentation/components/draw/vortex.css"),
+      "utf8",
     );
+    const block = /@keyframes vortex-gust \{([\s\S]*?)\n\}/u.exec(css)?.[1];
+    expect(block).toBeDefined();
+    const turns = [...block!.matchAll(/rotate\((-?[\d.]+)deg\)/gu)].map(
+      ([, degrees]) => Number(degrees),
+    );
+    expect(turns.length).toBeGreaterThan(2);
+    turns.slice(1).forEach((turn, index) => {
+      expect(turn).toBeGreaterThan(turns[index]!);
+    });
+    expect(turns.at(-1)! - turns[0]!).toBe(360);
+  });
+
+  it("keeps every card near its ring, unruly within limits", () => {
+    for (const star of stars) {
+      const ring = VORTEX_RINGS[star.ring]!;
+      expect(Math.abs(star.radius - ring.radius)).toBeLessThanOrEqual(
+        VORTEX_SCATTER.radius + 0.01,
+      );
+      expect(Math.abs(star.tilt)).toBeLessThanOrEqual(VORTEX_SCATTER.tiltDeg);
+      expect(star.narrow).toBeGreaterThanOrEqual(VORTEX_SCATTER.narrowest);
+      expect(star.narrow).toBeLessThanOrEqual(1);
+      expect(star.afterimages).toBeGreaterThanOrEqual(AFTERIMAGES.least);
+      expect(star.afterimages).toBeLessThanOrEqual(AFTERIMAGES.most);
+    }
+  });
+
+  it("turns the stars into cards one after another, in the order they came", () => {
+    const first = ZOOM_START_MS + TURN_START_DELAY_MS;
+    stars.forEach((star, order) => {
+      const inLine = first + (order / VORTEX_STAR_COUNT) * TURN_SPAN_MS;
+      expect(star.turnMs).toBeGreaterThanOrEqual(Math.round(inLine));
+      expect(star.turnMs).toBeLessThanOrEqual(
+        Math.round(inLine + TURN_JITTER_MS),
+      );
+    });
+  });
+
+  it("only closes in once every star is in place", () => {
+    const lastArrival = Math.max(
+      ...stars.map((star) => star.arriveMs + STAR_ARRIVE_MS),
+    );
+    expect(ZOOM_START_MS).toBeGreaterThanOrEqual(lastArrival - 50);
+  });
+
+  it("has every card turned before the view has closed in", () => {
+    const lastTurned = Math.max(
+      ...stars.map((star) => star.turnMs + STAR_TURN_MS),
+    );
+    expect(lastTurned).toBeLessThanOrEqual(ZOOM_START_MS + ZOOM_MS);
+    expect(VORTEX_COMPLETE_MS).toBe(ZOOM_START_MS + ZOOM_MS);
+  });
+
+  it("blows a few paper scraps off the page once the wind rises", () => {
+    const scraps = windScraps(seededRandom(3));
+    expect(scraps).toHaveLength(WIND_SCRAP_COUNT);
+    for (const scrap of scraps) {
+      expect(scrap.delayMs).toBeGreaterThan(ZOOM_START_MS);
+    }
+  });
+
+  it("looks the same for the same seed", () => {
+    expect(vortexStars(seededRandom(7))).toEqual(vortexStars(seededRandom(7)));
+  });
+});
+
+describe("letting go", () => {
+  it("brings the cards down at once once the whirl is complete", () => {
+    expect(releaseDelayMs(VORTEX_COMPLETE_MS)).toBe(0);
+    expect(releaseDelayMs(VORTEX_COMPLETE_MS + 5_000)).toBe(0);
+  });
+
+  it("plays the rest of the whirl faster when let go early", () => {
+    expect(releaseDelayMs(0)).toBe(
+      Math.ceil(VORTEX_COMPLETE_MS / VORTEX_HURRY_RATE),
+    );
+    expect(releaseDelayMs(VORTEX_COMPLETE_MS - 1_000)).toBe(
+      Math.ceil(1_000 / VORTEX_HURRY_RATE),
+    );
+    expect(VORTEX_HURRY_RATE).toBeGreaterThan(1);
   });
 
   it("lays every card flat near the table's middle, without swirling it", () => {
-    for (const card of cards) {
-      const reach = Math.hypot(card.spotX, card.spotY);
+    for (const star of stars) {
+      const reach = Math.hypot(star.spotX, star.spotY);
       expect(reach).toBeGreaterThanOrEqual(SETTLE.nearest - 1e-9);
       expect(reach).toBeLessThanOrEqual(SETTLE.furthest + 1e-9);
-      expect(card).not.toHaveProperty("swirl");
     }
   });
 
   it("gathers every card in a loose heap where the wheel opens, askew", () => {
     const heightShare = BOARD_HEIGHT_CQW / 100;
-    for (const card of cards) {
-      const x = card.heapShiftX + card.spotX;
-      const y = card.heapShiftY + card.spotY;
+    for (const star of stars) {
+      const x = star.heapShiftX + star.spotX;
+      const y = star.heapShiftY + star.spotY;
       expect(Math.abs(50 + x - HEAP_CENTER.x)).toBeLessThanOrEqual(
         HEAP_SCATTER.x + 1e-9,
       );
       expect(
         Math.abs(50 + y / heightShare - HEAP_CENTER.y),
       ).toBeLessThanOrEqual(HEAP_SCATTER.y + 1e-9);
-      expect(Math.abs(card.spotRoll + card.heapTurn)).toBeLessThanOrEqual(
+      expect(Math.abs(star.spotRoll + star.heapTurn)).toBeLessThanOrEqual(
         HEAP_SCATTER.rollDeg,
       );
     }
     expect(HEAP_CENTER.y).toBeGreaterThan(PILE_CENTER.y);
-  });
-
-  it("brings the lights up only once every card has left the pile", () => {
-    expect(VORTEX_FIREFLY_DELAY_MS).toBe(VORTEX_RITUAL_MS + 1_600);
-    expect(VORTEX_FIREFLY_DELAY_MS).toBeGreaterThan(
-      VORTEX_RITUAL_MS + VORTEX_LIFT_SPAN_MS,
-    );
-  });
-
-  it("sends a handful of soft lights round the rings with the cards", () => {
-    const lights = vortexFireflies(seededRandom(4));
-    expect(lights).toHaveLength(VORTEX_FIREFLY_COUNT);
-    expect(VORTEX_FIREFLY_COUNT).toBeGreaterThanOrEqual(5);
-    expect(VORTEX_FIREFLY_COUNT).toBeLessThanOrEqual(10);
-    for (const light of lights) {
-      const tier = VORTEX_TIERS[light.tier]!;
-      expect(light.offsetMs).toBeGreaterThanOrEqual(0);
-      expect(light.offsetMs).toBeLessThanOrEqual(tier.turnMs);
-      expect(light.radiusScale).toBeGreaterThanOrEqual(0.8);
-      expect(light.radiusScale).toBeLessThanOrEqual(1.15);
-    }
-    expect(new Set(lights.map((light) => light.tier)).size).toBe(
-      VORTEX_TIERS.length,
-    );
-  });
-
-  it("looks the same for the same seed", () => {
-    expect(vortexCards(seededRandom(7))).toEqual(vortexCards(seededRandom(7)));
-    expect(vortexFireflies(seededRandom(7))).toEqual(
-      vortexFireflies(seededRandom(7)),
-    );
   });
 });
 
@@ -249,34 +240,5 @@ describe("carrying a card's turn from the air to the table", () => {
     expect(shortestTurn(-190)).toBe(170);
     expect(shortestTurn(-350)).toBe(10);
     expect(shortestTurn(720 + 45)).toBe(45);
-  });
-});
-
-describe("the vortex-heading keyframes", () => {
-  it("follow the slope of a ring as flat as VORTEX_TILT, from where cards join it", () => {
-    const css = readFileSync(
-      resolve(process.cwd(), "src/presentation/components/draw/vortex.css"),
-      "utf8",
-    );
-    const block = /@keyframes vortex-heading \{([\s\S]*?)\n\}/u.exec(css)?.[1];
-    expect(block).toBeDefined();
-    const stops = [
-      ...block!.matchAll(
-        /([\d.]+)% \{\s*transform: rotate\((-?[\d.]+)deg\);/gu,
-      ),
-    ].map(([, at, degrees]) => ({
-      at: Number(at) / 100,
-      degrees: Number(degrees),
-    }));
-    expect(stops).toHaveLength(17);
-    for (const { at, degrees } of stops) {
-      const angle = 2 * Math.PI * (at + VORTEX_JOIN_PHASE);
-      // Moving round x = r·sin θ, y = tilt·r·cos θ; one full turn a lap.
-      const slope = Math.atan2(-VORTEX_TILT * Math.sin(angle), Math.cos(angle));
-      const expected = (slope * 180) / Math.PI;
-      expect(shortestTurn(degrees - expected)).toBeCloseTo(0, 0);
-    }
-    expect(stops[0]!.degrees).toBe(-360 * VORTEX_JOIN_PHASE);
-    expect(stops.at(-1)!.degrees - stops[0]!.degrees).toBe(-360);
   });
 });

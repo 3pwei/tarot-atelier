@@ -56,34 +56,16 @@
   height: 100%;
 }
 
-/* The pack stays in the middle while its cards fly off the top of it, and is
-   gone once the last of them has left. */
-.draw-experience[data-motion="animated"]
-  .table-deck[data-washing]
-  .table-deck__pack {
-  animation: pile-emptied 1ms linear
-    calc(var(--vortex-ritual) + var(--vortex-lift-span)) both;
-}
-
-/* Letting go sends the cards to a loose heap below, not back to the pack. */
-.draw-experience[data-motion="animated"]
-  .table-deck[data-gathering]
-  .table-deck__pack {
-  animation: none;
+/* The page opens blank: the pack is never shown. It stays in place, clear,
+   so the keyboard still holds it (its focus ring shows where), and stars
+   bring the cards when the table is held. */
+.table-deck__pack .deck-stack__pile > *,
+.table-deck__pack .deck-stack__pile::before {
   opacity: 0;
 }
 
-/* The pack thins as its cards leave: the deepest slice goes first and the
-   last just before the top card does. */
-.draw-experience[data-motion="animated"]
-  .table-deck[data-washing]
-  .deck-stack__slice {
-  animation: pile-emptied 1ms linear
-    calc(
-      var(--vortex-ritual) + var(--vortex-lift-span) *
-        (1 - var(--slice) / var(--slices))
-    )
-    both;
+.table-deck__pack .deck-stack__pile:not(:focus-visible) {
+  box-shadow: none;
 }
 
 /* Its glow stays still while washing: a glow growing under the moving cards
@@ -99,10 +81,4 @@
 .draw-experience[data-phase="shuffling"] .spread-slot {
   opacity: 0.3;
   transition: opacity 300ms ease;
-}
-
-@keyframes pile-emptied {
-  to {
-    opacity: 0;
-  }
 }

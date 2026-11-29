@@ -19,7 +19,8 @@ export function useShuffleGestures<Gestures extends object>({
   readonly ready: boolean;
   readonly phase: DrawState;
   readonly onHold: () => void;
-  readonly onRelease: () => void;
+  /** They let go after holding for `heldMs`; a tap lets go at once. */
+  readonly onRelease: (heldMs: number) => void;
   readonly boardGestures: (options: GestureOptions) => Gestures;
 }) {
   const deckHold = useHoldToShuffle({ enabled: ready, onHold, onRelease });

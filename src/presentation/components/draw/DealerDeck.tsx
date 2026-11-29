@@ -14,11 +14,14 @@ export function DealerDeck({
   dealer,
   deckId,
   canShuffle,
+  hurried,
   hold,
 }: {
   readonly dealer: Dealer;
   readonly deckId: string;
   readonly canShuffle: boolean;
+  /** Let go before the whirl was complete: the rest plays faster. */
+  readonly hurried: boolean;
   readonly hold: HoldHandlers;
 }) {
   return (
@@ -27,6 +30,7 @@ export function DealerDeck({
       shuffling={dealer.phase === "shuffling"}
       holding={dealer.holding}
       gathering={dealer.gathering}
+      hurried={hurried}
       washSeed={dealer.washSeed}
       fan={dealer.fan}
       fanReady={dealer.fanReady}

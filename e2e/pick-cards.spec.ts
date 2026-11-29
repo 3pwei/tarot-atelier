@@ -70,30 +70,37 @@ function topCardWidth(page: Page): Promise<number> {
     .evaluate((node) => (node as HTMLElement).offsetWidth);
 }
 
-test("holding the deck lifts its cards into a vortex of cards the pack's size", async ({
+test("the page opens blank: the pack is there to hold but not shown", async ({
+  page,
+}) => {
+  const pile = deckPile(page);
+  await expect(pile).toBeAttached();
+  const shown = await pile.evaluate((node) =>
+    [...node.children].some(
+      (part) => Number(getComputedStyle(part).opacity) > 0,
+    ),
+  );
+  expect(shown).toBe(false);
+});
+
+test("holding the table calls up gold stars that turn into cards, then the wheel of the pack's size", async ({
   page,
 }) => {
   const at = await centreOf(deckPile(page));
   const packWidth = await topCardWidth(page);
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
-  const card = page.locator(".table-vortex__card").first();
-  await expect(card).toBeVisible();
-  // Each card swings across its ring and, inside that, up and down.
+  await expect(page.locator(".table-vortex__star").first()).toBeVisible();
+  await expect(page.locator(".table-vortex__card")).toHaveCount(32);
+  // Each star turns into its card edge-on.
   expect(
-    await card.evaluate(
-      (node) =>
-        `${getComputedStyle(node.parentElement!).animationName} ${getComputedStyle(node).animationName}`,
-    ),
-  ).toBe("vortex-across vortex-bob");
-  // Same deck, same card size: in the air as on the table.
-  const cardWidth = await page
-    .locator(".table-vortex__card")
-    .first()
-    .evaluate((node) => (node as HTMLElement).offsetWidth);
-  expect(Math.abs(cardWidth - packWidth)).toBeLessThanOrEqual(2);
+    await page
+      .locator(".table-vortex__unfold")
+      .first()
+      .evaluate((node) => getComputedStyle(node).animationName),
+  ).toBe("vortex-turn-in");
   await page.mouse.up();
-  await expect(fannedDeck(page)).toBeVisible();
+  await expect(fannedDeck(page)).toBeVisible({ timeout: 10_000 });
   const wheelCardWidth = await fannedDeck(page)
     .locator("[data-fan-slot]")
     .first()
@@ -145,64 +152,55 @@ test("a touch on the pack does not lift or enlarge its top card", async ({
   ).toBe("none");
 });
 
-test("cards lift off the pile a few at a time until twenty are in the air", async ({
+test("stars come in waves, one first and the rest in growing numbers, until thirty-two are in the air", async ({
   page,
 }) => {
   const pile = await centreOf(deckPile(page));
   await page.mouse.move(pile.x, pile.y);
   await page.mouse.down();
-  // A card is in the air once its climb from the pile has begun.
-  const airborne = () =>
+  // A star is on its way once its journey in from the page's edge has begun.
+  const coming = () =>
     page
-      .locator(".table-vortex__lift")
+      .locator(".table-vortex__reach")
       .evaluateAll(
-        (lifts) =>
-          lifts.filter((lift) =>
-            lift
+        (stars) =>
+          stars.filter((star) =>
+            star
               .getAnimations()
               .some(
-                (climb) =>
-                  (climb.effect?.getComputedTiming().progress ?? 0) > 0,
+                (way) => (way.effect?.getComputedTiming().progress ?? 0) > 0,
               ),
           ).length,
       );
-  await expect(page.locator(".table-vortex__card")).toHaveCount(20);
-  await expect(page.locator(".table-vortex__firefly")).toHaveCount(8);
-  const early = await airborne();
-  expect(early).toBeLessThan(20);
-  // Climbing cards show only their backs, and the lights wait for a full whirl.
-  const shown = (selector: string) =>
-    page
-      .locator(selector)
-      .evaluateAll((nodes) =>
-        nodes.some((node) => Number(getComputedStyle(node).opacity) > 0),
-      );
-  expect(await shown(".table-vortex__front")).toBe(false);
-  expect(await shown(".table-vortex__firefly-path")).toBe(false);
-  await expect.poll(airborne, { timeout: 8_000 }).toBe(20);
-  await expect
-    .poll(() => shown(".table-vortex__firefly-path"), { timeout: 8_000 })
-    .toBe(true);
+  await expect(page.locator(".table-vortex__star")).toHaveCount(32);
+  expect(await coming()).toBeLessThanOrEqual(2);
+  await expect.poll(coming, { timeout: 8_000 }).toBe(32);
   await page.mouse.up();
-  await expect(fannedDeck(page)).toBeVisible();
+  await expect(fannedDeck(page)).toBeVisible({ timeout: 10_000 });
 });
 
-test("a quick tap still floats every card down to the table, without swirling", async ({
+test("a quick tap plays the whole whirl faster, then floats every card down to the table", async ({
   page,
 }) => {
   await deckPile(page).click();
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".table-vortex__camera")
+          .evaluate((node) => node.getAnimations()[0]?.playbackRate ?? 0),
+      { timeout: 2_000 },
+    )
+    .toBeGreaterThan(1);
   const settled = page.locator(".table-vortex__settle .table-vortex__laid");
-  await expect(settled).toHaveCount(20);
-  // The circling lights belong to the air, not to the table.
-  await expect(page.locator(".table-vortex__firefly").first()).toBeHidden();
+  await expect(settled).toHaveCount(32, { timeout: 8_000 });
   expect(
     await page
       .locator(".table-vortex__spot")
       .first()
       .evaluate((node) => getComputedStyle(node).animationName),
   ).toBe("settle-land");
-  await expect(page.locator(".table-vortex__swirl")).toHaveCount(0);
-  await expect(fannedDeck(page)).toBeVisible();
+  await expect(fannedDeck(page)).toBeVisible({ timeout: 8_000 });
 });
 
 test("starting over from the laid-out wheel needs no confirmation", async ({

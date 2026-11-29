@@ -16,6 +16,7 @@ import type { Deck } from "@/domain/deck/deck";
 import { findPlacedCard, roundKeyOf } from "@/domain/spread/round";
 import type { Spread, SpreadPosition } from "@/domain/spread/types";
 import { DealerDeck } from "@/presentation/components/draw/DealerDeck";
+import { useVortexRelease } from "@/presentation/components/draw/useVortexRelease";
 import {
   ARRANGING_SLOT_WIDTH_CQW,
   slotWidthFor,
@@ -172,11 +173,16 @@ export function DrawExperience({
   });
   const abilities = tableAbilities(arrange.mode, dealer.layoutLocked);
   const shuffleReady = dealer.canShuffle && abilities.canPlay;
+  const vortexRelease = useVortexRelease({
+    motionMode,
+    onHold: dealer.hold,
+    onRelease: dealer.release,
+  });
   const shuffle = useShuffleGestures({
     ready: shuffleReady,
     phase: dealer.phase,
-    onHold: dealer.hold,
-    onRelease: dealer.release,
+    onHold: vortexRelease.hold,
+    onRelease: vortexRelease.release,
     boardGestures: viewport.gestureHandlers,
   });
   const reading = useReadingSession({
@@ -361,6 +367,7 @@ export function DrawExperience({
                         dealer={dealer}
                         deckId={deck.id}
                         canShuffle={shuffleReady}
+                        hurried={vortexRelease.hurried}
                         hold={shuffle.deckHold}
                       />
                     )

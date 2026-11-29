@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,27 +9,38 @@ import {
 } from "react";
 import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
 import {
-  PILE_CENTER,
+  AFTERIMAGES,
   rotationOf,
   seededRandom,
   shortestTurn,
-  VORTEX_CLIMB_MS,
-  VORTEX_DRAW_IN_MS,
-  VORTEX_RITUAL_MS,
-  orbitStartMs,
-  VORTEX_DRAW_OUT,
-  VORTEX_FIREFLY_DELAY_MS,
-  VORTEX_TIERS,
-  VORTEX_TILT,
-  vortexCards,
-  vortexFireflies,
+  STAR_ARRIVE_MS,
+  STAR_ARRIVE_TURN_DEG,
+  STAR_START_REACH,
+  STAR_TURN_MS,
+  VORTEX_CENTER,
+  VORTEX_HURRY_RATE,
+  VORTEX_RINGS,
+  VORTEX_WAVES,
+  vortexStars,
+  WIND_FROM_ZOOM_SHARE,
+  WIND_SCRAP_MS,
+  windScraps,
+  ZOOM_FROM_SCALE,
+  ZOOM_MS,
+  ZOOM_START_MS,
+  type VortexStar,
 } from "@/presentation/components/draw/tableVortex";
 
 interface TableVortexProps {
-  /** A new value scatters the cards and lights differently. */
+  /** A new value scatters the stars and cards differently. */
   readonly seed: number;
   /** True once the person has let go: the cards come down and gather. */
   readonly gathering: boolean;
+  /**
+   * True once the person has let go before the whirl was complete: the rest
+   * plays at `VORTEX_HURRY_RATE` times the speed before the cards come down.
+   */
+  readonly hurried: boolean;
   /** A small pre-rendered back for cards in the air. */
   readonly backUrl?: string;
 }
@@ -51,142 +61,205 @@ function CardBack({ backUrl }: { readonly backUrl?: string }) {
   );
 }
 
-/**
- * Cards whirling upward over the table while the deck is held. One after
- * another they leave the top of the pack and climb to the near side of their
- * ring, then circle on a path of their own, flipping over now and then to
- * show a plain gold front, with a few soft lights circling among them.
- * Letting go stops the whirl: every card floats down flat onto the middle of
- * the table, then they gather in a loose heap where the wheel opens; see
- * ADR 0005 for why the flips are flat.
- */
-export function TableVortex({ seed, gathering, backUrl }: TableVortexProps) {
-  const cards = useMemo(() => vortexCards(seededRandom(seed)), [seed]);
-  const fireflies = useMemo(
-    () => vortexFireflies(seededRandom(seed + 2)),
-    [seed],
+/** A knock as each wave sets off, then the wind's shaking until let go. */
+const KICK_MS = 260;
+const GALE_MS = 200;
+
+/** Timing the stylesheet reads, from the one source in `tableVortex.ts`. */
+function timingStyle(): CSSProperties {
+  const windFromMs = ZOOM_START_MS + ZOOM_MS * WIND_FROM_ZOOM_SHARE;
+  const shake = [
+    ...VORTEX_WAVES.map(
+      (wave) => `vortex-kick ${KICK_MS}ms linear ${wave.startMs}ms`,
+    ),
+    `vortex-gale ${GALE_MS}ms linear ${windFromMs}ms infinite`,
+  ].join(", ");
+  return {
+    "--shake-animation": shake,
+    "--vortex-x": VORTEX_CENTER.x,
+    "--vortex-y": VORTEX_CENTER.y,
+    "--arrive-duration": `${STAR_ARRIVE_MS}ms`,
+    "--arrive-turn": `${STAR_ARRIVE_TURN_DEG}deg`,
+    "--start-reach": STAR_START_REACH,
+    "--zoom-delay": `${ZOOM_START_MS}ms`,
+    "--zoom-duration": `${ZOOM_MS}ms`,
+    "--zoom-from": ZOOM_FROM_SCALE,
+    "--turn-duration": `${STAR_TURN_MS}ms`,
+    "--wind-delay": `${windFromMs}ms`,
+    "--scrap-duration": `${WIND_SCRAP_MS}ms`,
+    "--afterimage-step": AFTERIMAGES.step,
+  } as CSSProperties;
+}
+
+function starStyle(star: VortexStar): CSSProperties {
+  return {
+    "--angle": `${star.angle}deg`,
+    "--radius": star.radius,
+    "--arrive-delay": `${star.arriveMs}ms`,
+    "--turn-delay": `${star.turnMs}ms`,
+    "--card-scale": star.cardScale,
+    "--tilt": `${star.tilt}deg`,
+    "--narrow": star.narrow,
+    "--spin-duration": `${star.spinMs}ms`,
+    "--twinkle-delay": `${star.twinkleDelayMs}ms`,
+  } as CSSProperties;
+}
+
+/** One star on its way in, and the card it turns into. */
+function StarCard({
+  star,
+  order,
+  backUrl,
+}: {
+  readonly star: VortexStar;
+  readonly order: number;
+  readonly backUrl?: string;
+}) {
+  return (
+    <span className="table-vortex__slot" style={starStyle(star)}>
+      <span className="table-vortex__reach">
+        <span className="table-vortex__star">
+          <span className="table-vortex__tail" />
+          <span className="table-vortex__spark" />
+        </span>
+        <span className="table-vortex__card" data-heap-from={order}>
+          <span className="table-vortex__unfold">
+            {Array.from({ length: star.afterimages }, (_, index) => (
+              <span
+                key={index}
+                className="table-vortex__ghost"
+                style={
+                  {
+                    "--behind": index + 1,
+                    "--fade": (
+                      1 -
+                      (index + 1) / (star.afterimages + 1)
+                    ).toFixed(2),
+                  } as CSSProperties
+                }
+              >
+                <CardBack backUrl={backUrl} />
+              </span>
+            ))}
+            <CardBack backUrl={backUrl} />
+            <span className="table-vortex__sheen" />
+          </span>
+        </span>
+      </span>
+    </span>
   );
+}
+
+/**
+ * Gold stars spiralling in from every side of the page in waves and
+ * whirling round, seen from above, then turning one by one into cards as
+ * the view closes in and a wind blows out of the page. Letting go stops the
+ * whirl: every card floats down flat onto the middle of the table, then they
+ * gather in a loose heap where the wheel opens; see ADR 0017.
+ */
+export function TableVortex({
+  seed,
+  gathering,
+  hurried,
+  backUrl,
+}: TableVortexProps) {
+  const stars = useMemo(() => vortexStars(seededRandom(seed)), [seed]);
+  const scraps = useMemo(() => windScraps(seededRandom(seed + 2)), [seed]);
   const root = useRef<HTMLDivElement>(null);
+  useHurry(root, hurried);
   useSettleStarts(root, gathering);
-  useRitualBuzz();
 
   return (
     <div
       ref={root}
       className="table-vortex"
       data-gathering={gathering || undefined}
-      style={
-        {
-          "--ritual-duration": `${VORTEX_RITUAL_MS}ms`,
-          "--climb-duration": `${VORTEX_CLIMB_MS}ms`,
-          "--draw-in-duration": `${VORTEX_DRAW_IN_MS}ms`,
-          "--draw-out": VORTEX_DRAW_OUT,
-          "--firefly-delay": `${VORTEX_FIREFLY_DELAY_MS}ms`,
-        } as CSSProperties
-      }
+      style={timingStyle()}
       aria-hidden="true"
     >
-      {/* The opening: the pack breathes light, a ring of light spreads
-          out, and only then do the cards begin to flow. */}
-      <span className="table-vortex__breath" />
-      <span className="table-vortex__ritual-ring" />
-      <div className="table-vortex__whirl">
-        {VORTEX_TIERS.map((tier, tierIndex) => (
-          <div
-            key={tierIndex}
-            className="table-vortex__tier"
+      <div className="table-vortex__shake">
+        <span className="table-vortex__glow" />
+        {VORTEX_WAVES.map((wave, index) => (
+          <span
+            key={wave.startMs}
+            className="table-vortex__pulse"
             style={
               {
-                "--tier-y": tier.y,
-                "--tier-radius": tier.radius,
-                "--tier-turn": `${tier.turnMs}ms`,
-                "--vortex-tilt": VORTEX_TILT,
+                "--pulse-delay": `${wave.startMs}ms`,
+                "--pulse-reach": (
+                  0.4 +
+                  (0.6 * index) / (VORTEX_WAVES.length - 1)
+                ).toFixed(2),
+              } as CSSProperties
+            }
+          />
+        ))}
+        <div className="table-vortex__camera">
+          {VORTEX_RINGS.map((ring, ringIndex) => (
+            <div
+              key={ring.radius}
+              className="table-vortex__drift"
+              style={
+                {
+                  "--drift": ring.drift,
+                  "--drift-duration": `${ring.gustMs * 1.3}ms`,
+                } as CSSProperties
+              }
+            >
+              <div
+                className="table-vortex__gust"
+                style={
+                  {
+                    "--gust-duration": `${ring.gustMs}ms`,
+                    "--gust-delay": `${-ringIndex * 700}ms`,
+                  } as CSSProperties
+                }
+              >
+                <div
+                  className="table-vortex__spin"
+                  style={{ "--turn": `${ring.turnMs}ms` } as CSSProperties}
+                >
+                  {stars.map((star, order) =>
+                    star.ring === ringIndex ? (
+                      <StarCard
+                        key={order}
+                        star={star}
+                        order={order}
+                        backUrl={backUrl}
+                      />
+                    ) : null,
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {scraps.map((scrap, index) => (
+          <span
+            key={index}
+            className="table-vortex__scrap-way"
+            style={
+              {
+                "--scrap-angle": `${scrap.angle}deg`,
+                "--scrap-size": scrap.size,
+                "--scrap-delay": `${scrap.delayMs}ms`,
               } as CSSProperties
             }
           >
-            {cards
-              .map((card, order) => ({ card, order }))
-              .filter(({ card }) => card.tier === tierIndex)
-              .map(({ card, order }) => (
-                <span
-                  key={order}
-                  className="table-vortex__lift"
-                  style={
-                    {
-                      "--launch-delay": `${card.launchMs}ms`,
-                      "--orbit-delay": `${orbitStartMs(card.launchMs)}ms`,
-                      "--climb-from": PILE_CENTER.y - tier.y,
-                      "--air-scale": card.airScale,
-                      "--outer-air-scale": card.outerAirScale,
-                      "--draw-in-from": card.drawInFrom,
-                      "--draw-in-rise": card.drawInRise,
-                      "--draw-in-delay": `${card.drawInMs}ms`,
-                      "--radius-scale": card.radiusScale,
-                      "--shift-x": card.shiftX,
-                      "--draw-out-slope": card.drawOutSlope,
-                      "--shift-y": card.shiftY,
-                      "--roll": `${card.roll}deg`,
-                      "--tip": card.tip,
-                      "--flip-phase": card.flipPhase,
-                    } as CSSProperties
-                  }
-                >
-                  <span className="table-vortex__draw-in">
-                    <span className="table-vortex__orbit">
-                      <span
-                        className="table-vortex__card"
-                        data-heap-from={order}
-                      >
-                        <span className="table-vortex__unshrink">
-                          <span className="table-vortex__heading">
-                            <span className="table-vortex__face">
-                              <span className="table-vortex__flip">
-                                <CardBack backUrl={backUrl} />
-                                <span className="table-vortex__front" />
-                              </span>
-                            </span>
-                          </span>
-                        </span>
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              ))}
-            {/* Above the cards, so they are not hidden behind them. */}
-            {fireflies
-              .filter((light) => light.tier === tierIndex)
-              .map((light, index) => (
-                <span
-                  key={`light-${index}`}
-                  className="table-vortex__firefly-path"
-                  style={
-                    {
-                      "--radius-scale": light.radiusScale,
-                      "--orbit-delay": `${-light.offsetMs}ms`,
-                      "--firefly-size": light.size,
-                    } as CSSProperties
-                  }
-                >
-                  <span className="table-vortex__firefly-orbit">
-                    <span className="table-vortex__firefly">
-                      <span className="table-vortex__firefly-tail" />
-                    </span>
-                  </span>
-                </span>
-              ))}
-          </div>
+            <span className="table-vortex__scrap" />
+          </span>
         ))}
       </div>
       {gathering && (
         <div className="table-vortex__settle">
-          {cards.map((card, order) => (
+          {stars.map((star, order) => (
             <span
               key={order}
               className="table-vortex__heap-move"
               style={
                 {
-                  "--heap-shift-x": card.heapShiftX,
-                  "--heap-shift-y": card.heapShiftY,
+                  "--heap-shift-x": star.heapShiftX,
+                  "--heap-shift-y": star.heapShiftY,
                 } as CSSProperties
               }
             >
@@ -195,8 +268,8 @@ export function TableVortex({ seed, gathering, backUrl }: TableVortexProps) {
                 data-settle-to={order}
                 style={
                   {
-                    "--spot-x": card.spotX,
-                    "--spot-y": card.spotY,
+                    "--spot-x": star.spotX,
+                    "--spot-y": star.spotY,
                   } as CSSProperties
                 }
               >
@@ -204,8 +277,8 @@ export function TableVortex({ seed, gathering, backUrl }: TableVortexProps) {
                   className="table-vortex__laid"
                   style={
                     {
-                      "--spot-roll": `${card.spotRoll}deg`,
-                      "--heap-turn": `${card.heapTurn}deg`,
+                      "--spot-roll": `${star.spotRoll}deg`,
+                      "--heap-turn": `${star.heapTurn}deg`,
                     } as CSSProperties
                   }
                 >
@@ -220,28 +293,38 @@ export function TableVortex({ seed, gathering, backUrl }: TableVortexProps) {
   );
 }
 
+/** Speeds every motion of the whirl up, from now on, when told to hurry. */
+function useHurry(root: RefObject<HTMLDivElement | null>, hurried: boolean) {
+  useLayoutEffect(() => {
+    const host = root.current;
+    if (!hurried || !host?.getAnimations) return;
+    for (const animation of host.getAnimations({ subtree: true })) {
+      animation.updatePlaybackRate(VORTEX_HURRY_RATE);
+    }
+  }, [root, hurried]);
+}
+
+/**
+ * How far `element` is turned on screen: its own turn and every turn above
+ * it, up to (not including) `top`.
+ */
+function turnOnScreen(element: HTMLElement, top: HTMLElement): number {
+  let turned = 0;
+  for (
+    let part: HTMLElement | null = element;
+    part && part !== top;
+    part = part.parentElement
+  ) {
+    turned += rotationOf(getComputedStyle(part).transform);
+  }
+  return turned;
+}
+
 /**
  * Each card comes down from where it is when the deck is let go: one
- * measurement per card, written before the first paint, so the keyframes
- * run from there without a jump. Cards still in the pack start from it.
+ * measurement per card, written before the first paint, so the keyframes run
+ * from there without a jump.
  */
-/** The computed transform of the part of `card` that `selector` names. */
-function turnOf(card: HTMLElement, selector: string): string {
-  const part = card.querySelector<HTMLElement>(selector);
-  return part ? getComputedStyle(part).transform : "none";
-}
-
-/** A short-long buzz as the ring of light spreads, where phones can. */
-function useRitualBuzz() {
-  useEffect(() => {
-    const buzz = setTimeout(
-      () => navigator.vibrate?.([12, 70, 30]),
-      VORTEX_RITUAL_MS * 0.3,
-    );
-    return () => clearTimeout(buzz);
-  }, []);
-}
-
 function useSettleStarts(
   root: RefObject<HTMLDivElement | null>,
   gathering: boolean,
@@ -259,7 +342,7 @@ function useSettleStarts(
       );
       if (!from) continue;
       const box = from.getBoundingClientRect();
-      // The narrower side of an upright, turned or flipping card.
+      // The narrower side of an upright, turned or edge-on card.
       const width = Math.min(box.width, box.height / 1.5);
       const laid = spot.firstElementChild as HTMLElement | null;
       spot.style.setProperty(
@@ -278,17 +361,13 @@ function useSettleStarts(
         "--from-scale",
         String(width / Math.max(1, laid?.offsetWidth ?? 1)),
       );
-      // Turned with its path and its own roll; it comes down turning the
-      // short way to where it lies, rather than snapping to it.
-      const turned =
-        rotationOf(turnOf(from, ".table-vortex__heading")) +
-        rotationOf(turnOf(from, ".table-vortex__face"));
+      // It comes down turning the short way to where it lies.
       const lies = Number.parseFloat(
         getComputedStyle(spot).getPropertyValue("--spot-roll"),
       );
       spot.style.setProperty(
         "--from-turn",
-        `${shortestTurn(turned - (Number.isFinite(lies) ? lies : 0))}deg`,
+        `${shortestTurn(turnOnScreen(from, host) - (Number.isFinite(lies) ? lies : 0))}deg`,
       );
     }
   }, [root, gathering]);

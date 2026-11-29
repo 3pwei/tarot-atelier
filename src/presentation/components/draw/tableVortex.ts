@@ -1,14 +1,15 @@
 /**
- * The vortex shuffle: while the deck is held, cards lift off the pile one
- * after another, more and more of them, and circle upward in a funnel of
- * golden light, wide at the top and narrow at the bottom; the widest rings
- * reach past the table's edges, where cards vanish and come back round.
- * Twenty cards stand in for the deck, so the motion stays light; the real
- * order is decided by the pile when the shuffle completes. Letting go stops
- * the whirl: every card floats down flat onto the middle of the table, then
- * they gather in a loose heap where the wheel opens.
+ * The star vortex: while the deck is held, gold stars spiral in from every
+ * side of the page in waves, one, then two, four, eight and then all the
+ * rest, gathering into a whirlwind seen from above. The view then closes in,
+ * a wind blows out of the page, and the stars turn one after another into
+ * cards that whirl on. Letting go stops the whirl: every card floats down
+ * flat onto the middle of the table, then they gather in a loose heap where
+ * the wheel opens.
  *
- * Every number here is a plain percentage of the table (x of its width,
+ * Each star stands for one card. A few dozen stand in for the deck, so the
+ * motion stays light; the real order is decided by the pile when the shuffle
+ * completes. Every number here is a percentage of the table (x of its width,
  * y of its height) or a time, so the stylesheet can scale it with the table.
  */
 
@@ -17,119 +18,177 @@ import { BOARD_HEIGHT_CQW } from "@/presentation/components/spread/boardGeometry
 /** Where the pack lies, in percent of the table. */
 export const PILE_CENTER = Object.freeze({ x: 50, y: 48 });
 
+/** The whirlwind's eye, in percent of the table. */
+export const VORTEX_CENTER = Object.freeze({ x: 50, y: 54 });
+
 /** Where the cards gather when the deck is let go: where the wheel opens. */
 export const HEAP_CENTER = Object.freeze({ x: 50, y: 88 });
 
+/** Stars, and so cards, in the air: forty measured slower on a throttled desktop. */
+export const VORTEX_STAR_COUNT = 32;
+
 /**
- * How flat each ring of the funnel looks: its height over its width. Rings
- * are drawn as ellipses, never by squashing a circle: a squashed layer is
- * redrawn on every frame and halved the frame rate on a throttled desktop.
+ * The stars arrive in waves: how many are in the air once each wave has
+ * set off, and when it sets off after the deck is first held. The first
+ * waves follow so closely that one has not reached its place before the
+ * next sets off; the last brings every remaining star at once.
  */
-export const VORTEX_TILT = 0.45;
-
-/** One ring of the funnel. Wider rings turn more slowly, like a whirlwind. */
-export interface VortexTier {
-  /** Height of the ring's centre, in percent of the table's height. */
-  readonly y: number;
-  /** Radius of the ring, in percent of the table's width. */
-  readonly radius: number;
-  /** One full turn. */
-  readonly turnMs: number;
-  /** Cards circling on this ring once every card is in the air. */
-  readonly cards: number;
-  /**
-   * How large a card looks on this ring, as a share of the pack's cards: a
-   * little smaller towards the tip, never far from the pack's size.
-   */
-  readonly cardShare: number;
-}
-
-export const VORTEX_TIERS: readonly VortexTier[] = Object.freeze([
-  { y: 26, radius: 56, turnMs: 3_000, cards: 7, cardShare: 0.95 },
-  { y: 42, radius: 38, turnMs: 2_400, cards: 6, cardShare: 0.85 },
-  { y: 57, radius: 22, turnMs: 1_800, cards: 4, cardShare: 0.75 },
-  { y: 68, radius: 10, turnMs: 1_300, cards: 3, cardShare: 0.65 },
+export const VORTEX_WAVES: readonly {
+  readonly total: number;
+  readonly startMs: number;
+}[] = Object.freeze([
+  { total: 1, startMs: 0 },
+  { total: 2, startMs: 300 },
+  { total: 4, startMs: 550 },
+  { total: 8, startMs: 800 },
+  { total: VORTEX_STAR_COUNT, startMs: 1_080 },
 ]);
 
-/**
- * The opening before the first card leaves: the pack draws a breath of light
- * and a ring of light spreads out from it.
- */
-export const VORTEX_RITUAL_MS = 900;
+/** A star's spiral from the page's edge to its place in the whirl. */
+export const STAR_ARRIVE_MS = 700;
 
-/** From the first card leaving the pile to the last. */
-export const VORTEX_LIFT_SPAN_MS = 1_500;
+/** How far round a star turns on its way in. */
+export const STAR_ARRIVE_TURN_DEG = 126;
 
 /**
- * How sharply launches crowd together: the first cards leave one by one,
- * the gaps shrinking until the last ones go almost together.
+ * Where a star sets off, from the whirl's eye, in percent of the table's
+ * width before the view closes in: past every edge of the page.
  */
-export const VORTEX_LAUNCH_EASE = 2;
+export const STAR_START_REACH = 210;
 
-/** One card's way from the pile to the outer ring. */
-export const VORTEX_CLIMB_MS = 1_000;
+/** The last wave's stars set off within this much of each other. */
+export const LAST_WAVE_SPREAD_MS = 200;
+
+/** Once every star is in place, the view starts to close in. */
+export const ZOOM_START_MS =
+  VORTEX_WAVES[VORTEX_WAVES.length - 1]!.startMs +
+  LAST_WAVE_SPREAD_MS +
+  STAR_ARRIVE_MS -
+  50;
+
+/** Closing in, from far above the page to the whirl itself. */
+export const ZOOM_MS = 2_400;
+
+/** How large the whirl looks before the view closes in. */
+export const ZOOM_FROM_SCALE = 0.3;
+
+/** The stars turn into cards, one after another, this soon into the zoom. */
+export const TURN_START_DELAY_MS = 150;
+
+/** From the first star turning into a card to the last setting off. */
+export const TURN_SPAN_MS = 1_000;
+
+/** Up to this much later than its turn in line, so no two go together. */
+export const TURN_JITTER_MS = 120;
+
+/** One star turning into a card: it shrinks to a point, a card turns edge-on into view. */
+export const STAR_TURN_MS = 500;
+
+/** The wind is felt once the view is this far in. */
+export const WIND_FROM_ZOOM_SHARE = 0.35;
 
 /**
- * Every card is flung out to the outer ring first and then drawn in, slowly,
- * to its own: it circles there this long before it starts in.
+ * The whirl is complete once the view has closed in: a person who lets go
+ * earlier sees the rest at this many times the speed before the cards come
+ * down, and a quick tap sees it all that fast.
  */
-export const VORTEX_OUTER_HOLD_MS = 400;
+export const VORTEX_COMPLETE_MS = ZOOM_START_MS + ZOOM_MS;
+export const VORTEX_HURRY_RATE = 2.5;
 
-/** How long a card takes to be drawn in from the outer ring to its own. */
-export const VORTEX_DRAW_IN_MS = 1_600;
-
-/**
- * Share of that way spent being drawn out of the pack; it must match the
- * drawn-out keyframe of `vortex-climb` (25%). From then on the card already
- * circles with its ring, so it spirals straight out into it.
- */
-export const VORTEX_DRAW_OUT_SHARE = 0.25;
-
-/**
- * How far round its ring, as a share of a lap from the near side, a card
- * joins it: the right side, heading up, so a card drawn out up and to the
- * right is carried straight on. The orbit keyframes start there.
- */
-export const VORTEX_JOIN_PHASE = 0.25;
-
-/** When a card starts circling with its ring, after the deck is first held. */
-export function orbitStartMs(launchMs: number): number {
-  return Math.round(launchMs + VORTEX_CLIMB_MS * VORTEX_DRAW_OUT_SHARE);
+/** How long to wait, after letting go at `heldMs`, before the cards come down. */
+export function releaseDelayMs(heldMs: number): number {
+  const left = VORTEX_COMPLETE_MS - Math.max(0, heldMs);
+  return left > 0 ? Math.ceil(left / VORTEX_HURRY_RATE) : 0;
 }
 
 /**
- * How far each card is drawn out of the front of the pack, towards the
- * viewer, in card widths, before it starts circling.
+ * One ring of the whirlwind, seen from above: a circle round the eye.
+ * Inner rings turn faster; every ring turns the same way.
  */
-export const VORTEX_DRAW_OUT = 0.8;
+export interface VortexRing {
+  /** Radius, in percent of the table's width, once the view has closed in. */
+  readonly radius: number;
+  /** One full turn at its steady pace. */
+  readonly turnMs: number;
+  /** Its gusts: an uneven extra turn that makes its pace rise and fall. */
+  readonly gustMs: number;
+  /** How far the ring's centre drifts about, in percent of the table's width. */
+  readonly drift: number;
+  /** Cards on it as a share of the deck's card on the table. */
+  readonly cardShare: number;
+  /** Its share of the stars, the outer rings holding more. */
+  readonly weight: number;
+}
 
-/**
- * Cards are drawn out up and to the right at about 45°, the way the right
- * side of the rings turns: how far right a card goes for each step up the
- * table. Each card has its own angle, so no two leave in one line.
- */
-export const VORTEX_DRAW_OUT_SLOPE = Object.freeze({
-  least: 0.85,
-  most: 1.15,
-});
+export const VORTEX_RINGS: readonly VortexRing[] = Object.freeze([
+  {
+    radius: 7,
+    turnMs: 1_100,
+    gustMs: 2_300,
+    drift: 0.6,
+    cardShare: 0.34,
+    weight: 8,
+  },
+  {
+    radius: 12.5,
+    turnMs: 1_400,
+    gustMs: 2_900,
+    drift: 1.4,
+    cardShare: 0.4,
+    weight: 12,
+  },
+  {
+    radius: 18,
+    turnMs: 1_800,
+    gustMs: 3_100,
+    drift: 2.2,
+    cardShare: 0.46,
+    weight: 16,
+  },
+  {
+    radius: 24,
+    turnMs: 2_300,
+    gustMs: 3_700,
+    drift: 3,
+    cardShare: 0.52,
+    weight: 20,
+  },
+  {
+    radius: 29.5,
+    turnMs: 2_900,
+    gustMs: 4_300,
+    drift: 3.8,
+    cardShare: 0.58,
+    weight: 22,
+  },
+]);
 
-/**
- * How unruly the cards are: each strays from its ring's path and size, and
- * tumbles at its own angles, by up to these amounts.
- */
+/** How unruly each card is on its ring, by up to these amounts. */
 export const VORTEX_SCATTER = Object.freeze({
-  /** Share of the ring's radius a card's own path is wider or narrower. */
-  radius: 0.25,
-  /** Sideways and up-and-down shift of a card's path, in percent of the table. */
-  shiftX: 6,
-  shiftY: 8,
+  /** Off its ring's radius, in percent of the table's width. */
+  radius: 2.6,
   /** Share of the ring's card size a card is larger or smaller. */
-  size: 0.15,
-  /** Turned in its own plane. */
-  rollDeg: 60,
-  /** Tipped away: the shortest a card may look, as a share of its height. */
-  shortest: 0.55,
+  size: 0.2,
+  /** Turned off the ring's line, in degrees. */
+  tiltDeg: 40,
+  /** Turned edge-on: the narrowest a card may look, as a share of its width. */
+  narrowest: 0.3,
 });
+
+/**
+ * Each card trails fading copies of itself, each this share of the card's
+ * width behind the one before. They are part of the card's own picture, so
+ * they cost no layer or motion of their own.
+ */
+export const AFTERIMAGES = Object.freeze({
+  least: 1,
+  most: 3,
+  step: 0.55,
+});
+
+/** Paper scraps blown off the page by the wind. */
+export const WIND_SCRAP_COUNT = 8;
+export const WIND_SCRAP_MS = 1_100;
 
 /** Where the cards come down, round the middle of the table. */
 export const SETTLE = Object.freeze({
@@ -147,77 +206,41 @@ export const HEAP_SCATTER = Object.freeze({
   rollDeg: 28,
 });
 
-/** Soft lights circling with the cards in the air, never on the table. */
-export const VORTEX_FIREFLY_COUNT = 8;
-
-/**
- * The lights come up only once the whirl is full: after the last card has
- * left the pile, not with the first ones.
- */
-export const VORTEX_FIREFLY_DELAY_MS = VORTEX_RITUAL_MS + 1_600;
-
-export interface VortexCard {
-  readonly tier: number;
-  /** When the card leaves the pile, after the deck is first held. */
-  readonly launchMs: number;
-  /**
-   * How much the card shrinks in the air: its look on the ring over its size
-   * on the table, the deck's size.
-   */
-  readonly airScale: number;
-  /** Its look on the outer ring, where every card first circles. */
-  readonly outerAirScale: number;
-  /** The outer ring's radius over its own ring's: 1 on the outer ring. */
-  readonly drawInFrom: number;
-  /**
-   * How far the outer ring sits above its own, in percent of the table's
-   * height: 0 on the outer ring.
-   */
-  readonly drawInRise: number;
-  /** When it starts to be drawn in to its own ring. */
-  readonly drawInMs: number;
-  /** How it is drawn out of the pack: rightwards per step up the table. */
-  readonly drawOutSlope: number;
-  /** Its own path's radius over its ring's. */
-  readonly radiusScale: number;
-  /** Its own path's shift from its ring's, in percent of the table. */
-  readonly shiftX: number;
-  readonly shiftY: number;
-  /** Turned in its own plane. */
-  readonly roll: number;
-  /** Tipped away from the viewer: how tall it looks, as a share. */
-  readonly tip: number;
-  /**
-   * When, from 0 to 1, the card first starts to flip: never before it has
-   * flown half a lap, and by a lap and a third at the latest. It then flips
-   * every two laps, so the gold front shows now and then.
-   */
-  readonly flipPhase: number;
-  /**
-   * Where it lies on the table after coming down, from the middle, in
-   * percent of the table's width on both axes, and turned how far.
-   */
+export interface VortexStar {
+  readonly ring: number;
+  /** Where round its ring it circles, in degrees. */
+  readonly angle: number;
+  /** Its own circle's radius, in percent of the table's width. */
+  readonly radius: number;
+  /** When it sets off from the page's edge. */
+  readonly arriveMs: number;
+  /** When it starts turning into a card. */
+  readonly turnMs: number;
+  /** Its card's size, as a share of the deck's card on the table. */
+  readonly cardScale: number;
+  /** Its card turned off the ring's line, and how edge-on it looks. */
+  readonly tilt: number;
+  readonly narrow: number;
+  /** Fading copies trailing the card. */
+  readonly afterimages: number;
+  /** The star's own spin, one turn, and where its twinkle starts. */
+  readonly spinMs: number;
+  readonly twinkleDelayMs: number;
+  /** Where the card lies after coming down, and how it reaches the heap. */
   readonly spotX: number;
   readonly spotY: number;
   readonly spotRoll: number;
-  /**
-   * The shift, from the middle, that takes it from where it lies to its place
-   * in the heap (percent of the table's width), and the turn that leaves it
-   * askew there.
-   */
   readonly heapShiftX: number;
   readonly heapShiftY: number;
   readonly heapTurn: number;
 }
 
-export interface VortexFirefly {
-  readonly tier: number;
-  /** How far round its ring it starts, as a time into the ring's turn. */
-  readonly offsetMs: number;
-  /** Its path's radius over its ring's: a little inside or outside it. */
-  readonly radiusScale: number;
-  /** Its size over the standard light's. */
+export interface WindScrap {
+  /** The direction it is blown, in degrees, and its size. */
+  readonly angle: number;
   readonly size: number;
+  /** When it sets off, after the deck is first held. */
+  readonly delayMs: number;
 }
 
 /**
@@ -243,62 +266,81 @@ function between(random: () => number, low: number, high: number): number {
   return low + random() * (high - low);
 }
 
+/** Which wave the `order`-th star belongs to. */
+export function waveOf(order: number): number {
+  const index = VORTEX_WAVES.findIndex((wave) => order < wave.total);
+  return index < 0 ? VORTEX_WAVES.length - 1 : index;
+}
+
+/** How many stars each ring holds, in proportion to its weight. */
+export function ringCounts(total: number): readonly number[] {
+  const weights = VORTEX_RINGS.map((ring) => ring.weight);
+  const sum = weights.reduce((all, weight) => all + weight, 0);
+  const counts = weights.map((weight) => Math.floor((total * weight) / sum));
+  let left = total - counts.reduce((all, count) => all + count, 0);
+  for (let index = counts.length - 1; left > 0; index -= 1, left -= 1) {
+    counts[index] = (counts[index] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /**
- * Every card in the air, in the order they leave the pile. The rings fill
- * together: the n-th card goes to the ring that is furthest behind its share,
- * so each ring gains cards at its own steady pace. Launches spread over
- * `VORTEX_LIFT_SPAN_MS`, far apart at first and closer and closer, so the
- * whirl builds up slowly and then fast. Sizes are shares of the pack's card, so the vortex fits every
- * spread's card size.
+ * Every star, in the order they arrive. The first stars go to the inner
+ * rings, so the whirl grows outward from its eye; each ring's stars are
+ * spaced unevenly round it.
  */
-export function vortexCards(random: () => number): readonly VortexCard[] {
-  const total = VORTEX_TIERS.reduce((sum, tier) => sum + tier.cards, 0);
-  const placed = VORTEX_TIERS.map(() => 0);
-  return Array.from({ length: total }, (_, order) => {
-    const tier = furthestBehind(placed);
-    placed[tier] = (placed[tier] ?? 0) + 1;
-    const ring = VORTEX_TIERS[tier]!;
+export function vortexStars(random: () => number): readonly VortexStar[] {
+  const counts = ringCounts(VORTEX_STAR_COUNT);
+  const rings = counts.flatMap((count, ring) => {
+    let angle = random() * 360;
+    return Array.from({ length: count }, () => {
+      angle += (360 / count) * between(random, 0.6, 1.4);
+      return { ring, angle: Math.round(angle % 360) };
+    });
+  });
+  return rings.map(({ ring, angle }, order) => {
     const spread = (amount: number) => between(random, -amount, amount);
-    const size = 1 + spread(VORTEX_SCATTER.size);
-    const outer = VORTEX_TIERS[0]!;
-    const launchMs = launchAt(order, total);
+    const wave = waveOf(order);
+    const last = wave === VORTEX_WAVES.length - 1;
     return {
-      tier,
-      launchMs,
-      airScale: ring.cardShare * size,
-      outerAirScale: outer.cardShare * size,
-      drawInFrom: round2(outer.radius / ring.radius),
-      drawInRise: outer.y - ring.y,
-      drawInMs: launchMs + VORTEX_CLIMB_MS + VORTEX_OUTER_HOLD_MS,
-      drawOutSlope: round2(
-        between(
-          random,
-          VORTEX_DRAW_OUT_SLOPE.least,
-          VORTEX_DRAW_OUT_SLOPE.most,
-        ),
+      ring,
+      angle,
+      radius: round2(
+        VORTEX_RINGS[ring]!.radius + spread(VORTEX_SCATTER.radius),
       ),
-      radiusScale: 1 + spread(VORTEX_SCATTER.radius),
-      shiftX: spread(VORTEX_SCATTER.shiftX),
-      shiftY: spread(VORTEX_SCATTER.shiftY),
-      roll: Math.round(spread(VORTEX_SCATTER.rollDeg)),
-      tip: round2(between(random, VORTEX_SCATTER.shortest, 1)),
-      flipPhase: round2(random()),
+      arriveMs: Math.round(
+        VORTEX_WAVES[wave]!.startMs +
+          (last ? random() * LAST_WAVE_SPREAD_MS : 0),
+      ),
+      turnMs: Math.round(
+        ZOOM_START_MS +
+          TURN_START_DELAY_MS +
+          (order / VORTEX_STAR_COUNT) * TURN_SPAN_MS +
+          random() * TURN_JITTER_MS,
+      ),
+      cardScale: round2(
+        VORTEX_RINGS[ring]!.cardShare * (1 + spread(VORTEX_SCATTER.size)),
+      ),
+      tilt: Math.round(spread(VORTEX_SCATTER.tiltDeg)),
+      narrow: round2(between(random, VORTEX_SCATTER.narrowest, 1)),
+      afterimages: Math.floor(
+        between(random, AFTERIMAGES.least, AFTERIMAGES.most + 1),
+      ),
+      spinMs: Math.round(between(random, 900, 2_000)),
+      twinkleDelayMs: Math.round(-random() * 700),
       ...settle(order, random),
     };
   });
 }
 
-/**
- * After the opening, eased over the span: wide gaps first, then ever
- * narrower.
- */
-export function launchAt(order: number, total: number): number {
-  if (total <= 1) return VORTEX_RITUAL_MS;
-  const along = order / (total - 1);
-  return (
-    VORTEX_RITUAL_MS +
-    Math.round(VORTEX_LIFT_SPAN_MS * (1 - (1 - along) ** VORTEX_LAUNCH_EASE))
-  );
+/** Scraps blown outward once the wind rises, each its own way. */
+export function windScraps(random: () => number): readonly WindScrap[] {
+  const windFrom = ZOOM_START_MS + ZOOM_MS * WIND_FROM_ZOOM_SHARE;
+  return Array.from({ length: WIND_SCRAP_COUNT }, (_, index) => ({
+    angle: Math.round((index / WIND_SCRAP_COUNT) * 360 + random() * 40),
+    size: round2(between(random, 0.5, 1.2)),
+    delayMs: Math.round(windFrom + (index / WIND_SCRAP_COUNT) * WIND_SCRAP_MS),
+  }));
 }
 
 /** Percent of the table's height, as percent of its width. */
@@ -323,32 +365,6 @@ function settle(order: number, random: () => number) {
     heapShiftY: heapY - spotY,
     heapTurn: heapRoll - spotRoll,
   };
-}
-
-/** The ring with the smallest share of its cards placed so far. */
-function furthestBehind(placed: readonly number[]): number {
-  let behind = 0;
-  VORTEX_TIERS.forEach((tier, index) => {
-    const share = (placed[index] ?? 0) / tier.cards;
-    const lowest = (placed[behind] ?? 0) / VORTEX_TIERS[behind]!.cards;
-    if (share < lowest) behind = index;
-  });
-  return behind;
-}
-
-/** Lights spread over the rings, top to tip, each at its own place. */
-export function vortexFireflies(
-  random: () => number,
-): readonly VortexFirefly[] {
-  return Array.from({ length: VORTEX_FIREFLY_COUNT }, (_, index) => {
-    const tier = index % VORTEX_TIERS.length;
-    return {
-      tier,
-      offsetMs: Math.round(random() * VORTEX_TIERS[tier]!.turnMs),
-      radiusScale: round2(between(random, 0.8, 1.15)),
-      size: round2(between(random, 0.7, 1.2)),
-    };
-  });
 }
 
 /**
