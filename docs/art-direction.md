@@ -30,9 +30,14 @@ by tests only and never shown on the site) contains one intentional
 Phase 02 replaces the CSS frames with repository-authored inline SVG, drawn in
 code under `src/presentation/components/cards/`:
 
-- **Back**: an eight-point star inside a 32-ray sunburst, a ring of twelve
-  points, mirrored finials and a deterministic star field. It is symmetric
-  under a half turn, so a reversed back looks identical.
+- **Back**: an eclipse printed in ink (`#1e150d`) on gold leaf, drawn by
+  `ProceduralBack.tsx` from the geometry in `eclipseBack.ts`: a black sun
+  with a bright rim in a corona of 24 tapering rays and a soft ink wash, an
+  oval ring of twelve dots, a crescent and two four-pointed stars above it,
+  ink specks in the leaf, a heavy and a fine rule, flourishes in two corners
+  and the milespapa brand mark (`brandMark.ts`) small in the other two. It
+  has no text. Everything is symmetric under a half turn, so a reversed back
+  looks identical. See [ADR 0016](decisions/0016-an-eclipse-on-gold-leaf.md).
 - **Face**: kraft paper printed in dark-brown ink (`#2a1b10`) with an oxblood
   stamp red (`#9b3322`) for numerals and accents. The paper is a CSS
   background (`.card-artwork--kraft`) built from two SVG noise tiles, for
@@ -52,10 +57,11 @@ because the card back is rasterised for the burn reveal, where CSS variables do 
 resolve. These remain procedural identification art, not finished
 illustrations; no third-party artwork, font glyph art or traced imagery is used.
 
-| Asset                         | Author                                      | License / source                           | Status                  |
-| ----------------------------- | ------------------------------------------- | ------------------------------------------ | ----------------------- |
-| Procedural SVG card back/face | Tarot Atelier project, authored in code     | Original project asset; no external source | Phase 02 procedural art |
-| Burn reveal (canvas)          | Tarot Atelier project, generated at runtime | Original; no texture files                 | Phase 02 effect         |
+| Asset                            | Author                                      | License / source                                     | Status                  |
+| -------------------------------- | ------------------------------------------- | ---------------------------------------------------- | ----------------------- |
+| Procedural SVG card back/face    | Tarot Atelier project, authored in code     | Original project asset; no external source           | Phase 02 procedural art |
+| Burn reveal (canvas)             | Tarot Atelier project, generated at runtime | Original; no texture files                           | Phase 02 effect         |
+| milespapa brand mark on the back | The owner (milespapa), traced in code       | The owner's own mark, used with the owner's approval | Phase 10 card back      |
 
 ## Motion
 

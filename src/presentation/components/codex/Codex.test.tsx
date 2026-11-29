@@ -79,7 +79,7 @@ describe("Codex", () => {
     renderCodex();
     fireEvent.click(screen.getByRole("button", { name: "牌背" }));
 
-    expect(screen.getByLabelText("星盤牌背")).toBeInTheDocument();
+    expect(screen.getByLabelText("日蝕牌背")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "牌背" })).toHaveAttribute(
       "aria-pressed",
       "true",

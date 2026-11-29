@@ -14,6 +14,12 @@ export const cardPalette = {
   plum: "#3b2058",
   moon: "#f4ede0",
   mist: "#a99fbe",
+  /** The card back's gold leaf, its darker middle and the eclipse's rim. */
+  goldLeafLight: "#f1d683",
+  goldLeaf: "#d9a845",
+  goldLeafGlint: "#fff3c8",
+  /** The ink the card back is printed in. */
+  sumi: "#1e150d",
 } as const;
 
 export const CARD_VIEWBOX = { width: 200, height: 300 } as const;

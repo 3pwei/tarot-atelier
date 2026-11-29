@@ -2,9 +2,9 @@
   "version": 1,
   "deckId": "atelier-standard-tarot",
   "directory": "decks/atelier-standard-tarot/thumbnails",
-  "sourceHash": "5828a54c272a9c82",
-  "width": 352,
-  "height": 530,
+  "sourceHash": "655ef59d5a2ff198",
+  "width": 356,
+  "height": 536,
   "cards": {
     "atelier-standard.major.00": "atelier-standard.major.00.webp",
     "atelier-standard.major.01": "atelier-standard.major.01.webp",
