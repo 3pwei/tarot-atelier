@@ -193,6 +193,12 @@
   margin-right: 1em;
 }
 
+/* The short name and the card stand out from the text in indigo ink. */
+.printed-reading__name,
+.printed-reading__card {
+  color: var(--book-ink-indigo);
+}
+
 .printed-reading__heading small {
   margin-left: 6px;
   color: var(--book-ink-soft);
