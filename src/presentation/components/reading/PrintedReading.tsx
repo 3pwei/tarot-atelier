@@ -30,7 +30,9 @@ export function PrintedReading({ result, positionNames }: PrintedReadingProps) {
               {name ? (
                 <span className="printed-reading__name">{name}</span>
               ) : null}
-              {position.primary.cardName}
+              <span className="printed-reading__card">
+                {position.primary.cardName}
+              </span>
               <small>{MEANING_LABELS[position.primary.meaningMode]}</small>
             </h3>
             <p>{paragraphOf(position.primary)}</p>

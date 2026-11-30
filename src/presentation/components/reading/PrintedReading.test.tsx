@@ -56,6 +56,12 @@ describe("PrintedReading", () => {
     ).toBeInTheDocument();
   });
 
+  it("sets the short name and the card apart from the heading's other words", () => {
+    renderReading();
+    expect(screen.getByText("核心")).toHaveClass("printed-reading__name");
+    expect(screen.getByText("皇后")).toHaveClass("printed-reading__card");
+  });
+
   it("prints a card's symbolism and its meaning here as one paragraph", () => {
     renderReading();
     expect(

@@ -174,10 +174,13 @@
   widows: 2;
 }
 
+/* Headings stand out from the brown text in indigo ink: a position's short
+   name and card, and each part of the reading as a whole. Its number and
+   orientation stay soft brown. */
 .printed-reading__heading {
   margin: 0 0 2px;
   break-after: avoid;
-  color: var(--book-ink);
+  color: var(--book-ink-indigo);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.04em;
