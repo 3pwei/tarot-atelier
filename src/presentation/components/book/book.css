@@ -6,8 +6,9 @@
   /* Red ink for a notice the reader must not miss, such as an AI reading
      replaced by an example; at least 4.5:1 on every paper tone. */
   --book-ink-alert: #8f2416;
-  /* Indigo ink for what a reading is about, a position's short name and its
-     card, set apart from the brown text; at least 4.5:1 on every paper tone. */
+  /* Indigo ink for a reading's headings (a position's short name and card,
+     and each part of the reading), set apart from the brown text; at least
+     4.5:1 on every paper tone. */
   --book-ink-indigo: #2d3f6b;
   --book-paper: #efe0bd;
   --book-paper-deep: #e4cf9f;
