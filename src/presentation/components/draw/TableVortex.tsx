@@ -119,7 +119,6 @@ function StarCard({
     <span className="table-vortex__slot" style={starStyle(star)}>
       <span className="table-vortex__reach">
         <span className="table-vortex__star">
-          <span className="table-vortex__tail" />
           <span className="table-vortex__spark" />
         </span>
         <span className="table-vortex__card" data-heap-from={order}>

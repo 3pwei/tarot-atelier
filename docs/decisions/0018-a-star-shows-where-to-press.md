@@ -14,7 +14,7 @@ Since ADR 0017 a chapter opens on a blank page, and holding it shuffles. Players
 - **Only when pressing would shuffle.** It shows while the shuffle can start (the question is asked, the table is waiting) and fades the moment the page is pressed. It never shows on the wheel, and not again in the same reading.
 - **No words, decoration only.** It is `aria-hidden` and lets pointers through to the table. Keyboard and screen-reader users already have the pack's description and the status line, so nothing is read twice.
 - **Less motion keeps it lit and still**, without rings.
-- **Round shuffle lights.** Each flying light is a round point, white at heart and pale gold to its soft edge, still one pre-drawn image. A spin would not show on a round light, so it only twinkles.
+- **Round shuffle lights.** Each flying light is a round point, white at heart and pale gold to its soft edge, still one pre-drawn image. A spin would not show on a round light, so it only twinkles. The owner then asked for the tail to go too, so each light is a lone twinkling point.
 
 ## Consequences
 
