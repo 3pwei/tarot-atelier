@@ -8,6 +8,7 @@
 @import "../presentation/components/draw/deck-stack.css";
 @import "../presentation/components/draw/table-deck.css";
 @import "../presentation/components/draw/vortex.css";
+@import "../presentation/components/draw/shuffle-cue.css";
 @import "../presentation/components/draw/card-wheel.css";
 @import "../presentation/components/draw/drawn-card.css";
 @import "../presentation/components/draw/card-viewer.css";

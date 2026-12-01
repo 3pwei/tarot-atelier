@@ -100,7 +100,7 @@ function starStyle(star: VortexStar): CSSProperties {
     "--card-scale": star.cardScale,
     "--tilt": `${star.tilt}deg`,
     "--narrow": star.narrow,
-    "--spin-duration": `${star.spinMs}ms`,
+    "--twinkle-duration": `${star.twinkleMs}ms`,
     "--twinkle-delay": `${star.twinkleDelayMs}ms`,
   } as CSSProperties;
 }
@@ -119,7 +119,6 @@ function StarCard({
     <span className="table-vortex__slot" style={starStyle(star)}>
       <span className="table-vortex__reach">
         <span className="table-vortex__star">
-          <span className="table-vortex__tail" />
           <span className="table-vortex__spark" />
         </span>
         <span className="table-vortex__card" data-heap-from={order}>

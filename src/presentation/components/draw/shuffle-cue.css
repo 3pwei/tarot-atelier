@@ -1,0 +1,114 @@
+/* The blank page's sign that it can be pressed: a gold star breathing where
+   the cards will gather. Pointers pass through it to the table, which holds
+   the shuffle. */
+
+.shuffle-cue {
+  --cue-star: calc(var(--slot-w) * 0.5);
+  position: absolute;
+  top: calc(var(--table-pile-y) * 1cqh);
+  left: calc(var(--table-pile-x) * 1cqw);
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 240ms ease,
+    visibility 0s linear 240ms;
+}
+
+.shuffle-cue[data-showing] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 600ms ease,
+    visibility 0s linear 0s;
+}
+
+.shuffle-cue__star,
+.shuffle-cue__glow,
+.shuffle-cue__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+}
+
+.shuffle-cue__star {
+  --size: var(--cue-star);
+  background: radial-gradient(circle, #fffdf2 0, #ffd34f 35%, #c98a12 75%);
+  clip-path: polygon(
+    50% 0,
+    58% 40%,
+    100% 50%,
+    58% 60%,
+    50% 100%,
+    42% 60%,
+    0 50%,
+    42% 40%
+  );
+}
+
+.shuffle-cue__glow {
+  --size: calc(var(--cue-star) * 2.4);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 120, 0.55),
+    rgba(255, 220, 120, 0) 70%
+  );
+}
+
+.shuffle-cue__ring {
+  --size: calc(var(--cue-star) * 1.1);
+  border: 2px solid rgba(214, 150, 30, 0.75);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Less motion leaves the star and its glow lit and still, with no rings. */
+.draw-experience[data-motion="animated"]
+  .shuffle-cue[data-showing]
+  :is(.shuffle-cue__star, .shuffle-cue__glow) {
+  animation: shuffle-cue-breathe 2.4s ease-in-out infinite;
+}
+
+.draw-experience[data-motion="animated"]
+  .shuffle-cue[data-showing]
+  .shuffle-cue__ring {
+  animation: shuffle-cue-ring 2.4s ease-out infinite;
+}
+
+.draw-experience[data-motion="animated"]
+  .shuffle-cue[data-showing]
+  .shuffle-cue__ring--late {
+  animation-delay: 0.5s;
+}
+
+@keyframes shuffle-cue-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes shuffle-cue-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}

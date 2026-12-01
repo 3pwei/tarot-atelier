@@ -3,6 +3,7 @@
 import type { CardFan } from "@/presentation/components/draw/cardFan";
 import { CardWheelView } from "@/presentation/components/draw/CardWheelView";
 import { DeckStack } from "@/presentation/components/draw/DeckStack";
+import { ShuffleCue } from "@/presentation/components/draw/ShuffleCue";
 import type { HoldHandlers } from "@/presentation/components/draw/useHoldToShuffle";
 import { TableVortex } from "@/presentation/components/draw/TableVortex";
 import { PILE_CENTER } from "@/presentation/components/draw/tableVortex";
@@ -109,6 +110,7 @@ export function TableDeck({
           />
         </div>
       )}
+      {!choosing && <ShuffleCue showing={canShuffle && !shuffling} />}
       {/* Above the pack: cards leave from the top of it. */}
       {shuffling && (
         <TableVortex

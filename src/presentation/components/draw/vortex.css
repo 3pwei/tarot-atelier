@@ -95,28 +95,13 @@
   transform: translate(-50%, -50%);
 }
 
-/* Its tail trails behind it round the ring. */
-.table-vortex__tail {
-  position: absolute;
-  bottom: 50%;
-  left: 50%;
-  width: 22%;
-  height: 230%;
-  background: linear-gradient(
-    to top,
-    rgba(255, 214, 90, 0.85),
-    rgba(214, 150, 30, 0)
-  );
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  transform: translateX(-50%);
-}
-
-/* Eight points, four long and four short, gold from a white-hot heart, in
-   a soft glow: one image, painted once, that spins and twinkles. */
+/* A round light with no edge: white-hot at heart, it only grows paler and
+   more see-through outward until it melts into the paper. One image,
+   painted once, that twinkles. */
 .table-vortex__spark {
   position: absolute;
   inset: -45%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffe178' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ffcd46' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%23fffdf2'/%3E%3Cstop offset='.32' stop-color='%23ffd34f'/%3E%3Cstop offset='1' stop-color='%23c98a12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)'/%3E%3Cpolygon fill='url(%23s)' stroke='%23784610' stroke-opacity='.5' stroke-width='.6' points='50,18 53,43 64,36 57,47 82,50 57,53 64,64 53,57 50,82 47,57 36,64 43,53 18,50 43,47 36,36 47,43'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%23fffef8'/%3E%3Cstop offset='.14' stop-color='%23fff8dc'/%3E%3Cstop offset='.3' stop-color='%23ffeaa2' stop-opacity='.85'/%3E%3Cstop offset='.55' stop-color='%23ffdf85' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23ffd970' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23s)'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
@@ -230,7 +215,7 @@
 }
 
 .draw-experience[data-motion="animated"] .table-vortex__spark {
-  animation: vortex-twirl var(--spin-duration) linear var(--twinkle-delay)
+  animation: vortex-twinkle var(--twinkle-duration) linear var(--twinkle-delay)
     infinite;
 }
 
@@ -445,22 +430,16 @@
   }
 }
 
-/* One motion for the spin and the twinkle. */
-@keyframes vortex-twirl {
-  0% {
-    transform: rotate(0deg) scale(0.85);
-  }
-  25% {
-    transform: rotate(90deg) scale(1.1);
-  }
-  50% {
-    transform: rotate(180deg) scale(0.85);
-  }
-  75% {
-    transform: rotate(270deg) scale(1.1);
-  }
+/* A round light only twinkles: a spin would not show on it. */
+@keyframes vortex-twinkle {
+  0%,
+  50%,
   100% {
-    transform: rotate(360deg) scale(0.85);
+    transform: scale(0.85);
+  }
+  25%,
+  75% {
+    transform: scale(1.1);
   }
 }
 
