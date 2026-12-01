@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { CARD_BACK } from "@/domain/deck/builtinDecks";
+import { backArtOf } from "@/presentation/components/cards/CardBackArt";
 import { openFan, takeSlots } from "@/presentation/components/draw/cardFan";
 import { CardWheelView } from "@/presentation/components/draw/CardWheelView";
 
@@ -15,6 +17,7 @@ function renderWheel(onPick = vi.fn(), fan = openFan(5)) {
       waiting={false}
       cardWidth={14}
       positionIndex={1}
+      back={backArtOf(CARD_BACK)}
       onPick={onPick}
     />,
   );

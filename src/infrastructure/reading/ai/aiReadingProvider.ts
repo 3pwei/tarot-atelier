@@ -92,7 +92,7 @@ export class AiReadingProvider implements ReadingProvider {
     const deck = this.#registry.get(request.deckId);
     if (!deck) throw new Error(`Deck ${request.deckId} is not registered.`);
     const [content, phrases] = await Promise.all([
-      this.#sources.loadContent(request.deckId),
+      this.#sources.loadContent(deck),
       this.#sources.loadPhrases(),
     ]);
     const sources: CardSources = { deck, content, phrases };

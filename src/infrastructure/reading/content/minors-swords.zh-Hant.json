@@ -1,5 +1,5 @@
 {
-  "atelier-standard.swords.ace": {
+  "swords.ace": {
     "upright": {
       "symbolism": "一隻手從雲中握著頂著王冠的寶劍，代表清晰的洞見突破混亂，真相變得明朗。",
       "angles": [
@@ -17,7 +17,7 @@
       "suggestion": "可以考慮先把腦中的想法全部寫下來，再一條一條整理。"
     }
   },
-  "atelier-standard.swords.two": {
+  "swords.two": {
     "upright": {
       "symbolism": "蒙著雙眼的人交叉握著兩把劍坐在海邊，代表陷入兩難，暫時不願做出選擇。",
       "angles": ["正處在兩難之中", "暫時不願面對選擇", "需要更多資訊才能決定"],
@@ -31,7 +31,7 @@
       "suggestion": "可以考慮相信自己的判斷，先做出一個可以調整的決定。"
     }
   },
-  "atelier-standard.swords.three": {
+  "swords.three": {
     "upright": {
       "symbolism": "三把劍刺穿一顆心，背景是雨雲，代表心痛、失望或令人難過的真相。",
       "angles": [
@@ -53,7 +53,7 @@
       "suggestion": "可以考慮為自己做一件溫柔的事，慶祝自己正在慢慢好起來。"
     }
   },
-  "atelier-standard.swords.four": {
+  "swords.four": {
     "upright": {
       "symbolism": "騎士靜靜躺在教堂裡休息，三把劍掛在牆上，代表需要暫停、休息與恢復。",
       "angles": ["需要好好休息", "暫停是為了走更長的路", "身心需要恢復"],
@@ -71,7 +71,7 @@
       "suggestion": "可以考慮從一件小事開始，慢慢讓自己回到原本的節奏。"
     }
   },
-  "atelier-standard.swords.five": {
+  "swords.five": {
     "upright": {
       "symbolism": "一個人收起地上的劍，另外兩人沮喪地離去，代表一場贏了面子卻輸了關係的爭執。",
       "angles": [
@@ -89,7 +89,7 @@
       "suggestion": "可以考慮主動表達善意，例如一句道歉或一句關心。"
     }
   },
-  "atelier-standard.swords.six": {
+  "swords.six": {
     "upright": {
       "symbolism": "船夫載著兩個人駛向平靜的對岸，代表離開困境，慢慢駛向較平靜的地方。",
       "angles": [
@@ -111,7 +111,7 @@
       "suggestion": "可以考慮找出拖住你的那件事，先處理它再繼續前進。"
     }
   },
-  "atelier-standard.swords.seven": {
+  "swords.seven": {
     "upright": {
       "symbolism": "一個人偷偷抱著五把劍離開營地，代表需要辨識雜訊與策略，守住真正重要的選擇。",
       "angles": [
@@ -133,7 +133,7 @@
       "suggestion": "可以考慮用誠實的方式面對這件事，重新建立彼此的信任。"
     }
   },
-  "atelier-standard.swords.eight": {
+  "swords.eight": {
     "upright": {
       "symbolism": "蒙眼被綁的人站在八把劍之間，但其實並沒有被完全困住，代表被自己的想法限制住了。",
       "angles": ["感覺被困住了", "限制可能來自自己的想法", "其實有出口存在"],
@@ -147,7 +147,7 @@
       "suggestion": "可以考慮把這份新的視角化為一個具體的行動。"
     }
   },
-  "atelier-standard.swords.nine": {
+  "swords.nine": {
     "upright": {
       "symbolism": "一個人在深夜驚醒，雙手掩面，牆上掛著九把劍，代表焦慮與擔憂讓人難以入眠。",
       "angles": [
@@ -165,7 +165,7 @@
       "suggestion": "可以考慮把有效的方法記下來，下次焦慮時再用。"
     }
   },
-  "atelier-standard.swords.ten": {
+  "swords.ten": {
     "upright": {
       "symbolism": "十把劍刺在倒地的人身上，遠方的天空卻露出曙光，代表一個痛苦的循環走到終點。",
       "angles": [
@@ -183,7 +183,7 @@
       "suggestion": "可以考慮為自己設定一個小小的目標，一步一步重建生活。"
     }
   },
-  "atelier-standard.swords.page": {
+  "swords.page": {
     "upright": {
       "symbolism": "侍者高舉寶劍，警覺地看著四周，代表好奇與敏銳，對新資訊保持警覺。",
       "angles": [
@@ -201,7 +201,7 @@
       "suggestion": "可以考慮在分享消息前，先確認它的來源與真實性。"
     }
   },
-  "atelier-standard.swords.knight": {
+  "swords.knight": {
     "upright": {
       "symbolism": "騎士高舉寶劍策馬疾馳，代表快速、果斷地追求目標，也提醒別忽略他人的感受。",
       "angles": [
@@ -219,7 +219,7 @@
       "suggestion": "可以考慮在情緒激動時先暫停，等冷靜後再回應。"
     }
   },
-  "atelier-standard.swords.queen": {
+  "swords.queen": {
     "upright": {
       "symbolism": "王后坐在雲端高舉寶劍，代表以清晰的思考與誠實的溝通，看穿事情的本質。",
       "angles": ["以清晰的思考面對問題", "誠實而直接的溝通", "經驗帶來洞察力"],
@@ -237,7 +237,7 @@
       "suggestion": "可以考慮在表達意見時，加上一點對對方感受的理解。"
     }
   },
-  "atelier-standard.swords.king": {
+  "swords.king": {
     "upright": {
       "symbolism": "國王端坐在王座上手持寶劍，代表以理性、公正與清晰的判斷做出決定。",
       "angles": ["以理性做出判斷", "公正與原則很重要", "可以尋求專業的意見"],

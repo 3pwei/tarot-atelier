@@ -24,6 +24,7 @@ export function createTestServices(
     share: fakeShareServices().services,
     pageSound: { play: () => undefined },
     soundPreferenceStorage: new MemoryTextStorage(),
+    deckPreferenceStorage: new MemoryTextStorage(),
     ...overrides,
   };
 }

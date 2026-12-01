@@ -1,5 +1,5 @@
 {
-  "atelier-standard.wands.ace": {
+  "wands.ace": {
     "upright": {
       "symbolism": "一隻手從雲中遞出一根冒著新芽的權杖，代表一股新的熱情或靈感剛剛萌芽。",
       "angles": [
@@ -21,7 +21,7 @@
       "suggestion": "可以考慮把想做的事縮小成十分鐘就能完成的版本，先試試手感。"
     }
   },
-  "atelier-standard.wands.two": {
+  "wands.two": {
     "upright": {
       "symbolism": "手握地球儀的人站在城牆上眺望遠方，代表在比較方向後，準備做出有意識的取捨。",
       "angles": [
@@ -43,7 +43,7 @@
       "suggestion": "可以考慮為計畫設定一個小小的試行期，降低踏出第一步的壓力。"
     }
   },
-  "atelier-standard.wands.three": {
+  "wands.three": {
     "upright": {
       "symbolism": "人站在高處看著船隻出航，代表初步的努力開始向外展開，與更大的世界連結。",
       "angles": [
@@ -61,7 +61,7 @@
       "suggestion": "可以考慮重新檢查計畫中的時間安排，留一點彈性給延遲。"
     }
   },
-  "atelier-standard.wands.four": {
+  "wands.four": {
     "upright": {
       "symbolism": "花環掛在四根權杖之間，人們在門前慶祝，代表一段努力帶來安定與值得慶祝的時刻。",
       "angles": [
@@ -83,7 +83,7 @@
       "suggestion": "可以考慮主動安排一次和家人或朋友的相聚，重新連結彼此。"
     }
   },
-  "atelier-standard.wands.five": {
+  "wands.five": {
     "upright": {
       "symbolism": "五個人揮舞權杖互相比劃，代表意見的碰撞與競爭，也可以把衝突當成重新調整的訊號。",
       "angles": [
@@ -101,7 +101,7 @@
       "suggestion": "可以考慮用平和的方式，主動提起那個大家都避而不談的話題。"
     }
   },
-  "atelier-standard.wands.six": {
+  "wands.six": {
     "upright": {
       "symbolism": "騎士戴著桂冠凱旋歸來，群眾為他歡呼，代表努力被看見並獲得肯定。",
       "angles": ["努力正在得到認可", "可以接受別人的肯定", "成功帶來更多信心"],
@@ -119,7 +119,7 @@
       "suggestion": "可以考慮寫下自己這段時間的努力，先給自己一份肯定。"
     }
   },
-  "atelier-standard.wands.seven": {
+  "wands.seven": {
     "upright": {
       "symbolism": "一個人站在高處，用權杖擋住下方的六根權杖，代表在壓力中守住自己的立場。",
       "angles": [
@@ -141,7 +141,7 @@
       "suggestion": "可以考慮分辨哪些事值得堅持，哪些可以讓步，把力氣留給重要的事。"
     }
   },
-  "atelier-standard.wands.eight": {
+  "wands.eight": {
     "upright": {
       "symbolism": "八根權杖在天空中快速飛行，代表事情正在加速推進，消息與進展接踵而來。",
       "angles": ["事情正在快速推進", "訊息或機會接連出現", "適合趁勢採取行動"],
@@ -159,7 +159,7 @@
       "suggestion": "可以考慮暫停一下，把待辦事項排出先後順序，再繼續前進。"
     }
   },
-  "atelier-standard.wands.nine": {
+  "wands.nine": {
     "upright": {
       "symbolism": "受了傷的人依然握著權杖守在最後，代表承認累積的成果，也照顧最後一段的疲憊。",
       "angles": [
@@ -177,7 +177,7 @@
       "suggestion": "可以考慮把一部分的重擔交給信任的人，不必獨自扛下全部。"
     }
   },
-  "atelier-standard.wands.ten": {
+  "wands.ten": {
     "upright": {
       "symbolism": "一個人吃力地扛著十根權杖往前走，代表承擔了太多責任，需要整理一個循環的收穫與負擔。",
       "angles": [
@@ -195,7 +195,7 @@
       "suggestion": "可以考慮和相關的人談談，重新分配手上的工作。"
     }
   },
-  "atelier-standard.wands.page": {
+  "wands.page": {
     "upright": {
       "symbolism": "年輕的侍者好奇地看著手中的權杖，代表用初學者的眼光接收新的線索與熱情。",
       "angles": [
@@ -217,7 +217,7 @@
       "suggestion": "可以考慮從所有點子裡選一個，給它一週的時間試試看。"
     }
   },
-  "atelier-standard.wands.knight": {
+  "wands.knight": {
     "upright": {
       "symbolism": "騎士騎著奔馳的馬高舉權杖，代表充滿熱情地追尋目標，也提醒為速度保留煞車。",
       "angles": [
@@ -239,7 +239,7 @@
       "suggestion": "可以考慮在做重要決定前先等一天，讓情緒沉澱下來。"
     }
   },
-  "atelier-standard.wands.queen": {
+  "wands.queen": {
     "upright": {
       "symbolism": "王后坐在向日葵環繞的王座上，身旁有一隻黑貓，代表以自信與溫暖帶動身邊的人。",
       "angles": [
@@ -261,7 +261,7 @@
       "suggestion": "可以考慮做一件讓你感到自在又擅長的事，慢慢找回自信。"
     }
   },
-  "atelier-standard.wands.king": {
+  "wands.king": {
     "upright": {
       "symbolism": "國王手握權杖坐在王座上，眼神望向遠方，代表以遠見與領導力，把熱情轉化為長遠的方向。",
       "angles": [

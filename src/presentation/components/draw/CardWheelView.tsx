@@ -11,7 +11,10 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
+import {
+  CardBackArt,
+  type BackArt,
+} from "@/presentation/components/cards/CardBackArt";
 import {
   fanSlotSelector,
   openSlots,
@@ -46,7 +49,7 @@ interface CardWheelViewProps {
   readonly waiting: boolean;
   /** Card width as a percentage of the table's width, as on the positions. */
   readonly cardWidth: number;
-  readonly backUrl?: string;
+  readonly back: BackArt;
   /** Number of the position the chosen card goes to. */
   readonly positionIndex: number;
   /** The card in `slot` was drawn; `origin` is where it left the wheel. */
@@ -95,7 +98,7 @@ export function CardWheelView({
   fan,
   waiting,
   cardWidth,
-  backUrl,
+  back,
   positionIndex,
   onPick,
 }: CardWheelViewProps) {
@@ -291,7 +294,7 @@ export function CardWheelView({
                 angle={cardAngle(layout, slot, fan.size)}
                 chosen={current === slot}
                 tabbable={focusable === slot}
-                backUrl={backUrl}
+                back={back}
                 describedBy={hintId}
                 handlers={handlers}
               />
@@ -308,7 +311,7 @@ interface WheelCardProps {
   readonly angle: number;
   readonly chosen: boolean;
   readonly tabbable: boolean;
-  readonly backUrl?: string;
+  readonly back: BackArt;
   readonly describedBy: string;
   readonly handlers: WheelHandlers;
 }
@@ -322,7 +325,7 @@ const WheelCard = memo(function WheelCard({
   angle,
   chosen,
   tabbable,
-  backUrl,
+  back,
   describedBy,
   handlers,
 }: WheelCardProps) {
@@ -339,18 +342,7 @@ const WheelCard = memo(function WheelCard({
       style={{ "--card-angle": `${angle}deg` } as CSSProperties}
       onKeyDown={(event) => handlers.keyDown(event, slot)}
     >
-      {backUrl ? (
-        // A static export serves files as they are; next/image adds nothing.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className="card-wheel__back"
-          src={backUrl}
-          alt=""
-          draggable={false}
-        />
-      ) : (
-        <ProceduralBack label="" />
-      )}
+      <CardBackArt back={back} className="card-wheel__back" />
     </button>
   );
 });

@@ -2,6 +2,7 @@
 
 import type { CardFan } from "@/presentation/components/draw/cardFan";
 import { CardWheelView } from "@/presentation/components/draw/CardWheelView";
+import type { BackArt } from "@/presentation/components/cards/CardBackArt";
 import { DeckStack } from "@/presentation/components/draw/DeckStack";
 import { ShuffleCue } from "@/presentation/components/draw/ShuffleCue";
 import type { HoldHandlers } from "@/presentation/components/draw/useHoldToShuffle";
@@ -33,9 +34,10 @@ interface TableDeckProps {
   readonly total: number;
   readonly canShuffle: boolean;
   readonly label: string;
-  readonly backUrl?: string;
-  /** A smaller back for the many cards in the air. */
-  readonly airBackUrl?: string;
+  /** The back on the pack and the wheel. */
+  readonly back: BackArt;
+  /** The back for cards in the air: a small image when there is one. */
+  readonly airBack: BackArt;
   readonly hold: HoldHandlers;
   readonly onPick: (slot: number, origin: DOMRect) => void;
 }
@@ -61,8 +63,8 @@ export function TableDeck({
   total,
   canShuffle,
   label,
-  backUrl,
-  airBackUrl,
+  back,
+  airBack,
   hold,
   onPick,
 }: TableDeckProps) {
@@ -88,7 +90,7 @@ export function TableDeck({
           fan={fan}
           waiting={!fanReady}
           cardWidth={cardWidth}
-          backUrl={backUrl}
+          back={back}
           positionIndex={nextPositionIndex}
           onPick={onPick}
         />
@@ -105,7 +107,7 @@ export function TableDeck({
             canShuffle={canShuffle}
             holding={holding}
             label={label}
-            backUrl={backUrl}
+            back={back}
             hold={hold}
           />
         </div>
@@ -117,7 +119,7 @@ export function TableDeck({
           seed={washSeed}
           gathering={gathering}
           hurried={hurried}
-          backUrl={airBackUrl}
+          back={airBack}
         />
       )}
     </div>

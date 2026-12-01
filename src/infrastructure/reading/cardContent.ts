@@ -1,4 +1,5 @@
 import type { Deck } from "@/domain/deck/deck";
+import { tarotCardKey } from "@/domain/deck/tarotCards";
 import type { CardDefinition } from "@/domain/deck/types";
 import {
   deckMeaningText,
@@ -58,7 +59,8 @@ export function readCard(sources: CardSources, ref: ReadingCardRef): ReadCard {
   if (!card)
     throw new Error(`Card ${ref.id} is not in deck ${sources.deck.id}`);
   const mode = resolveMeaningMode(sources.deck, card, ref.orientation);
-  const written = sources.content?.cards[card.id];
+  const key = tarotCardKey(card);
+  const written = key ? sources.content?.cards[key] : undefined;
   const entry = written
     ? mode === "reversed"
       ? written.reversed

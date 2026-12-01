@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { PageSound } from "@/application/ports/pageSound";
 import type { ReadingProvider } from "@/application/ports/readingProvider";
 import type {
+  DeckPreferenceStorage,
   ReadingHistoryStorage,
   RetiredTableStorage,
   SoundPreferenceStorage,
@@ -27,6 +28,7 @@ export interface AtelierServices {
   readonly share: ShareServices;
   readonly pageSound: PageSound;
   readonly soundPreferenceStorage: SoundPreferenceStorage;
+  readonly deckPreferenceStorage: DeckPreferenceStorage;
 }
 
 const AtelierServicesContext = createContext<AtelierServices | undefined>(

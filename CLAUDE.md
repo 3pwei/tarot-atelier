@@ -70,7 +70,7 @@ This project runs a recent Next.js whose APIs and conventions may differ from wh
 ## Product rules
 
 - The jumper (second card) rate is fixed at the domain `rare` rate. Players cannot change it, and the probability is never shown in the UI.
-- Card faces are printed on kraft paper.
+- Each deck's art style decides what its card faces are printed on (`faceStock`); the standard deck's faces are printed on kraft paper.
 
 ## Delivery
 

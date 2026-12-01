@@ -7,20 +7,24 @@ import type { Orientation } from "@/domain/deck/types";
 import { assignDraw, createSpread } from "@/domain/spread/spread";
 import type { Spread } from "@/domain/spread/types";
 
-/** A read-only registry over the given decks, for tests. */
+/** A registry over the given decks, for tests: it selects, but never registers. */
 export function registryOf(...decks: readonly Deck[]): DeckRegistry {
   const byId = new Map(decks.map((deck) => [deck.id, deck]));
-  const [first] = decks;
+  let selected = decks[0];
   return {
     register: () => {
-      throw new Error("read-only test registry");
+      throw new Error("the test registry's decks are fixed");
     },
     list: () => decks,
     get: (deckId) => byId.get(deckId),
-    select: () => {},
+    select: (deckId) => {
+      const deck = byId.get(deckId);
+      if (!deck) throw new Error(`Deck is not registered: ${deckId}`);
+      selected = deck;
+    },
     getSelected: () => {
-      if (!first) throw new Error("empty test registry");
-      return first;
+      if (!selected) throw new Error("empty test registry");
+      return selected;
     },
   };
 }

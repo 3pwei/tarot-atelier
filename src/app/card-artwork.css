@@ -97,3 +97,14 @@
 .card-artwork--thumbnail {
   border-color: var(--kraft-edge);
 }
+
+/* A back that is neither an image nor a known art style: a plain card, so
+   the table still reads as face-down cards. */
+.card-back-art__unknown {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 1px solid var(--book-ink-soft);
+  border-radius: inherit;
+  background: var(--book-paper-deep);
+}

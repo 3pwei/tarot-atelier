@@ -1,10 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { readingResultSchema } from "@/application/reading/readingSchemas";
-import {
-  atelierStandardDeck,
-  STANDARD_DECK_ID,
-} from "@/domain/deck/builtinDecks";
+import { atelierStandardDeck } from "@/domain/deck/builtinDecks";
+import { tarotCardKey } from "@/domain/deck/tarotCards";
 import { phaseOneTestDeck } from "@/domain/deck/testing/testDeck";
 import { buildReadingRequest } from "@/domain/reading/buildReadingRequest";
 import { findCertaintyPhrases } from "@/domain/reading/readingSafety";
@@ -112,10 +110,12 @@ describe("PrewrittenReadingProvider", () => {
 
   it("applies one more of the card's angles to the main question, never one already used", async () => {
     const result = await read(interview, "面試結果");
-    const content = await loadDeckReadingContent(STANDARD_DECK_ID);
+    const content = await loadDeckReadingContent(atelierStandardDeck);
     result.positions.forEach((position) => {
       const { cardId, meaningMode, interpretation } = position.primary;
-      const card = content?.cards[cardId];
+      const drawn = atelierStandardDeck.getCard(cardId);
+      const key = drawn ? tarotCardKey(drawn) : undefined;
+      const card = key ? content?.cards[key] : undefined;
       const angles = (
         meaningMode === "reversed" ? card?.reversed : card?.upright
       )?.angles;

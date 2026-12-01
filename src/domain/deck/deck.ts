@@ -15,6 +15,14 @@ export class Deck {
     return this.manifest.id;
   }
 
+  /**
+   * The back the deck is dealt face down with: its first card's. A deck's
+   * cards share one back, so the pack, the whirl and the wheel show this.
+   */
+  get back(): string | undefined {
+    return this.cards[0]?.artwork.back;
+  }
+
   getCard(cardId: string): CardDefinition | undefined {
     return this.#cardsById.get(cardId);
   }

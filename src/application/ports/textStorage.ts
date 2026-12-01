@@ -25,3 +25,6 @@ export type ReadingHistoryStorage = TextStorage;
 
 /** Whether the book's pages make a sound when they turn. */
 export type SoundPreferenceStorage = TextStorage;
+
+/** The deck the reader last chose to deal from. */
+export type DeckPreferenceStorage = TextStorage;

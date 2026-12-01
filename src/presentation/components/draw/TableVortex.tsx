@@ -7,7 +7,10 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
+import {
+  CardBackArt,
+  type BackArt,
+} from "@/presentation/components/cards/CardBackArt";
 import {
   AFTERIMAGES,
   rotationOf,
@@ -41,24 +44,8 @@ interface TableVortexProps {
    * plays at `VORTEX_HURRY_RATE` times the speed before the cards come down.
    */
   readonly hurried: boolean;
-  /** A small pre-rendered back for cards in the air. */
-  readonly backUrl?: string;
-}
-
-function CardBack({ backUrl }: { readonly backUrl?: string }) {
-  return backUrl ? (
-    // A static export serves files as they are; next/image adds nothing.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      className="table-vortex__back"
-      src={backUrl}
-      alt=""
-      draggable={false}
-      decoding="sync"
-    />
-  ) : (
-    <ProceduralBack label="" />
-  );
+  /** The back for cards in the air: a small image when there is one. */
+  readonly back: BackArt;
 }
 
 /** A knock as each wave sets off, then the wind's shaking until let go. */
@@ -109,11 +96,11 @@ function starStyle(star: VortexStar): CSSProperties {
 function StarCard({
   star,
   order,
-  backUrl,
+  back,
 }: {
   readonly star: VortexStar;
   readonly order: number;
-  readonly backUrl?: string;
+  readonly back: BackArt;
 }) {
   return (
     <span className="table-vortex__slot" style={starStyle(star)}>
@@ -137,10 +124,18 @@ function StarCard({
                   } as CSSProperties
                 }
               >
-                <CardBack backUrl={backUrl} />
+                <CardBackArt
+                  back={back}
+                  className="table-vortex__back"
+                  decoding="sync"
+                />
               </span>
             ))}
-            <CardBack backUrl={backUrl} />
+            <CardBackArt
+              back={back}
+              className="table-vortex__back"
+              decoding="sync"
+            />
             <span className="table-vortex__sheen" />
           </span>
         </span>
@@ -160,7 +155,7 @@ export function TableVortex({
   seed,
   gathering,
   hurried,
-  backUrl,
+  back,
 }: TableVortexProps) {
   const stars = useMemo(() => vortexStars(seededRandom(seed)), [seed]);
   const scraps = useMemo(() => windScraps(seededRandom(seed + 2)), [seed]);
@@ -224,7 +219,7 @@ export function TableVortex({
                         key={order}
                         star={star}
                         order={order}
-                        backUrl={backUrl}
+                        back={back}
                       />
                     ) : null,
                   )}
@@ -281,7 +276,11 @@ export function TableVortex({
                     } as CSSProperties
                   }
                 >
-                  <CardBack backUrl={backUrl} />
+                  <CardBackArt
+                    back={back}
+                    className="table-vortex__back"
+                    decoding="sync"
+                  />
                 </span>
               </span>
             </span>

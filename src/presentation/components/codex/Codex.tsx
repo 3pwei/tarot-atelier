@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { STANDARD_DECK_ID } from "@/domain/deck/builtinDecks";
+import { chooseDeck as rememberDeck } from "@/application/use-cases/deckPreference";
+import { isTarotDeck } from "@/domain/deck/tarotCards";
 import type { CardDefinition, Orientation } from "@/domain/deck/types";
 import { BookFloatButton } from "@/presentation/components/book/BookFloatButton";
 import type { PageLayout } from "@/presentation/components/book/pageLayout";
@@ -23,7 +24,7 @@ type CardSide = "face" | "back";
  * right. On a phone the two follow one another.
  */
 export function Codex({ layout }: { readonly layout: PageLayout }) {
-  const { registry } = useAtelierServices();
+  const { registry, deckPreferenceStorage } = useAtelierServices();
   const decks = registry.list();
   const initialDeck = registry.getSelected();
   const [deckId, setDeckId] = useState(initialDeck.id);
@@ -35,15 +36,17 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
 
   const deck = registry.get(deckId) ?? initialDeck;
   const card = deck.getCard(cardId) ?? deck.cards[0];
-  // Only the standard deck is divided into the arcana and the four suits.
-  const sectioned = deck.id === STANDARD_DECK_ID;
+  // Tarot decks are divided into the arcana and the four suits.
+  const sectioned = isTarotDeck(deck);
   const shown = sectioned
     ? deck.cards.filter((candidate) => inSection(candidate, section))
     : deck.cards;
   const reversible = deck.manifest.supportsReversals;
 
   const chooseDeck = (nextDeckId: string) => {
-    registry.select(nextDeckId);
+    // Choosing a deck to browse is choosing it to deal from; a deck that
+    // cannot be remembered is still dealt from on this visit.
+    rememberDeck(registry, deckPreferenceStorage, nextDeckId);
     const next = registry.getSelected();
     setDeckId(next.id);
     setCardId(next.cards[0]?.id ?? "");

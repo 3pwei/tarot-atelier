@@ -61,7 +61,11 @@ export interface ContentAuthorship {
 
 export interface DeckReadingContent {
   readonly schemaVersion: typeof READING_CONTENT_SCHEMA_VERSION;
-  readonly deckId: string;
+  /**
+   * Written for the tarot's 78 cards and keyed by their tarot keys (see
+   * `tarotCardKey`), so every tarot deck reads the same content.
+   */
+  readonly covers: "tarot";
   readonly locale: "zh-Hant";
   readonly authorship: ContentAuthorship;
   readonly cards: CardContentMap;

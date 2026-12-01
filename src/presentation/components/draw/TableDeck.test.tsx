@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { CARD_BACK } from "@/domain/deck/builtinDecks";
+import { backArtOf } from "@/presentation/components/cards/CardBackArt";
 import { openFan } from "@/presentation/components/draw/cardFan";
 import { TableDeck } from "@/presentation/components/draw/TableDeck";
 
@@ -19,6 +21,8 @@ const READY: TableDeckProps = {
   total: 78,
   canShuffle: true,
   label: "按住牌堆洗牌",
+  back: backArtOf(CARD_BACK),
+  airBack: backArtOf(CARD_BACK),
   hold: { onKeyDown: vi.fn(), onKeyUp: vi.fn(), onClick: vi.fn() },
   onPick: vi.fn(),
 };
