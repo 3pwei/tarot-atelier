@@ -154,33 +154,105 @@ export interface TableFrame {
 
 export const FULL_TABLE: TableFrame = { zoom: 1, shiftY: 0 };
 
+/** A card placed on the field's edge lands there give or take this much. */
+const ROUNDING_CQW = 1e-9;
+
+/** A position as the table shows it: where its card sits, and its short name. */
+export interface ShownPosition extends SlotPlacement {
+  readonly name: string;
+}
+
+/** The short name printed under a position; empty when it has none. */
+export function shownName(position: { readonly name: string }): string {
+  return position.name.trim();
+}
+
 /**
- * The frame that fits every position in the table above `reservedBottom`
- * (board `cqw` kept free along the bottom edge, for the wheel): never larger
- * than full size, centred in the room left. Spreads already clear of that
- * room only move as far as centring takes them.
+ * Room a short name takes under its card. Its type is sized in `rem`, so the
+ * room in board `cqw` depends on how wide the board is on screen.
+ */
+export const SLOT_NAME = {
+  gapRem: 0.3,
+  lineHeight: 1.2,
+  largestSizeRem: 1,
+  smallestSizeRem: 0.8,
+  sizeShareOfSlot: 0.26,
+} as const;
+
+export function slotNameRoomCqw(boardWidthPx: number, remPx: number): number {
+  if (boardWidthPx <= 0) return 0;
+  const heightRem =
+    SLOT_NAME.gapRem + SLOT_NAME.lineHeight * SLOT_NAME.largestSizeRem;
+  return ((heightRem * remPx) / boardWidthPx) * 100;
+}
+
+/** What the table must keep in view, and the room a short name takes. */
+export interface SpreadOnTable {
+  readonly positions: readonly ShownPosition[];
+  readonly slotWidth: number;
+  readonly nameRoom: number;
+}
+
+interface Box {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+/** The cards and the short names under them, in board `cqw`. */
+function spreadBox({ positions, slotWidth, nameRoom }: SpreadOnTable): Box {
+  const edges = positions.map((position) => {
+    const corners = slotCorners(position, slotWidth);
+    const ys = corners.map((corner) => corner.y);
+    const xs = corners.map((corner) => corner.x);
+    const cardBottom = Math.max(...ys);
+    return {
+      top: Math.min(...ys),
+      bottom: shownName(position) ? cardBottom + nameRoom : cardBottom,
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+    };
+  });
+  return {
+    top: Math.min(...edges.map((edge) => edge.top)),
+    bottom: Math.max(...edges.map((edge) => edge.bottom)),
+    left: Math.min(...edges.map((edge) => edge.left)),
+    right: Math.max(...edges.map((edge) => edge.right)),
+  };
+}
+
+/**
+ * The frame that fits every card, and the short names under them, in the
+ * table above `reservedBottom` (board `cqw` kept free along the bottom edge,
+ * for the wheel): never larger than full size, centred in the room left.
  */
 export function fitAbove(
-  placements: readonly SlotPlacement[],
-  slotWidth: number,
+  spread: SpreadOnTable,
   reservedBottom: number,
 ): TableFrame {
-  if (placements.length === 0) return FULL_TABLE;
-  const corners = placements.flatMap((placement) =>
-    slotCorners(placement, slotWidth),
-  );
-  const top = Math.min(...corners.map((corner) => corner.y));
-  const bottom = Math.max(...corners.map((corner) => corner.y));
-  const left = Math.min(...corners.map((corner) => corner.x));
-  const right = Math.max(...corners.map((corner) => corner.x));
+  if (spread.positions.length === 0) return FULL_TABLE;
+  const box = spreadBox(spread);
   const roomHeight = BOARD_HEIGHT_CQW - reservedBottom;
   const zoom = Math.min(
     1,
-    (roomHeight - 2 * FIELD_MARGIN_CQW) / (bottom - top),
-    (100 - 2 * FIELD_MARGIN_CQW) / (right - left),
+    (roomHeight - 2 * FIELD_MARGIN_CQW) / (box.bottom - box.top),
+    (100 - 2 * FIELD_MARGIN_CQW) / (box.right - box.left),
   );
   const tableMiddle = BOARD_HEIGHT_CQW / 2;
-  const spreadMiddle = (top + bottom) / 2;
+  const spreadMiddle = (box.top + box.bottom) / 2;
   const scaledMiddle = tableMiddle + zoom * (spreadMiddle - tableMiddle);
   return { zoom, shiftY: roomHeight / 2 - scaledMiddle };
+}
+
+/**
+ * Full size, unless a short name under the bottom row would leave the table:
+ * then the spread shrinks and lifts just enough to keep it whole.
+ */
+export function keepOnTable(spread: SpreadOnTable): TableFrame {
+  if (spread.positions.length === 0) return FULL_TABLE;
+  const fits =
+    spreadBox(spread).bottom <=
+    BOARD_HEIGHT_CQW - FIELD_MARGIN_CQW + ROUNDING_CQW;
+  return fits ? FULL_TABLE : fitAbove(spread, 0);
 }

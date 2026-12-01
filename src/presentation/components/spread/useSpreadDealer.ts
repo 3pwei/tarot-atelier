@@ -39,6 +39,7 @@ import { usePhaseAnimation } from "@/presentation/components/draw/usePhaseAnimat
 import {
   DECK_CARD_WIDTH_CQW,
   fitAbove,
+  keepOnTable,
   slotWidthFor,
 } from "@/presentation/components/spread/boardGeometry";
 import {
@@ -72,6 +73,8 @@ interface DealerOptions {
   readonly tableScale: number;
   /** Positions are being arranged: the table is shown at full size. */
   readonly arranging: boolean;
+  /** Room a short name takes under its card, in board `cqw` (see `slotNameRoomCqw`). */
+  readonly nameRoom: number;
   readonly dispatch: Dispatch<SpreadAction>;
 }
 
@@ -92,6 +95,7 @@ export function useSpreadDealer({
   motionMode,
   root,
   tableScale,
+  nameRoom,
   arranging,
   dispatch,
 }: DealerOptions) {
@@ -111,16 +115,18 @@ export function useSpreadDealer({
 
   const view = dealerView(state, { spread, revealedInstanceIds, loading });
   const { stage } = state;
-  const besideWheel = useMemo(
-    () =>
-      fitAbove(
-        spread.positions,
-        slotWidthFor(spread.positions),
-        wheelHeight(DECK_CARD_WIDTH_CQW),
-      ),
-    [spread.positions],
-  );
-  const frame = tableFrame({ arranging, wheelOut: view.wheelOut }, besideWheel);
+  const frames = useMemo(() => {
+    const onTable = {
+      positions: spread.positions,
+      slotWidth: slotWidthFor(spread.positions),
+      nameRoom,
+    };
+    return {
+      resting: keepOnTable(onTable),
+      besideWheel: fitAbove(onTable, wheelHeight(DECK_CARD_WIDTH_CQW)),
+    };
+  }, [spread.positions, nameRoom]);
+  const frame = tableFrame({ arranging, wheelOut: view.wheelOut }, frames);
   // The wheel is laid out, out of sight, while the heap drops, so it only has
   // to rise once the shuffle completes.
   const waitingFan = useMemo(

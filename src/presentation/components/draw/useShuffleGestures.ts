@@ -11,6 +11,7 @@ import type { GestureOptions } from "@/presentation/components/spread/useBoardVi
 export function useShuffleGestures<Gestures extends object>({
   ready,
   phase,
+  arranging,
   onHold,
   onRelease,
   boardGestures,
@@ -18,6 +19,8 @@ export function useShuffleGestures<Gestures extends object>({
   /** The deck may be held to shuffle now. */
   readonly ready: boolean;
   readonly phase: DrawState;
+  /** Positions are being arranged: a press on one moves it. */
+  readonly arranging: boolean;
   readonly onHold: () => void;
   /** They let go after holding for `heldMs`; a tap lets go at once. */
   readonly onRelease: (heldMs: number) => void;
@@ -32,7 +35,10 @@ export function useShuffleGestures<Gestures extends object>({
   return {
     deckHold: deckHold.handlers,
     tableGestures: {
-      ...boardGestures({ canPan: !ready && phase !== "shuffling" }),
+      ...boardGestures({
+        canPan: !ready && phase !== "shuffling",
+        positionsMove: arranging,
+      }),
       ...tableHold,
     },
   };

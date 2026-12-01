@@ -27,16 +27,25 @@ export const JUMPER_DELAY_MS = 420;
 /** Stepping aside for the wheel, and coming close again once every card has landed. */
 export const TABLE_ZOOM_MS = 700;
 
+/** The two ways the table can show its positions in play. */
+export interface PlayFrames {
+  /** With no wheel out: full size unless a short name would leave the table. */
+  readonly resting: TableFrame;
+  /** While the wheel is out: everything fits above it. */
+  readonly besideWheel: TableFrame;
+}
+
 /**
- * How the table shows its positions: full size, except while the wheel is
+ * How the table shows its positions: `resting`, except while the wheel is
  * out (from the gathering until the last chosen card lands), when they fit
- * above it in `besideWheel`. Arranging is always full size.
+ * `besideWheel`. Arranging is always full size.
  */
 export function tableFrame(
   state: { readonly arranging: boolean; readonly wheelOut: boolean },
-  besideWheel: TableFrame,
+  frames: PlayFrames,
 ): TableFrame {
-  return state.arranging || !state.wheelOut ? FULL_TABLE : besideWheel;
+  if (state.arranging) return FULL_TABLE;
+  return state.wheelOut ? frames.besideWheel : frames.resting;
 }
 
 /** When a chosen card, or the jumper that slipped out with it, has landed. */

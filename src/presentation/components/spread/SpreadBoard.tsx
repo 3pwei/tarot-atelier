@@ -5,6 +5,7 @@ import type { Spread, SpreadPosition, TablePoint } from "@/domain/spread/types";
 import { TableOrnament } from "@/presentation/components/draw/TableOrnament";
 import {
   FIELD_MARGIN_CQW,
+  SLOT_NAME,
   type TableFrame,
 } from "@/presentation/components/spread/boardGeometry";
 import { PositionSlot } from "@/presentation/components/spread/PositionSlot";
@@ -23,6 +24,15 @@ export type BoardGestures = Pick<
   | "onPointerCancel"
   | "onClickCapture"
 >;
+
+/** The short names' type, from the numbers the table fits them by. */
+const SLOT_NAME_STYLE = {
+  "--slot-name-gap": `${SLOT_NAME.gapRem}rem`,
+  "--slot-name-line": SLOT_NAME.lineHeight,
+  "--slot-name-largest": `${SLOT_NAME.largestSizeRem}rem`,
+  "--slot-name-smallest": `${SLOT_NAME.smallestSizeRem}rem`,
+  "--slot-name-share": SLOT_NAME.sizeShareOfSlot,
+};
 
 interface SpreadBoardProps {
   readonly spread: Spread;
@@ -122,6 +132,7 @@ export function SpreadBoard({
             {
               "--table-zoom": frame.zoom,
               "--table-shift-y": frame.shiftY,
+              ...SLOT_NAME_STYLE,
             } as CSSProperties
           }
         >

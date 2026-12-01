@@ -74,6 +74,8 @@ interface FrameBox {
 
 interface Gesture {
   readonly pointers: Map<number, TablePoint>;
+  /** Pointers that came down on a position: they pinch, but never pan alone. */
+  readonly onPosition: Set<number>;
   /** Read when the gesture starts, so moves never force a layout. */
   readonly frame: FrameBox;
   startView: BoardView;
@@ -104,6 +106,12 @@ export interface GestureOptions {
    * deck: a single pointer then leaves the view alone, and two still pinch.
    */
   readonly canPan: boolean;
+  /**
+   * True while arranging, when a press on a position moves or turns it: such
+   * a press then never joins a pan or pinch. In play a finger on a position
+   * still pinches with another, while a lone one stays a tap on it.
+   */
+  readonly positionsMove: boolean;
 }
 
 /**
@@ -189,29 +197,31 @@ export function useBoardViewport(
   });
 
   /** Background gestures: one pointer pans a zoomed table, two pinch. */
-  const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (
-      event.target instanceof Element &&
-      // Positions and the deck handle their own gestures.
-      event.target.closest("[data-slot], [data-own-gesture]")
-    ) {
-      return;
-    }
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const current = gesture.current ?? {
-      pointers: new Map<number, TablePoint>(),
-      frame: frameBox(),
-      startView: latestView.current,
-      startDistance: 0,
-      startCenter: { x: 0, y: 0 },
+  const pointerDown =
+    ({ positionsMove }: GestureOptions) =>
+    (event: ReactPointerEvent<HTMLElement>) => {
+      const target = event.target instanceof Element ? event.target : null;
+      // The deck handles its own gestures.
+      if (target?.closest("[data-own-gesture]")) return;
+      const onPosition = Boolean(target?.closest("[data-slot]"));
+      if (onPosition && positionsMove) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const current = gesture.current ?? {
+        pointers: new Map<number, TablePoint>(),
+        onPosition: new Set<number>(),
+        frame: frameBox(),
+        startView: latestView.current,
+        startDistance: 0,
+        startCenter: { x: 0, y: 0 },
+      };
+      current.pointers.set(event.pointerId, localPoint(event, current.frame));
+      if (onPosition) current.onPosition.add(event.pointerId);
+      const points = [...current.pointers.values()];
+      current.startView = latestView.current;
+      current.startDistance = distanceOf(points);
+      current.startCenter = centerOf(points);
+      gesture.current = current;
     };
-    current.pointers.set(event.pointerId, localPoint(event, current.frame));
-    const points = [...current.pointers.values()];
-    current.startView = latestView.current;
-    current.startDistance = distanceOf(points);
-    current.startCenter = centerOf(points);
-    gesture.current = current;
-  };
 
   const pointerMove =
     ({ canPan }: GestureOptions) =>
@@ -224,6 +234,9 @@ export function useBoardViewport(
       const { width, height } = current.frame;
       const { startView, startCenter } = current;
       const pinching = points.length >= 2 && current.startDistance > 0;
+      const onPositionAlone =
+        !pinching && current.onPosition.has(event.pointerId);
+      if (onPositionAlone) return;
       if (!pinching && (!canPan || startView.scale <= MIN_ZOOM)) return;
 
       const base = pinching
@@ -256,6 +269,7 @@ export function useBoardViewport(
     // Re-anchoring below reads the view, so apply the last move first.
     panUpdates.current.flush();
     current.pointers.delete(event.pointerId);
+    current.onPosition.delete(event.pointerId);
     if (current.pointers.size === 0) {
       gesture.current = null;
       setView(latestView.current);
@@ -290,7 +304,7 @@ export function useBoardViewport(
     canZoomOut: view.scale > MIN_ZOOM + SCALE_EPSILON,
     /** Handlers for the table's background, under the given options. */
     gestureHandlers: (options: GestureOptions) => ({
-      onPointerDown,
+      onPointerDown: pointerDown(options),
       onPointerMove: pointerMove(options),
       onPointerUp: onPointerEnd,
       onPointerCancel: onPointerEnd,

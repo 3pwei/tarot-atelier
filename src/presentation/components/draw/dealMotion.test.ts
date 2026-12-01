@@ -160,23 +160,29 @@ describe("motionTimingStyle", () => {
 });
 
 describe("tableFrame", () => {
-  const besideWheel = { zoom: 0.6, shiftY: -9 };
+  const frames = {
+    resting: { zoom: 0.9, shiftY: -2 },
+    besideWheel: { zoom: 0.6, shiftY: -9 },
+  };
 
-  it("keeps the table at full size before and during the shuffle", () => {
-    expect(
-      tableFrame({ arranging: false, wheelOut: false }, besideWheel),
-    ).toEqual(FULL_TABLE);
+  it("rests the table before and during the shuffle", () => {
+    expect(tableFrame({ arranging: false, wheelOut: false }, frames)).toBe(
+      frames.resting,
+    );
   });
 
   it("fits the positions above the wheel while it is out", () => {
-    expect(tableFrame({ arranging: false, wheelOut: true }, besideWheel)).toBe(
-      besideWheel,
+    expect(tableFrame({ arranging: false, wheelOut: true }, frames)).toBe(
+      frames.besideWheel,
     );
   });
 
   it("shows it at full size while arranging", () => {
-    expect(
-      tableFrame({ arranging: true, wheelOut: true }, besideWheel),
-    ).toEqual(FULL_TABLE);
+    expect(tableFrame({ arranging: true, wheelOut: true }, frames)).toEqual(
+      FULL_TABLE,
+    );
+    expect(tableFrame({ arranging: true, wheelOut: false }, frames)).toEqual(
+      FULL_TABLE,
+    );
   });
 });
