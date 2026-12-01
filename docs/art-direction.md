@@ -90,3 +90,12 @@ pages turn without repainting them.
 | `art/book/desk-portrait.svg`, `desk-landscape.svg` | Tarot Atelier project, generated in code for this repository       | Original project asset                                   | Phase 09 art                                    |
 | IM Fell English                                    | Igino Marini (Google Fonts release)                                | SIL Open Font License 1.1, `@fontsource/im-fell-english` | Phase 09 font                                   |
 | 芫荽 Iansui                                        | The Iansui Project Authors (But Ko), from Fontworks Klee One       | SIL Open Font License 1.1, `@fontsource/iansui`          | Phase 09 font                                   |
+
+## Pixel night deck
+
+The second deck is pixel art drawn in code under
+`src/presentation/components/cards/pixel/`: round two-heads-tall characters
+on a 54 × 81 grid in the "macaron night" palette (`pixelTones.ts`), with a
+compass-star back that is symmetric under a half turn. Its faces print edge
+to edge on their own night sky rather than on kraft paper. See
+[ADR 0022](decisions/0022-a-pixel-night-deck.md).

@@ -16,6 +16,14 @@ describe("cardArtStyleOf", () => {
     );
   });
 
+  it("finds the pixel deck's style, whose faces need no kraft paper", () => {
+    const pixel = cardArtStyleOf("procedural://pixel/major/00");
+    expect(pixel?.faceStock).toBe("plain");
+    expect(backArtOf("procedural://pixel/back/compass").imageUrl).toMatch(
+      /^data:image\/svg\+xml,/u,
+    );
+  });
+
   it("has no style for an image or an unknown style", () => {
     expect(cardArtStyleOf("https://example.com/fool.webp")).toBeUndefined();
     expect(cardArtStyleOf("procedural://nowhere/back")).toBeUndefined();

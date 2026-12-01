@@ -2,6 +2,11 @@ import type { ComponentType } from "react";
 import type { CardDefinition } from "@/domain/deck/types";
 import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
 import { ProceduralFace } from "@/presentation/components/cards/ProceduralFace";
+import {
+  PixelBack,
+  PixelFace,
+} from "@/presentation/components/cards/pixel/PixelCard";
+import { pixelBackImageUrl } from "@/presentation/components/cards/pixel/pixelDeckArt";
 
 /** What a card's face is printed on; the card's frame takes its colour. */
 export type FaceStock = "kraft" | "plain";
@@ -21,6 +26,11 @@ export interface CardArtStyle {
   readonly Back: ComponentType<CardBackProps>;
   readonly Face: ComponentType<CardFaceProps>;
   readonly faceStock: FaceStock;
+  /**
+   * The back as one image, for the many face-down cards on the table. Styles
+   * without one draw the back on every card, or use a pre-rendered image.
+   */
+  readonly backImageUrl?: () => string;
 }
 
 const PROCEDURAL_SCHEME = "procedural://";
@@ -35,6 +45,12 @@ const CARD_ART_STYLES: Readonly<Record<string, CardArtStyle>> = Object.freeze({
     Back: ProceduralBack,
     Face: ProceduralFace,
     faceStock: "kraft",
+  },
+  pixel: {
+    Back: PixelBack,
+    Face: PixelFace,
+    faceStock: "plain",
+    backImageUrl: pixelBackImageUrl,
   },
 });
 

@@ -2,6 +2,11 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { registerBuiltInDecks } from "@/application/use-cases/createDeckLibrary";
 import { createTestServices } from "@/composition/testing/createTestServices";
+import { MemoryTextStorage } from "@/application/testing/memoryTextStorage";
+import {
+  atelierStandardDeck,
+  pixelNightDeck,
+} from "@/domain/deck/builtinDecks";
 import { phaseOneTestDeck } from "@/domain/deck/testing/testDeck";
 import { InMemoryDeckRegistry } from "@/infrastructure/decks/inMemoryDeckRegistry";
 import type { PageLayout } from "@/presentation/components/book/pageLayout";
@@ -53,10 +58,33 @@ describe("Codex", () => {
   });
 
   it("names the only deck instead of offering a choice", () => {
-    renderCodex();
+    renderCodex(new InMemoryDeckRegistry([atelierStandardDeck]));
 
     expect(screen.queryByLabelText("目前牌組")).not.toBeInTheDocument();
     expect(screen.getByText(/工坊標準塔羅/u)).toBeInTheDocument();
+  });
+
+  it("offers the pixel deck, divided like any tarot deck, and deals from it once chosen", () => {
+    const registry = registerBuiltInDecks(new InMemoryDeckRegistry());
+    const deckPreferenceStorage = new MemoryTextStorage();
+    render(
+      <AtelierServicesProvider
+        services={createTestServices({ registry, deckPreferenceStorage })}
+      >
+        <Codex layout="facing-pages" />
+      </AtelierServicesProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText("目前牌組"), {
+      target: { value: pixelNightDeck.id },
+    });
+
+    expect(tab("大牌")).toHaveAttribute("aria-pressed", "true");
+    expect(thumbnails()).toHaveLength(22);
+    expect(registry.getSelected().id).toBe(pixelNightDeck.id);
+    expect(JSON.parse(deckPreferenceStorage.read() ?? "")).toMatchObject({
+      deckId: pixelNightDeck.id,
+    });
   });
 
   it("switches between registered decks and exposes an explicit art fallback", () => {

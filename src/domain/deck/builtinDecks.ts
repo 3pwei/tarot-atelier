@@ -464,4 +464,23 @@ export const atelierStandardManifest: DeckManifest = buildTarotDeckManifest(
   },
 );
 
+/** The cute pixel-art deck: round characters on a macaron night sky. */
+export const PIXEL_NIGHT_DECK_ID = "pixel-night-tarot";
+
+export const pixelNightManifest: DeckManifest = buildTarotDeckManifest(
+  {
+    id: PIXEL_NIGHT_DECK_ID,
+    cardIdPrefix: "pixel-night",
+    name: { zhHant: "夜色像素塔羅", en: "Pixel Night Tarot" },
+    artist: "Tarot Atelier pixel art system (drawn in code)",
+    license: "Original project artwork; source-available with this repository",
+  },
+  {
+    back: "procedural://pixel/back/compass",
+    face: (key) => `procedural://pixel/${key.replace(".", "/")}`,
+  },
+);
+
+export const pixelNightDeck = parseDeckManifest(pixelNightManifest);
+
 export const atelierStandardDeck = parseDeckManifest(atelierStandardManifest);

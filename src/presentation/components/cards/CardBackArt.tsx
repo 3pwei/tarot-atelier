@@ -19,9 +19,10 @@ function UnknownBack() {
 }
 
 export function backArtOf(asset: string, imageUrl?: string): BackArt {
+  const style = cardArtStyleOf(asset);
   return {
-    imageUrl,
-    Drawing: cardArtStyleOf(asset)?.Back ?? UnknownBack,
+    imageUrl: imageUrl ?? style?.backImageUrl?.(),
+    Drawing: style?.Back ?? UnknownBack,
   };
 }
 
