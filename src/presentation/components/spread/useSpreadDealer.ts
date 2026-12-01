@@ -29,12 +29,18 @@ import {
 import {
   GATHER_MS,
   landingDelayMs,
-  tableZoom,
+  tableFrame,
   type FlightRole,
   type ScreenBox,
 } from "@/presentation/components/draw/dealMotion";
+import { wheelHeight } from "@/presentation/components/draw/cardWheel";
 import type { MotionMode } from "@/presentation/components/draw/useMotionMode";
 import { usePhaseAnimation } from "@/presentation/components/draw/usePhaseAnimation";
+import {
+  DECK_CARD_WIDTH_CQW,
+  fitAbove,
+  slotWidthFor,
+} from "@/presentation/components/spread/boardGeometry";
 import {
   dealerReducer,
   dealerView,
@@ -105,7 +111,16 @@ export function useSpreadDealer({
 
   const view = dealerView(state, { spread, revealedInstanceIds, loading });
   const { stage } = state;
-  const zoom = tableZoom({ arranging, dealing: view.dealing });
+  const besideWheel = useMemo(
+    () =>
+      fitAbove(
+        spread.positions,
+        slotWidthFor(spread.positions),
+        wheelHeight(DECK_CARD_WIDTH_CQW),
+      ),
+    [spread.positions],
+  );
+  const frame = tableFrame({ arranging, wheelOut: view.wheelOut }, besideWheel);
   // The wheel is laid out, out of sight, while the heap drops, so it only has
   // to rise once the shuffle completes.
   const waitingFan = useMemo(
@@ -128,7 +143,7 @@ export function useSpreadDealer({
       rotation:
         spread.positions.find((position) => position.id === slotId)?.rotation ??
         0,
-      scale: tableScale * zoom,
+      scale: tableScale * frame.zoom,
     }),
   });
 
@@ -207,8 +222,8 @@ export function useSpreadDealer({
   return {
     phase: view.phase,
     status: view.status,
-    /** The table's zoom while drawing (see `tableZoom`). */
-    zoom,
+    /** How the table shows its positions (see `tableFrame`). */
+    frame,
     holding: view.holding,
     gathering: view.gathering,
     washSeed: state.washSeed,

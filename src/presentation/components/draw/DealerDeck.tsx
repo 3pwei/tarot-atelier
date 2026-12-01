@@ -26,7 +26,7 @@ export function DealerDeck({
 }) {
   return (
     <TableDeck
-      cardWidth={DECK_CARD_WIDTH_CQW * dealer.zoom}
+      cardWidth={DECK_CARD_WIDTH_CQW}
       shuffling={dealer.phase === "shuffling"}
       holding={dealer.holding}
       gathering={dealer.gathering}

@@ -28,6 +28,15 @@ export const VISIBLE_SHARE = 0.85;
 export const RADIUS_SHARE = 1.6;
 export const MIN_RADIUS_PX = 420;
 
+/**
+ * Room the wheel takes along the table's bottom edge, in the units of
+ * `cardWidth`: its top card's showing part, plus the slide forward of a
+ * chosen card.
+ */
+export function wheelHeight(cardWidth: number): number {
+  return cardWidth * 1.5 * (VISIBLE_SHARE + NUDGE_SHARE);
+}
+
 export interface WheelLayout {
   readonly cardWidth: number;
   readonly cardHeight: number;

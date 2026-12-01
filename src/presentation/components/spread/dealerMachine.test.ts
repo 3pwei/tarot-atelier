@@ -195,6 +195,28 @@ describe("dealer state machine", () => {
     expect(reset.washSeed).toBe(state.washSeed);
   });
 
+  it("has the wheel out from the gathering until the last chosen card lands", () => {
+    const flight: Flight = {
+      positionId: "p1",
+      role: "primary",
+      origin: { left: 0, top: 0, width: 10, height: 16 },
+    };
+    const waiting = initialDealerState(pileOf(["a", "b", "c"]), 0);
+    const washing = run(waiting, { type: "hold" });
+    const gathering = run(washing, { type: "release", animated: true });
+    const state = picking(["a", "b", "c"], 1);
+    const lastFlying = run(state, pickEvent(state, 0, 0, [flight]));
+    const landed = run(lastFlying, { type: "landed", flight });
+    const wheelOut = (at: DealerState) => dealerView(at, facts()).wheelOut;
+
+    expect(wheelOut(waiting)).toBe(false);
+    expect(wheelOut(washing)).toBe(false);
+    expect(wheelOut(gathering)).toBe(true);
+    expect(wheelOut(state)).toBe(true);
+    expect(wheelOut(lastFlying)).toBe(true);
+    expect(wheelOut(landed)).toBe(false);
+  });
+
   it("does not shuffle mid-round", () => {
     const state = picking();
     expect(run(state, { type: "hold" })).toBe(state);

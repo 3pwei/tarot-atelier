@@ -794,22 +794,54 @@ test("a library saved before short names gives the built-ins theirs after a relo
   await expect(slot(page, 2).locator(".spread-slot__name")).toHaveCount(0);
 });
 
-test("in play the table steps back and prints its frames faintly; arranging inks them in", async ({
+/** The table's transform, and whether it is the identity. */
+function tableTransform(page: Page) {
+  return page
+    .locator(".spread-board__table")
+    .evaluate((node) => getComputedStyle(node).transform);
+}
+
+const FULL_SIZE = /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/u;
+
+test("in play the table is full size and prints its frames faintly; arranging inks them in", async ({
   page,
 }) => {
-  const table = page.locator(".spread-board__table");
   const frame = page.locator(".spread-slot__frame").first();
-  await expect
-    .poll(() => table.evaluate((node) => getComputedStyle(node).transform))
-    .toContain("0.7");
+  await expect.poll(() => tableTransform(page)).toMatch(FULL_SIZE);
   expect(
     Number(await frame.evaluate((node) => getComputedStyle(node).opacity)),
   ).toBeLessThan(1);
   await page.getByRole("button", { name: "編輯牌陣" }).click();
-  await expect
-    .poll(() => table.evaluate((node) => getComputedStyle(node).transform))
-    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/u);
+  await expect.poll(() => tableTransform(page)).toMatch(FULL_SIZE);
   expect(await frame.evaluate((node) => getComputedStyle(node).opacity)).toBe(
     "1",
   );
+});
+
+test("while the wheel is out the classic three keeps full size, lifted clear of it", async ({
+  page,
+}) => {
+  await deckPile(page).click();
+  await expect(fannedDeck(page)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const values = (await tableTransform(page))
+        .replace(/[^0-9.,-]/gu, "")
+        .split(",")
+        .map(Number);
+      return { zoom: values[0], lifted: (values[5] ?? 0) < 0 };
+    })
+    .toEqual({ zoom: 1, lifted: true });
+
+  const wheelTop = await fannedDeck(page)
+    .locator("[data-fan-slot]")
+    .evaluateAll((cards) =>
+      Math.min(...cards.map((card) => card.getBoundingClientRect().top)),
+    );
+  const lowestFrame = await page
+    .locator(".spread-slot__frame")
+    .evaluateAll((frames) =>
+      Math.max(...frames.map((frame) => frame.getBoundingClientRect().bottom)),
+    );
+  expect(lowestFrame).toBeLessThanOrEqual(wheelTop);
 });

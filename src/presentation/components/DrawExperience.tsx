@@ -339,7 +339,7 @@ export function DrawExperience({
                 <SpreadBoard
                   spread={spread}
                   slotWidth={slotWidth}
-                  zoom={dealer.zoom}
+                  frame={dealer.frame}
                   selectedId={selectedId}
                   arrangeable={abilities.canArrange}
                   pressToShuffle={shuffleReady}

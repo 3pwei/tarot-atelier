@@ -1,4 +1,8 @@
 import type { CSSProperties } from "react";
+import {
+  FULL_TABLE,
+  type TableFrame,
+} from "@/presentation/components/spread/boardGeometry";
 
 /**
  * One source of truth for shuffle and pick timing. CSS keyframes run the
@@ -20,21 +24,19 @@ export const FLIGHT_MS = 900;
 /** The jumper follows the chosen card this long after it. */
 export const JUMPER_DELAY_MS = 420;
 
-/** How far the table steps back while cards are being drawn. */
-export const DRAWING_TABLE_ZOOM = 0.7;
-/** Stepping back, and coming close again once every position has its card. */
+/** Stepping aside for the wheel, and coming close again once every card has landed. */
 export const TABLE_ZOOM_MS = 700;
 
 /**
- * The table's zoom: stepped back from the first shuffle until every position
- * has its card and every card has landed; full size while arranging and once
- * the spread is dealt.
+ * How the table shows its positions: full size, except while the wheel is
+ * out (from the gathering until the last chosen card lands), when they fit
+ * above it in `besideWheel`. Arranging is always full size.
  */
-export function tableZoom(state: {
-  readonly arranging: boolean;
-  readonly dealing: boolean;
-}): number {
-  return state.arranging || !state.dealing ? 1 : DRAWING_TABLE_ZOOM;
+export function tableFrame(
+  state: { readonly arranging: boolean; readonly wheelOut: boolean },
+  besideWheel: TableFrame,
+): TableFrame {
+  return state.arranging || !state.wheelOut ? FULL_TABLE : besideWheel;
 }
 
 /** When a chosen card, or the jumper that slipped out with it, has landed. */

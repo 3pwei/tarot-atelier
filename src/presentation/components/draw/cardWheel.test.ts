@@ -8,6 +8,7 @@ import {
   clampTurn,
   turnByDrag,
   turnToShow,
+  wheelHeight,
   wheelLayout,
 } from "@/presentation/components/draw/cardWheel";
 
@@ -113,5 +114,13 @@ describe("turning the wheel", () => {
 
   it("does not turn a wheel that already shows every card", () => {
     expect(turnByDrag(fewCards, 0, 300)).toBe(0);
+  });
+});
+
+describe("wheelHeight", () => {
+  it("keeps room for the top card's showing part and a chosen card's slide", () => {
+    expect(wheelHeight(10)).toBeCloseTo(
+      10 * 1.5 * (VISIBLE_SHARE + NUDGE_SHARE),
+    );
   });
 });

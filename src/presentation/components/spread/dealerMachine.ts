@@ -185,8 +185,11 @@ export interface DealerView {
   readonly next?: SpreadPosition;
   readonly emptyCount: number;
   readonly allRevealed: boolean;
-  /** Cards are still to be chosen, or still on their way to the table. */
-  readonly dealing: boolean;
+  /**
+   * The wheel is out, or its last chosen cards are still on their way: from
+   * the gathering after a shuffle until the cards land.
+   */
+  readonly wheelOut: boolean;
   readonly canShuffle: boolean;
   /** The pack stays on the table only while it still has positions to fill. */
   readonly deckOnTable: boolean;
@@ -229,7 +232,7 @@ export function dealerView(state: DealerState, facts: TableFacts): DealerView {
     ...(next ? { next } : {}),
     emptyCount: empty.length,
     allRevealed,
-    dealing: Boolean(next) || flying,
+    wheelOut: stage.kind === "gathering" || picking || flying,
     canShuffle,
     deckOnTable: Boolean(next) && remaining > 0,
     canClear: !loading && phase !== "shuffling" && !flying,
