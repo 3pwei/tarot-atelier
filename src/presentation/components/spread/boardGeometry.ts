@@ -20,10 +20,13 @@ export const LARGEST_SLOT_WIDTH_CQW = STANDARD_SLOT_WIDTH_CQW * 1.5;
 export const ARRANGING_SLOT_WIDTH_CQW = STANDARD_SLOT_WIDTH_CQW;
 /**
  * The deck's cards on the table (the pack, the vortex and the wheel) are the
- * same size for every spread: the largest position size. A chosen card
- * changes to its position's size as it flies there.
+ * same size for every spread: the largest position size as it looked on the
+ * table stepped back to 70%, where the whirl and the wheel were sized. A
+ * chosen card changes to its position's size as it flies there.
  */
-export const DECK_CARD_WIDTH_CQW = LARGEST_SLOT_WIDTH_CQW;
+const DECK_SHARE_OF_LARGEST_SLOT = 0.7;
+export const DECK_CARD_WIDTH_CQW =
+  LARGEST_SLOT_WIDTH_CQW * DECK_SHARE_OF_LARGEST_SLOT;
 /** The card width the built-in layouts were drawn for (before 2026-11-08). */
 export const LAYOUT_SLOT_WIDTH_CQW = 11;
 /** How finely the width shrinks to make room. */
@@ -138,4 +141,46 @@ export function slotWidthFor(placements: readonly SlotPlacement[]): number {
     if (!crowdsMore(width)) return width;
   }
   return STANDARD_SLOT_WIDTH_CQW;
+}
+
+/**
+ * How the positions are shown on the table: scaled about the table's centre,
+ * then moved down by `shiftY` (in board `cqw`, negative moves them up).
+ */
+export interface TableFrame {
+  readonly zoom: number;
+  readonly shiftY: number;
+}
+
+export const FULL_TABLE: TableFrame = { zoom: 1, shiftY: 0 };
+
+/**
+ * The frame that fits every position in the table above `reservedBottom`
+ * (board `cqw` kept free along the bottom edge, for the wheel): never larger
+ * than full size, centred in the room left. Spreads already clear of that
+ * room only move as far as centring takes them.
+ */
+export function fitAbove(
+  placements: readonly SlotPlacement[],
+  slotWidth: number,
+  reservedBottom: number,
+): TableFrame {
+  if (placements.length === 0) return FULL_TABLE;
+  const corners = placements.flatMap((placement) =>
+    slotCorners(placement, slotWidth),
+  );
+  const top = Math.min(...corners.map((corner) => corner.y));
+  const bottom = Math.max(...corners.map((corner) => corner.y));
+  const left = Math.min(...corners.map((corner) => corner.x));
+  const right = Math.max(...corners.map((corner) => corner.x));
+  const roomHeight = BOARD_HEIGHT_CQW - reservedBottom;
+  const zoom = Math.min(
+    1,
+    (roomHeight - 2 * FIELD_MARGIN_CQW) / (bottom - top),
+    (100 - 2 * FIELD_MARGIN_CQW) / (right - left),
+  );
+  const tableMiddle = BOARD_HEIGHT_CQW / 2;
+  const spreadMiddle = (top + bottom) / 2;
+  const scaledMiddle = tableMiddle + zoom * (spreadMiddle - tableMiddle);
+  return { zoom, shiftY: roomHeight / 2 - scaledMiddle };
 }

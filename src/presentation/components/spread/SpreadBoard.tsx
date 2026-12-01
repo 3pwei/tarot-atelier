@@ -3,7 +3,10 @@
 import type { CSSProperties, DOMAttributes, ReactNode, RefObject } from "react";
 import type { Spread, SpreadPosition, TablePoint } from "@/domain/spread/types";
 import { TableOrnament } from "@/presentation/components/draw/TableOrnament";
-import { FIELD_MARGIN_CQW } from "@/presentation/components/spread/boardGeometry";
+import {
+  FIELD_MARGIN_CQW,
+  type TableFrame,
+} from "@/presentation/components/spread/boardGeometry";
 import { PositionSlot } from "@/presentation/components/spread/PositionSlot";
 import {
   viewTransform,
@@ -25,8 +28,8 @@ interface SpreadBoardProps {
   readonly spread: Spread;
   /** Card width as a percentage of the table's width. */
   readonly slotWidth: number;
-  /** The table steps back to this while cards are drawn (see `tableZoom`). */
-  readonly zoom: number;
+  /** How the positions are shown: they fit above the wheel while it is out (see `tableFrame`). */
+  readonly frame: TableFrame;
   readonly selectedId?: string;
   /** Positions may be moved and rotated. */
   readonly arrangeable: boolean;
@@ -71,7 +74,7 @@ export function visibleCenter(
 export function SpreadBoard({
   spread,
   slotWidth,
-  zoom,
+  frame,
   selectedId,
   arrangeable,
   pressToShuffle,
@@ -115,7 +118,12 @@ export function SpreadBoard({
         {/* Zoomed inside the panned canvas, so pinching and panning stay exact. */}
         <div
           className="spread-board__table"
-          style={{ "--table-zoom": zoom } as CSSProperties}
+          style={
+            {
+              "--table-zoom": frame.zoom,
+              "--table-shift-y": frame.shiftY,
+            } as CSSProperties
+          }
         >
           <TableOrnament />
           <div ref={fieldRef} className="spread-board__field">

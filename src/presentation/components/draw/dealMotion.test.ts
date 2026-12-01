@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { FULL_TABLE } from "@/presentation/components/spread/boardGeometry";
 import {
   FLIGHT_MS,
   JUMPER_DELAY_MS,
   GATHER_MS,
-  DRAWING_TABLE_ZOOM,
   HEAP_DROP_MS,
   TABLE_ZOOM_MS,
-  tableZoom,
+  tableFrame,
   TABLE_LAND_MS,
   WHEEL_RISE_MS,
   motionTimingStyle,
@@ -159,19 +159,24 @@ describe("motionTimingStyle", () => {
   });
 });
 
-describe("tableZoom", () => {
-  it("steps the table back while cards are being drawn", () => {
-    expect(tableZoom({ arranging: false, dealing: true })).toBe(
-      DRAWING_TABLE_ZOOM,
-    );
-    expect(DRAWING_TABLE_ZOOM).toBe(0.7);
+describe("tableFrame", () => {
+  const besideWheel = { zoom: 0.6, shiftY: -9 };
+
+  it("keeps the table at full size before and during the shuffle", () => {
+    expect(
+      tableFrame({ arranging: false, wheelOut: false }, besideWheel),
+    ).toEqual(FULL_TABLE);
   });
 
-  it("brings it close again once the spread is dealt", () => {
-    expect(tableZoom({ arranging: false, dealing: false })).toBe(1);
+  it("fits the positions above the wheel while it is out", () => {
+    expect(tableFrame({ arranging: false, wheelOut: true }, besideWheel)).toBe(
+      besideWheel,
+    );
   });
 
   it("shows it at full size while arranging", () => {
-    expect(tableZoom({ arranging: true, dealing: true })).toBe(1);
+    expect(
+      tableFrame({ arranging: true, wheelOut: true }, besideWheel),
+    ).toEqual(FULL_TABLE);
   });
 });

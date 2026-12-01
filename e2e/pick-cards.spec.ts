@@ -328,8 +328,9 @@ test("two fingers still pinch the table before the shuffle", async ({
 }) => {
   test.skip(!isMobile, "only touch screens pinch with two fingers");
   const client = await page.context().newCDPSession(page);
-  // Across the pack, where a pinch is most likely to start.
-  const middle = await onTable(page, { x: 0.5, y: 0.45 });
+  // On the cloth under the cards: a press that starts on a position is
+  // that position's own gesture, and the classic three's cards are full size.
+  const middle = await onTable(page, { x: 0.5, y: 0.9 });
   const fingers = (gap: number) => [
     { x: middle.x - gap, y: middle.y, id: 1 },
     { x: middle.x + gap, y: middle.y, id: 2 },
