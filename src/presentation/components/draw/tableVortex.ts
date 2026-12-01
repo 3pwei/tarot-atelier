@@ -223,8 +223,8 @@ export interface VortexStar {
   readonly narrow: number;
   /** Fading copies trailing the card. */
   readonly afterimages: number;
-  /** The star's own spin, one turn, and where its twinkle starts. */
-  readonly spinMs: number;
+  /** One round of the light's twinkle, and where it starts. */
+  readonly twinkleMs: number;
   readonly twinkleDelayMs: number;
   /** Where the card lies after coming down, and how it reaches the heap. */
   readonly spotX: number;
@@ -326,7 +326,7 @@ export function vortexStars(random: () => number): readonly VortexStar[] {
       afterimages: Math.floor(
         between(random, AFTERIMAGES.least, AFTERIMAGES.most + 1),
       ),
-      spinMs: Math.round(between(random, 900, 2_000)),
+      twinkleMs: Math.round(between(random, 900, 2_000)),
       twinkleDelayMs: Math.round(-random() * 700),
       ...settle(order, random),
     };
