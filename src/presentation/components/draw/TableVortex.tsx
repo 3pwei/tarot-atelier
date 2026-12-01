@@ -100,7 +100,7 @@ function starStyle(star: VortexStar): CSSProperties {
     "--card-scale": star.cardScale,
     "--tilt": `${star.tilt}deg`,
     "--narrow": star.narrow,
-    "--spin-duration": `${star.spinMs}ms`,
+    "--twinkle-duration": `${star.twinkleMs}ms`,
     "--twinkle-delay": `${star.twinkleDelayMs}ms`,
   } as CSSProperties;
 }
