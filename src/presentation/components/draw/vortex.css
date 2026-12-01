@@ -95,13 +95,13 @@
   transform: translate(-50%, -50%);
 }
 
-/* A round light, white-hot at heart and pale gold at its soft edge, in a
-   faint glow: one image, painted once, that twinkles. The edge stays light
-   so it does not read as a dark ring on the paper. */
+/* A round light with no edge: white-hot at heart, it only grows paler and
+   more see-through outward until it melts into the paper. One image,
+   painted once, that twinkles. */
 .table-vortex__spark {
   position: absolute;
   inset: -45%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff0b0' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ffe08a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%23fffef6'/%3E%3Cstop offset='.45' stop-color='%23fff1b8'/%3E%3Cstop offset='.8' stop-color='%23ffdc6e'/%3E%3Cstop offset='1' stop-color='%23ffd45c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='22' fill='url(%23s)'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%23fffef8'/%3E%3Cstop offset='.14' stop-color='%23fff8dc'/%3E%3Cstop offset='.3' stop-color='%23ffeaa2' stop-opacity='.85'/%3E%3Cstop offset='.55' stop-color='%23ffdf85' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23ffd970' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23s)'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
