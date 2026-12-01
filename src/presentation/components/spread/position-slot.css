@@ -105,13 +105,18 @@
 .spread-slot__name {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 0.3rem);
+  top: calc(100% + var(--slot-name-gap));
   left: 50%;
   color: var(--table-ink);
   font-family: var(--book-text);
-  font-size: clamp(0.8rem, calc(var(--slot-w) * 0.26), 1rem);
+  /* The table keeps room for this much under the bottom row: SLOT_NAME. */
+  font-size: clamp(
+    var(--slot-name-smallest),
+    calc(var(--slot-w) * var(--slot-name-share)),
+    var(--slot-name-largest)
+  );
   letter-spacing: 0.08em;
-  line-height: 1.2;
+  line-height: var(--slot-name-line);
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);

@@ -1,5 +1,6 @@
 "use client";
 
+import { shownName } from "@/presentation/components/spread/boardGeometry";
 import {
   useId,
   useRef,
@@ -141,7 +142,7 @@ export function PositionSlot({
     }
   }
 
-  const name = position.name.trim();
+  const name = shownName(position);
 
   return (
     <div

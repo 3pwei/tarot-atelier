@@ -56,6 +56,7 @@ import {
 import { tableAbilities } from "@/presentation/components/spread/tableMode";
 import { useArrangeMode } from "@/presentation/components/spread/useArrangeMode";
 import { usePositionHandlers } from "@/presentation/components/spread/usePositionHandlers";
+import { useSlotNameRoom } from "@/presentation/components/spread/useSlotNameRoom";
 import { useBoardViewport } from "@/presentation/components/spread/useBoardViewport";
 import { useSpreadDealer } from "@/presentation/components/spread/useSpreadDealer";
 import {
@@ -149,6 +150,7 @@ export function DrawExperience({
 
   const loading = session.status === "loading";
   const viewport = useBoardViewport(viewportRef, canvasRef);
+  const nameRoom = useSlotNameRoom(viewportRef);
   const motionMode = useMotionMode();
   // The positions' card size. In play it is as large as the layout allows;
   // while arranging it holds still at the smallest size, so cards never grow
@@ -169,6 +171,7 @@ export function DrawExperience({
     root,
     tableScale: viewport.view.scale,
     arranging,
+    nameRoom,
     dispatch,
   });
   const abilities = tableAbilities(arrange.mode, dealer.layoutLocked);
@@ -181,6 +184,7 @@ export function DrawExperience({
   const shuffle = useShuffleGestures({
     ready: shuffleReady,
     phase: dealer.phase,
+    arranging,
     onHold: vortexRelease.hold,
     onRelease: vortexRelease.release,
     boardGestures: viewport.gestureHandlers,

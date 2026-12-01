@@ -6,6 +6,10 @@ import {
   FIELD_MARGIN_CQW,
   fitAbove,
   FULL_TABLE,
+  keepOnTable,
+  shownName,
+  SLOT_NAME,
+  slotNameRoomCqw,
   slotCorners,
   LARGEST_SLOT_WIDTH_CQW,
   LAYOUT_SLOT_WIDTH_CQW,
@@ -85,55 +89,149 @@ describe("slotWidthFor", () => {
   });
 });
 
-describe("fitAbove", () => {
+describe("fitting the spread on the table", () => {
   const RESERVED = 24;
+  const NAME_ROOM = 5;
   const room = BOARD_HEIGHT_CQW - RESERVED;
 
-  /** Top and bottom of the positions as shown in `frame`. */
+  type Shown = { x: number; y: number; rotation: number; name: string };
+  const at = (x: number, y: number, name = ""): Shown => ({
+    x,
+    y,
+    rotation: 0,
+    name,
+  });
+
+  /** Top and bottom of the cards, and the names under them, as shown in `frame`. */
   function shownSpan(
-    placements: readonly { x: number; y: number; rotation: number }[],
+    positions: readonly Shown[],
     slotWidth: number,
+    nameRoom: number,
     frame: { zoom: number; shiftY: number },
   ) {
     const middle = BOARD_HEIGHT_CQW / 2;
-    const ys = placements
-      .flatMap((placement) => slotCorners(placement, slotWidth))
-      .map(
-        (corner) => middle + frame.zoom * (corner.y - middle) + frame.shiftY,
+    const show = (y: number) =>
+      middle + frame.zoom * (y - middle) + frame.shiftY;
+    const tops = positions.map((position) =>
+      Math.min(...slotCorners(position, slotWidth).map((corner) => corner.y)),
+    );
+    const bottoms = positions.map((position) => {
+      const card = Math.max(
+        ...slotCorners(position, slotWidth).map((corner) => corner.y),
       );
-    return { top: Math.min(...ys), bottom: Math.max(...ys) };
+      return position.name.trim() ? card + nameRoom : card;
+    });
+    return { top: show(Math.min(...tops)), bottom: show(Math.max(...bottoms)) };
   }
 
-  it("leaves an empty table as it is", () => {
-    expect(fitAbove([], 14, RESERVED)).toEqual(FULL_TABLE);
+  describe("fitAbove", () => {
+    it("leaves an empty table as it is", () => {
+      expect(
+        fitAbove(
+          { positions: [], slotWidth: 14, nameRoom: NAME_ROOM },
+          RESERVED,
+        ),
+      ).toEqual(FULL_TABLE);
+    });
+
+    it("keeps a low row of cards at full size, only lifting it clear of the wheel", () => {
+      const three = template("three-card").positions;
+      const slotWidth = slotWidthFor(three);
+      const frame = fitAbove(
+        { positions: three, slotWidth, nameRoom: NAME_ROOM },
+        RESERVED,
+      );
+      const span = shownSpan(three, slotWidth, NAME_ROOM, frame);
+
+      expect(frame.zoom).toBe(1);
+      expect(span.bottom).toBeLessThanOrEqual(room);
+      expect(span.top).toBeCloseTo(room - span.bottom);
+    });
+
+    it("shrinks a spread that fills the table just enough to clear the wheel, names included", () => {
+      const tall = [at(0.5, 0), at(0.5, 1, "未見")];
+      const frame = fitAbove(
+        { positions: tall, slotWidth: 14, nameRoom: NAME_ROOM },
+        RESERVED,
+      );
+      const span = shownSpan(tall, 14, NAME_ROOM, frame);
+
+      expect(frame.zoom).toBeLessThan(1);
+      expect(span.top).toBeCloseTo(FIELD_MARGIN_CQW);
+      expect(span.bottom).toBeCloseTo(room - FIELD_MARGIN_CQW);
+    });
+
+    it("never grows a spread past full size", () => {
+      expect(
+        fitAbove(
+          { positions: [at(0.5, 0.2)], slotWidth: 14, nameRoom: NAME_ROOM },
+          RESERVED,
+        ).zoom,
+      ).toBe(1);
+    });
   });
 
-  it("keeps a low row of cards at full size, only lifting it clear of the wheel", () => {
-    const three = template("three-card").positions;
-    const width = slotWidthFor(three);
-    const frame = fitAbove(three, width, RESERVED);
-    const span = shownSpan(three, width, frame);
+  describe("keepOnTable", () => {
+    it("leaves a spread whose names fit at full size, unmoved", () => {
+      const three = template("three-card").positions;
+      expect(
+        keepOnTable({
+          positions: three,
+          slotWidth: slotWidthFor(three),
+          nameRoom: NAME_ROOM,
+        }),
+      ).toEqual(FULL_TABLE);
+    });
 
-    expect(frame.zoom).toBe(1);
-    expect(span.bottom).toBeLessThanOrEqual(room);
-    expect(span.top).toBeCloseTo(room - span.bottom);
+    it("leaves a bottom card with no name at full size", () => {
+      expect(
+        keepOnTable({
+          positions: [at(0.5, 0), at(0.5, 1, "  ")],
+          slotWidth: 14,
+          nameRoom: NAME_ROOM,
+        }),
+      ).toEqual(FULL_TABLE);
+    });
+
+    it("shrinks and lifts a spread just enough to keep a bottom name on the table", () => {
+      const circle = template("circle").positions;
+      const slotWidth = slotWidthFor(circle);
+      const frame = keepOnTable({
+        positions: circle,
+        slotWidth,
+        nameRoom: NAME_ROOM,
+      });
+      const span = shownSpan(circle, slotWidth, NAME_ROOM, frame);
+
+      expect(frame.zoom).toBeLessThan(1);
+      expect(frame.zoom).toBeGreaterThan(0.85);
+      expect(span.bottom).toBeCloseTo(BOARD_HEIGHT_CQW - FIELD_MARGIN_CQW);
+    });
+  });
+});
+
+describe("slotNameRoomCqw", () => {
+  it("is the name's gap and line, as a share of the board's width", () => {
+    const heightRem =
+      SLOT_NAME.gapRem + SLOT_NAME.lineHeight * SLOT_NAME.largestSizeRem;
+    expect(slotNameRoomCqw(400, 16)).toBeCloseTo(
+      ((heightRem * 16) / 400) * 100,
+    );
   });
 
-  it("shrinks a spread that fills the table just enough to clear the wheel", () => {
-    const tall = [
-      { x: 0.5, y: 0, rotation: 0 },
-      { x: 0.5, y: 1, rotation: 0 },
-    ];
-    const frame = fitAbove(tall, 14, RESERVED);
-    const span = shownSpan(tall, 14, frame);
-
-    expect(frame.zoom).toBeLessThan(1);
-    expect(span.top).toBeCloseTo(FIELD_MARGIN_CQW);
-    expect(span.bottom).toBeCloseTo(room - FIELD_MARGIN_CQW);
+  it("takes more of a narrow board, and grows with the reader's font size", () => {
+    expect(slotNameRoomCqw(300, 16)).toBeGreaterThan(slotNameRoomCqw(600, 16));
+    expect(slotNameRoomCqw(400, 20)).toBeGreaterThan(slotNameRoomCqw(400, 16));
   });
 
-  it("never grows a spread past full size", () => {
-    const one = [{ x: 0.5, y: 0.2, rotation: 0 }];
-    expect(fitAbove(one, 14, RESERVED).zoom).toBe(1);
+  it("is nothing before the board is laid out", () => {
+    expect(slotNameRoomCqw(0, 16)).toBe(0);
+  });
+});
+
+describe("shownName", () => {
+  it("is the trimmed short name, empty when there is none", () => {
+    expect(shownName({ name: "  未見 " })).toBe("未見");
+    expect(shownName({ name: "   " })).toBe("");
   });
 });
