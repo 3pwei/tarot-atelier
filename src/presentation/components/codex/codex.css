@@ -231,3 +231,119 @@
 .codex[data-layout="single-page"] .codex__art {
   width: 120px;
 }
+
+/* ---- the deck choice (see DeckPicker) ---- */
+
+.deck-picker {
+  position: relative;
+}
+
+.deck-picker__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--control-field-line);
+  border-radius: 0.7rem;
+  color: var(--control-text);
+  background: var(--control-field-fill);
+  font: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+
+.deck-picker__toggle:focus-visible,
+.deck-picker__option:focus-visible {
+  border-color: var(--control-accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.deck-picker__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-picker__caret {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-inline-end: 1.5px solid currentcolor;
+  border-block-end: 1.5px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.deck-picker__toggle[aria-expanded="true"] .deck-picker__caret {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.deck-picker__list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 3;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--control-field-line);
+  border-radius: 0.7rem;
+  /* The field's tint over solid paper, so the page does not show through. */
+  background:
+    linear-gradient(var(--control-field-fill), var(--control-field-fill)),
+    #f3e6c9;
+  box-shadow: 0 8px 18px rgb(30 14 4 / 0.28);
+  list-style: none;
+}
+
+.deck-picker__list[hidden] {
+  display: none;
+}
+
+.deck-picker__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: var(--control-text);
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.deck-picker__option:hover,
+.deck-picker__option[aria-current="true"] {
+  background: rgb(120 80 40 / 0.12);
+}
+
+.deck-picker__option[aria-current="true"] {
+  font-weight: 600;
+}
+
+.deck-picker__badge {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  color: #fff8ec;
+  background: #d8322a;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-picker__toggle,
+  .deck-picker__caret {
+    transition: none;
+  }
+}

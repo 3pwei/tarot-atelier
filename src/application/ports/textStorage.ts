@@ -28,3 +28,6 @@ export type SoundPreferenceStorage = TextStorage;
 
 /** The deck the reader last chose to deal from. */
 export type DeckPreferenceStorage = TextStorage;
+
+/** The decks the reader has looked at, so newer ones can be pointed out. */
+export type SeenDecksStorage = TextStorage;

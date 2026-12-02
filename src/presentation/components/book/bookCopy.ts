@@ -13,6 +13,7 @@ export const BOOK_COPY = {
   contentsHead: "Contents",
   spreadsSection: "— Spreads —",
   tabsLabel: "書籤",
+  newDecksHint: "（有新牌組）",
   contentsHint: "點一下亮起，再點一下翻到這一章",
   contentsLoading: "正在翻開目錄…",
   entryLabel: (title: string, page: number) => `${title}，第 ${page} 頁`,

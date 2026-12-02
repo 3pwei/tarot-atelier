@@ -158,7 +158,7 @@ describe("page turns", () => {
     window.history.replaceState(null, "", "/#contents");
     renderBook();
     await settle();
-    fireEvent.click(screen.getByRole("link", { name: "牌庫" }));
+    fireEvent.click(screen.getByRole("link", { name: /^牌庫/u }));
 
     expect(document.querySelectorAll(".page-turn__sheet")).toHaveLength(7);
     advance(riffleTimeline().totalMs);

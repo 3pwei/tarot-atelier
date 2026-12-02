@@ -13,6 +13,8 @@ import {
   type CardSection,
 } from "@/presentation/components/codex/cardFilters";
 import { CODEX_COPY } from "@/presentation/components/codex/codexCopy";
+import { DeckPicker } from "@/presentation/components/codex/DeckPicker";
+import { useNewDecks } from "@/presentation/components/codex/useNewDecks";
 import { CatalogCardArt } from "@/presentation/components/library/CatalogCardArt";
 import { useAtelierServices } from "@/presentation/services/atelierServices";
 
@@ -25,6 +27,7 @@ type CardSide = "face" | "back";
  */
 export function Codex({ layout }: { readonly layout: PageLayout }) {
   const { registry, deckPreferenceStorage } = useAtelierServices();
+  const { newDeckIds, markSeen } = useNewDecks();
   const decks = registry.list();
   const initialDeck = registry.getSelected();
   const [deckId, setDeckId] = useState(initialDeck.id);
@@ -47,6 +50,7 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
     // Choosing a deck to browse is choosing it to deal from; a deck that
     // cannot be remembered is still dealt from on this visit.
     rememberDeck(registry, deckPreferenceStorage, nextDeckId);
+    markSeen(nextDeckId);
     const next = registry.getSelected();
     setDeckId(next.id);
     setCardId(next.cards[0]?.id ?? "");
@@ -134,20 +138,12 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
           {CODEX_COPY.catalogTitle}
         </h2>
         {decks.length > 1 && (
-          <label className="codex__deck field">
-            <span>{CODEX_COPY.deckLabel}</span>
-            <select
-              value={deck.id}
-              onChange={(event) => chooseDeck(event.target.value)}
-            >
-              {decks.map((registered) => (
-                <option key={registered.id} value={registered.id}>
-                  {registered.manifest.name.zhHant}（{registered.cards.length}{" "}
-                  張）
-                </option>
-              ))}
-            </select>
-          </label>
+          <DeckPicker
+            decks={decks}
+            current={deck}
+            newDeckIds={newDeckIds}
+            onChoose={chooseDeck}
+          />
         )}
         <div className="codex__tabs">
           {sectioned &&

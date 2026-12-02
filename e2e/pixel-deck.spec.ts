@@ -8,6 +8,7 @@ import {
   reveal,
   slot,
 } from "./support/spreadTable";
+import { chooseDeck } from "./support/deckPicker";
 
 /** The second deck: chosen in the codex, remembered, and dealt from. */
 
@@ -15,13 +16,14 @@ test("choosing the pixel deck in the codex deals its cards on the table", async 
   page,
 }) => {
   await page.goto("/#codex");
-  const deckChoice = page.getByLabel("目前牌組");
-  await deckChoice.selectOption({ label: "夜色像素塔羅（78 張）" });
+  await chooseDeck(page, PIXEL_NIGHT_DECK_ID);
   await expect(page.locator(".codex__art .pixel-card")).toBeVisible();
 
   // Remembered across a fresh visit.
   await page.reload();
-  await expect(page.getByLabel("目前牌組")).toHaveValue(PIXEL_NIGHT_DECK_ID);
+  await expect(
+    page.getByRole("button", { name: /^目前牌組：夜色像素塔羅/u }),
+  ).toBeVisible();
 
   await openChapter(page);
   await askMainQuestion(page);

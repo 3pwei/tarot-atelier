@@ -4,6 +4,7 @@ import { browserReadingConfig } from "@/infrastructure/config/readingConfig";
 import { InMemoryDeckRegistry } from "@/infrastructure/decks/inMemoryDeckRegistry";
 import {
   DECK_PREFERENCE_STORAGE_KEY,
+  SEEN_DECKS_STORAGE_KEY,
   LocalStorageTextStorage,
   READING_HISTORY_STORAGE_KEY,
   RETIRED_TABLE_STORAGE_KEY,
@@ -43,6 +44,7 @@ export function createBrowserServices(): AtelierServices {
       SOUND_PREFERENCE_STORAGE_KEY,
     ),
     deckPreferenceStorage,
+    seenDecksStorage: new LocalStorageTextStorage(SEEN_DECKS_STORAGE_KEY),
   };
 }
 

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 function tab(page: Page, name: string) {
   return page
     .getByRole("navigation", { name: "書籤" })
-    .getByRole("link", { name });
+    .getByRole("link", { name: new RegExp(`^${name}`, "u") });
 }
 
 test("the tabs turn to each section and mark where the reader is", async ({

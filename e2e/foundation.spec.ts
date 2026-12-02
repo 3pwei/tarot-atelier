@@ -24,12 +24,21 @@ test("the codex shows every card a section at a time, printed on the page", asyn
   expect(total).toBe(78);
 
   // The site offers its two decks, the standard one first; test decks stay out.
-  const decks = page.getByLabel("目前牌組");
-  await expect(decks.locator("option")).toHaveText([
-    "工坊標準塔羅（78 張）",
-    "夜色像素塔羅（78 張）",
+  const deckToggle = page.getByRole("button", { name: /^目前牌組：/u });
+  await expect(deckToggle).toHaveAccessibleName(
+    /^目前牌組：工坊標準塔羅（78 張）/u,
+  );
+  await deckToggle.click();
+  const decks = page
+    .getByRole("list", { name: "目前牌組" })
+    .getByRole("button");
+  await expect(decks).toHaveText([
+    /^工坊標準塔羅（78 張）/u,
+    /^夜色像素塔羅（78 張）/u,
   ]);
-  await expect(decks).toHaveValue(STANDARD_DECK_ID);
+  await expect(decks.first()).toHaveAttribute("data-deck-id", STANDARD_DECK_ID);
+  await expect(decks.first()).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Escape");
 
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,

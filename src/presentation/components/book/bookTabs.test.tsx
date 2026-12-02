@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { MemoryTextStorage } from "@/application/testing/memoryTextStorage";
+import { markDeckSeen } from "@/application/use-cases/newDecks";
+import { createTestServices } from "@/composition/testing/createTestServices";
+import { pixelNightDeck } from "@/domain/deck/builtinDecks";
 import {
   chapter,
   CODEX,
@@ -14,6 +18,29 @@ import {
   BOOK_TABS,
   showsTabs,
 } from "@/presentation/components/book/bookTabs";
+import type { BookPlace } from "@/presentation/components/book/bookPlace";
+import { AtelierServicesProvider } from "@/presentation/services/atelierServices";
+
+/** The tabs of a reader who has already looked at every deck. */
+function renderTabs(
+  place: BookPlace,
+  onOpen: (place: BookPlace) => void,
+  seenDecksStorage = seenEveryDeck(),
+) {
+  return render(
+    <AtelierServicesProvider
+      services={createTestServices({ seenDecksStorage })}
+    >
+      <BookTabs place={place} onOpen={onOpen} />
+    </AtelierServicesProvider>,
+  );
+}
+
+function seenEveryDeck() {
+  const storage = new MemoryTextStorage();
+  markDeckSeen(storage, pixelNightDeck.id);
+  return storage;
+}
 
 describe("the book's tabs", () => {
   it("are the spreads, the codex and the records, top to bottom", () => {
@@ -50,7 +77,7 @@ describe("the book's tabs", () => {
 describe("BookTabs", () => {
   it("names each tab, marks the open one, and turns to a tab's section", () => {
     const onOpen = vi.fn();
-    render(<BookTabs place={chapter("three-card")} onOpen={onOpen} />);
+    renderTabs(chapter("three-card"), onOpen);
 
     expect(
       screen.getByRole("navigation", { name: "書籤" }),
@@ -69,10 +96,21 @@ describe("BookTabs", () => {
 
   it("leaves a modified click to the browser, as for opening a new tab", () => {
     const onOpen = vi.fn();
-    render(<BookTabs place={CONTENTS} onOpen={onOpen} />);
+    renderTabs(CONTENTS, onOpen);
     fireEvent.click(screen.getByRole("link", { name: "紀錄" }), {
       ctrlKey: true,
     });
     expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("puts a red dot on the codex tab while a deck is new to the reader", () => {
+    const view = renderTabs(CONTENTS, vi.fn(), new MemoryTextStorage());
+    const codex = screen.getByRole("link", { name: "牌庫（有新牌組）" });
+    expect(codex.querySelector(".new-dot")).not.toBeNull();
+    view.unmount();
+
+    renderTabs(CONTENTS, vi.fn());
+    const seen = screen.getByRole("link", { name: "牌庫" });
+    expect(seen.querySelector(".new-dot")).toBeNull();
   });
 });

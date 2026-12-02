@@ -111,7 +111,7 @@ describe("AtelierBook", () => {
       "The Cross",
       "The Circle",
     ]);
-    expect(screen.getByRole("link", { name: "牌庫" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^牌庫/u })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "紀錄" })).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("AtelierBook", () => {
   it("opens the codex from its tab", async () => {
     renderBook();
     await openToContents();
-    fireEvent.click(screen.getByRole("link", { name: "牌庫" }));
+    fireEvent.click(screen.getByRole("link", { name: /^牌庫/u }));
 
     expect(
       await screen.findByRole("heading", { name: "The Codex of Cards" }),
