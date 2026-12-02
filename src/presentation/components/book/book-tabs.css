@@ -23,10 +23,15 @@
   padding: 0;
   list-style: none;
   display: flex;
-  justify-content: flex-end;
   align-items: flex-start;
   gap: 6px;
-  padding-inline-end: 18px;
+}
+
+/* On a phone the three tabs share the page's top edge equally. */
+.book-tabs__list > li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .book-tab {
@@ -38,7 +43,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 46px;
+  inline-size: 100%;
   block-size: calc(var(--book-tab-reach) + 6px);
   margin-top: calc(-1 * var(--book-tab-reach));
   border-radius: 8px 8px 0 0;
@@ -134,6 +139,10 @@
     justify-content: flex-start;
     gap: 8px;
     padding: 64px 0 0;
+  }
+
+  .book-tabs__list > li {
+    flex: none;
   }
 
   .book-tab {

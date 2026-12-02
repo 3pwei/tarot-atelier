@@ -64,3 +64,24 @@ test("the closed book shows no tabs", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "書籤" })).toHaveCount(0);
 });
+
+test("on a phone the tabs share the page's top edge equally", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "the tabs stand on the fore-edge on a wide screen");
+  await page.goto("/#contents");
+  const spread = await page.locator(".book-spread").boundingBox();
+  if (!spread) throw new Error("the page is not laid out");
+  const boxes = [];
+  for (const name of ["牌陣", "牌庫", "紀錄"]) {
+    const box = await tab(page, name).boundingBox();
+    if (!box) throw new Error(`${name} is not laid out`);
+    boxes.push(box);
+  }
+  const [first, , last] = boxes;
+  if (!first || !last) throw new Error("three tabs expected");
+  for (const box of boxes) expect(box.width).toBeCloseTo(first.width, 0);
+  expect(first.x).toBeCloseTo(spread.x, 0);
+  expect(last.x + last.width).toBeCloseTo(spread.x + spread.width, 0);
+});
