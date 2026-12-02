@@ -134,6 +134,8 @@
    (book-tabs.css). On a phone the tabs stand above the page, so the page
    gives up their height. */
 .atelier-book {
+  /* The book's own layer: tabs tucked behind its pages stay above the desk. */
+  isolation: isolate;
   --book-tab-reach: 30px;
   --book-spread-width: min(100%, 420px);
   --book-spread-height: calc(100dvh - 24px - var(--book-tab-reach));

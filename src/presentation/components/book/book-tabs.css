@@ -1,7 +1,8 @@
 /* Cloth tabs on the book's edge (see BookTabs). They sit in a frame laid
    out exactly like the open spread, from the same size variables, and stand
    out beyond it: from the fore-edge on a wide screen, above the top edge on
-   a phone. */
+   a phone. The frame makes no layer of its own, so each tab lies either
+   under the pages (the closed sections) or on them (the open one). */
 
 .book-tabs {
   position: absolute;
@@ -10,7 +11,6 @@
   place-items: center;
   padding: inherit;
   pointer-events: none;
-  z-index: 2;
 }
 
 .book-tabs__list {
@@ -52,6 +52,8 @@
   box-shadow: 0 -2px 6px rgb(8 3 0 / 0.35);
   pointer-events: auto;
   text-decoration: none;
+  /* A closed section's tab is tucked under the page. */
+  z-index: -1;
   transform: translateY(4px);
   transition: transform 160ms ease;
 }
@@ -82,12 +84,13 @@
   --tab-cloth-light: #40633a;
 }
 
-/* The open section's tab stands tallest, stitched in gold. */
+/* The open section's tab lies on the page, stitched in gold. */
 .book-tab[aria-current="page"] {
   --tab-thread: #f0c66a;
   --tab-ink: #fbe7b0;
 
-  transform: translateY(-4px);
+  z-index: 1;
+  transform: translateY(0);
 }
 
 .book-tab__icon {
@@ -113,7 +116,9 @@
   pointer-events: none;
 }
 
+/* A tab being pointed at comes out over the page, so its name can show. */
 .book-tab:focus-visible {
+  z-index: 1;
   outline: 2px solid #f6dc93;
   outline-offset: 2px;
 }
@@ -124,7 +129,8 @@
 
 @media (hover: hover) {
   .book-tab:not([aria-current="page"]):hover {
-    transform: translateY(0);
+    z-index: 1;
+    transform: translateY(2px);
   }
 
   .book-tab:hover .book-tab__name {

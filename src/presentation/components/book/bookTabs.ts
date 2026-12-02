@@ -1,3 +1,4 @@
+import type { PageLayout } from "@/presentation/components/book/pageLayout";
 import {
   CODEX,
   CONTENTS,
@@ -48,7 +49,12 @@ export function activeTabFor(place: BookPlace): BookTabId | undefined {
   }
 }
 
-/** The cover is closed: the tabs show once the book is open. */
-export function showsTabs(place: BookPlace): boolean {
-  return place.kind !== "cover";
+/**
+ * The tabs stand on the right-hand page's edge, so they show only while
+ * that page is open: never on the closed cover, and on a phone, which shows
+ * one page at a time, not on the frontispiece, the spread's left page.
+ */
+export function showsTabs(place: BookPlace, layout: PageLayout): boolean {
+  if (place.kind === "cover") return false;
+  return !(layout === "single-page" && place.kind === "frontispiece");
 }
