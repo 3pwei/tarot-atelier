@@ -1,4 +1,5 @@
-import { STANDARD_DECK_ID } from "@/domain/deck/builtinDecks";
+import type { Deck } from "@/domain/deck/deck";
+import { isTarotDeck } from "@/domain/deck/tarotCards";
 import {
   cardContentMapSchema,
   READING_CONTENT_SCHEMA_VERSION,
@@ -8,10 +9,11 @@ import {
 } from "@/infrastructure/reading/content/readingContent";
 
 /**
- * Loads the standard deck's content. Each file is a separate chunk, fetched
- * only when a reading is requested, so the first page load is unaffected.
+ * Loads the content written for the tarot's 78 cards. Each file is a separate
+ * chunk, fetched only when a reading is requested, so the first page load is
+ * unaffected.
  */
-async function loadStandardDeckContent(): Promise<DeckReadingContent> {
+async function loadTarotContent(): Promise<DeckReadingContent> {
   const files = await Promise.all([
     import("./majors-00-10.zh-Hant.json"),
     import("./majors-11-21.zh-Hant.json"),
@@ -25,7 +27,7 @@ async function loadStandardDeckContent(): Promise<DeckReadingContent> {
   );
   return {
     schemaVersion: READING_CONTENT_SCHEMA_VERSION,
-    deckId: STANDARD_DECK_ID,
+    covers: "tarot",
     locale: "zh-Hant",
     authorship: {
       writtenBy: "Claude (Anthropic), for Tarot Atelier",
@@ -37,18 +39,15 @@ async function loadStandardDeckContent(): Promise<DeckReadingContent> {
   };
 }
 
-/** Decks with pre-written content. Add an entry to give another deck its own. */
-const DECK_CONTENT_LOADERS: Readonly<
-  Record<string, () => Promise<DeckReadingContent>>
-> = Object.freeze({
-  [STANDARD_DECK_ID]: loadStandardDeckContent,
-});
-
-/** `undefined` when a deck has no pre-written content of its own. */
+/**
+ * The written content for this deck: every tarot deck shares the tarot's,
+ * whatever its art. `undefined` for decks outside the tarot, which are read
+ * from their own meanings.
+ */
 export async function loadDeckReadingContent(
-  deckId: string,
+  deck: Deck,
 ): Promise<DeckReadingContent | undefined> {
-  return DECK_CONTENT_LOADERS[deckId]?.();
+  return isTarotDeck(deck) ? loadTarotContent() : undefined;
 }
 
 export async function loadReadingPhrases(): Promise<ReadingPhrases> {

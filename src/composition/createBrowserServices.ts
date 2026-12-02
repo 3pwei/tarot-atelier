@@ -1,7 +1,9 @@
 import { registerBuiltInDecks } from "@/application/use-cases/createDeckLibrary";
+import { restoreChosenDeck } from "@/application/use-cases/deckPreference";
 import { browserReadingConfig } from "@/infrastructure/config/readingConfig";
 import { InMemoryDeckRegistry } from "@/infrastructure/decks/inMemoryDeckRegistry";
 import {
+  DECK_PREFERENCE_STORAGE_KEY,
   LocalStorageTextStorage,
   READING_HISTORY_STORAGE_KEY,
   RETIRED_TABLE_STORAGE_KEY,
@@ -18,6 +20,10 @@ import { PUBLIC_BASE_PATH } from "@/shared/config/publicBasePath";
 /** The site's adapters: built-in decks, this browser's storage, share sheet and reading endpoint. */
 export function createBrowserServices(): AtelierServices {
   const registry = registerBuiltInDecks(new InMemoryDeckRegistry());
+  const deckPreferenceStorage = new LocalStorageTextStorage(
+    DECK_PREFERENCE_STORAGE_KEY,
+  );
+  restoreChosenDeck(registry, deckPreferenceStorage);
   return {
     registry,
     readingProvider: createBrowserReadingProvider(
@@ -36,6 +42,7 @@ export function createBrowserServices(): AtelierServices {
     soundPreferenceStorage: new LocalStorageTextStorage(
       SOUND_PREFERENCE_STORAGE_KEY,
     ),
+    deckPreferenceStorage,
   };
 }
 

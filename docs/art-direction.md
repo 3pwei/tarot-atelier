@@ -28,7 +28,9 @@ by tests only and never shown on the site) contains one intentional
 ## Phase 02 procedural SVG card art
 
 Phase 02 replaces the CSS frames with repository-authored inline SVG, drawn in
-code under `src/presentation/components/cards/`:
+code under `src/presentation/components/cards/`. This is the standard deck's
+art style, `atelier` in `cardArtStyles.ts`; other decks bring their own style
+(see [ADR 0021](decisions/0021-decks-share-the-tarot-and-bring-their-own-art.md)):
 
 - **Back**: an eclipse printed in ink (`#1e150d`) on gold leaf, drawn by
   `ProceduralBack.tsx` from the geometry in `eclipseBack.ts`: a black sun

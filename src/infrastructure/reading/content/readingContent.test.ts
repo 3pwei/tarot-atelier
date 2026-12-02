@@ -2,8 +2,11 @@
 import { describe, expect, it } from "vitest";
 import {
   atelierStandardDeck,
-  STANDARD_DECK_ID,
+  buildTarotDeckManifest,
 } from "@/domain/deck/builtinDecks";
+import { parseDeckManifest } from "@/domain/deck/deckManifestParser";
+import { tarotCardKey } from "@/domain/deck/tarotCards";
+import { phaseOneTestDeck } from "@/domain/deck/testing/testDeck";
 import { POSITION_ROLES } from "@/domain/reading/positionRole";
 import { QUESTION_TOPICS } from "@/domain/reading/questionTopic";
 import { findCertaintyPhrases } from "@/domain/reading/readingSafety";
@@ -20,7 +23,7 @@ import {
 } from "@/infrastructure/reading/content/readingContent";
 
 async function standardContent(): Promise<DeckReadingContent> {
-  const content = await loadDeckReadingContent(STANDARD_DECK_ID);
+  const content = await loadDeckReadingContent(atelierStandardDeck);
   if (!content) throw new Error("standard content missing");
   return content;
 }
@@ -39,7 +42,7 @@ describe("standard deck reading content", () => {
   it("covers exactly the deck's 78 cards, upright and reversed", async () => {
     const content = await standardContent();
     expect(Object.keys(content.cards).sort()).toEqual(
-      atelierStandardDeck.cards.map((card) => card.id).sort(),
+      atelierStandardDeck.cards.map((card) => tarotCardKey(card)).sort(),
     );
   });
 
@@ -48,8 +51,14 @@ describe("standard deck reading content", () => {
     for (const card of atelierStandardDeck.cards.filter(
       (c) => c.category === "major",
     )) {
-      expect(content.cards[card.id]?.upright.core, card.id).toBeTruthy();
-      expect(content.cards[card.id]?.reversed.core, card.id).toBeTruthy();
+      expect(
+        content.cards[tarotCardKey(card) ?? ""]?.upright.core,
+        card.id,
+      ).toBeTruthy();
+      expect(
+        content.cards[tarotCardKey(card) ?? ""]?.reversed.core,
+        card.id,
+      ).toBeTruthy();
     }
   });
 
@@ -60,7 +69,9 @@ describe("standard deck reading content", () => {
     );
     expect(minors).toHaveLength(56);
     for (const card of minors) {
-      expect(content.cards[card.id]?.upright.core).toBeUndefined();
+      expect(
+        content.cards[tarotCardKey(card) ?? ""]?.upright.core,
+      ).toBeUndefined();
     }
   });
 
@@ -91,8 +102,29 @@ describe("standard deck reading content", () => {
     });
   });
 
-  it("has no content for decks without their own", async () => {
-    expect(await loadDeckReadingContent("phase-one-test-deck")).toBeUndefined();
+  it("has no content for decks outside the tarot", async () => {
+    expect(await loadDeckReadingContent(phaseOneTestDeck)).toBeUndefined();
+  });
+
+  it("is shared by every tarot deck, whatever its art", async () => {
+    const otherArt = parseDeckManifest(
+      buildTarotDeckManifest(
+        {
+          id: "other-tarot",
+          cardIdPrefix: "other",
+          name: { zhHant: "另一副", en: "Another" },
+          artist: "Tests",
+          license: "Test only",
+        },
+        {
+          back: "procedural://other/back",
+          face: (key) => `procedural://other/${key}`,
+        },
+      ),
+    );
+    expect(await loadDeckReadingContent(otherArt)).toEqual(
+      await standardContent(),
+    );
   });
 });
 

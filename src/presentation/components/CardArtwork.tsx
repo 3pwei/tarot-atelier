@@ -2,8 +2,7 @@
 
 import { memo, useState } from "react";
 import type { CardDefinition, Orientation } from "@/domain/deck/types";
-import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
-import { ProceduralFace } from "@/presentation/components/cards/ProceduralFace";
+import { cardArtStyleOf } from "@/presentation/components/cards/cardArtStyles";
 
 interface CardArtworkProps {
   readonly card: CardDefinition;
@@ -25,13 +24,13 @@ export const CardArtwork = memo(function CardArtwork({
   const asset = side === "face" ? card.artwork.face : card.artwork.back;
   const [failedAsset, setFailedAsset] = useState<string | null>(null);
   const hasLoadError = failedAsset === asset;
-  const isProcedural = asset.startsWith("procedural://");
+  const style = cardArtStyleOf(asset);
   const isDeclaredMissing = asset.startsWith("missing://");
   const showFallback = isDeclaredMissing || hasLoadError;
 
   return (
     <div
-      className={`card-artwork ${compact ? "card-artwork--compact" : ""} ${orientation === "reversed" && side === "face" ? "card-artwork--reversed" : ""} ${isProcedural && side === "face" && !showFallback ? "card-artwork--kraft" : ""}`}
+      className={`card-artwork ${compact ? "card-artwork--compact" : ""} ${orientation === "reversed" && side === "face" ? "card-artwork--reversed" : ""} ${style?.faceStock === "kraft" && side === "face" && !showFallback ? "card-artwork--kraft" : ""}`}
       data-artwork-state={showFallback ? "fallback" : "ready"}
     >
       {showFallback ? (
@@ -44,11 +43,11 @@ export const CardArtwork = memo(function CardArtwork({
           <strong>素材待補</strong>
           {!compact && <small>已保留卡片身份與資料</small>}
         </div>
-      ) : isProcedural ? (
+      ) : style ? (
         side === "back" ? (
-          <ProceduralBack />
+          <style.Back />
         ) : (
-          <ProceduralFace card={card} compact={compact} />
+          <style.Face card={card} compact={compact} />
         )
       ) : (
         // Deck assets can be user-provided HTTPS URLs, so next/image's static

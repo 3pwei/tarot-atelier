@@ -1,6 +1,9 @@
 import { useId, type CSSProperties } from "react";
 import type { HoldHandlers } from "@/presentation/components/draw/useHoldToShuffle";
-import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
+import {
+  CardBackArt,
+  type BackArt,
+} from "@/presentation/components/cards/CardBackArt";
 
 /** The full pack is this many 1px slices thick. */
 const MAX_EDGE_DEPTH_PX = 14;
@@ -12,8 +15,7 @@ interface DeckStackProps {
   /** True while the person is holding the deck down. */
   readonly holding: boolean;
   readonly label: string;
-  /** The pre-rendered back; the SVG back draws it when there is none. */
-  readonly backUrl?: string;
+  readonly back: BackArt;
   readonly hold: HoldHandlers;
 }
 
@@ -32,7 +34,7 @@ export function DeckStack({
   canShuffle,
   holding,
   label,
-  backUrl,
+  back,
   hold,
 }: DeckStackProps) {
   const hintId = useId();
@@ -70,18 +72,7 @@ export function DeckStack({
           </span>
         ) : (
           <span className="deck-stack__card" data-deck-top aria-hidden="true">
-            {backUrl ? (
-              // A static export serves files as they are; next/image adds nothing.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="deck-stack__back"
-                src={backUrl}
-                alt=""
-                draggable={false}
-              />
-            ) : (
-              <ProceduralBack label="" />
-            )}
+            <CardBackArt back={back} className="deck-stack__back" />
           </span>
         )}
       </button>

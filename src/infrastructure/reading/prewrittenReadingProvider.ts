@@ -1,3 +1,4 @@
+import type { Deck } from "@/domain/deck/deck";
 import type {
   InterpretOptions,
   ReadingProvider,
@@ -15,9 +16,7 @@ import type {
 } from "@/infrastructure/reading/content/readingContent";
 
 export interface PrewrittenReadingSources {
-  readonly loadContent: (
-    deckId: string,
-  ) => Promise<DeckReadingContent | undefined>;
+  readonly loadContent: (deck: Deck) => Promise<DeckReadingContent | undefined>;
   readonly loadPhrases: () => Promise<ReadingPhrases>;
 }
 
@@ -55,7 +54,7 @@ export class PrewrittenReadingProvider implements ReadingProvider {
     if (!deck) throw new Error(`Deck ${request.deckId} is not registered.`);
 
     const [content, phrases] = await Promise.all([
-      this.#sources.loadContent(request.deckId),
+      this.#sources.loadContent(deck),
       this.#sources.loadPhrases(),
     ]);
     options.signal?.throwIfAborted();

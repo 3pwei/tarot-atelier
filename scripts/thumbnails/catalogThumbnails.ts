@@ -34,7 +34,9 @@ export const WEBP_QUALITY = 0.82;
  */
 export const ARTWORK_SOURCES: readonly string[] = [
   "src/domain/deck/builtinDecks.ts",
+  "src/domain/deck/tarotCards.ts",
   "src/presentation/components/CardArtwork.tsx",
+  "src/presentation/components/cards/cardArtStyles.ts",
   "src/presentation/components/cards/CardFrame.tsx",
   "src/presentation/components/cards/MajorArt.tsx",
   "src/presentation/components/cards/ProceduralBack.tsx",

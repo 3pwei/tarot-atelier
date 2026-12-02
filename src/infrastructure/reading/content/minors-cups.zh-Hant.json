@@ -1,5 +1,5 @@
 {
-  "atelier-standard.cups.ace": {
+  "cups.ace": {
     "upright": {
       "symbolism": "一隻手從雲中捧出滿溢的聖杯，鴿子銜著聖餅降下，代表一段新的情感或內心的豐盈正在湧現。",
       "angles": [
@@ -21,7 +21,7 @@
       "suggestion": "可以考慮用寫日記的方式，把心裡的感受慢慢倒出來。"
     }
   },
-  "atelier-standard.cups.two": {
+  "cups.two": {
     "upright": {
       "symbolism": "兩個人舉杯相互致意，代表彼此尊重、相互回應的連結或夥伴關係。",
       "angles": [
@@ -43,7 +43,7 @@
       "suggestion": "可以考慮用「我感覺……」的方式，平靜地說出你的需要。"
     }
   },
-  "atelier-standard.cups.three": {
+  "cups.three": {
     "upright": {
       "symbolism": "三位朋友舉杯共舞，代表友誼、慶祝與一起分享的快樂。",
       "angles": ["朋友與社群帶來支持", "值得和他人一起慶祝", "分享讓喜悅加倍"],
@@ -61,7 +61,7 @@
       "suggestion": "可以考慮挑一位真正談得來的朋友，進行一次深一點的對話。"
     }
   },
-  "atelier-standard.cups.four": {
+  "cups.four": {
     "upright": {
       "symbolism": "一個人坐在樹下雙手抱胸，沒有注意到雲中遞來的第四只杯子，代表對現狀感到倦怠，錯過了眼前的機會。",
       "angles": ["對現狀感到倦怠", "可能錯過了眼前的機會", "需要重新感受生活"],
@@ -75,7 +75,7 @@
       "suggestion": "可以考慮趁著這份重新燃起的興趣，嘗試一件新的事情。"
     }
   },
-  "atelier-standard.cups.five": {
+  "cups.five": {
     "upright": {
       "symbolism": "披著黑袍的人低頭看著三只倒下的杯子，身後還有兩只立著，代表失落與悲傷，也提醒仍有留下的東西。",
       "angles": ["正在經歷失落與悲傷", "悲傷需要被允許", "身後仍有留下的支持"],
@@ -93,7 +93,7 @@
       "suggestion": "可以考慮寫一封不寄出的信，向過去的那段經歷道別。"
     }
   },
-  "atelier-standard.cups.six": {
+  "cups.six": {
     "upright": {
       "symbolism": "孩子把裝滿花的杯子遞給另一個孩子，代表童年的回憶、純真的善意與舊時的溫暖。",
       "angles": [
@@ -111,7 +111,7 @@
       "suggestion": "可以考慮把注意力放回現在，為今天的生活安排一件期待的事。"
     }
   },
-  "atelier-standard.cups.seven": {
+  "cups.seven": {
     "upright": {
       "symbolism": "雲中浮現七只裝著不同幻象的杯子，代表選擇太多、想像太豐富，需要分辨哪些是真正可行的。",
       "angles": [
@@ -129,7 +129,7 @@
       "suggestion": "可以考慮趁著頭腦清晰的時候，做出一個具體的選擇。"
     }
   },
-  "atelier-standard.cups.eight": {
+  "cups.eight": {
     "upright": {
       "symbolism": "一個人在月光下轉身離開排好的八只杯子，代表離開已經不再滿足你的事物，去尋找更深的意義。",
       "angles": [
@@ -147,7 +147,7 @@
       "suggestion": "可以考慮列出留下與離開的理由，看看哪一邊更接近你的心意。"
     }
   },
-  "atelier-standard.cups.nine": {
+  "cups.nine": {
     "upright": {
       "symbolism": "一個人滿足地坐在九只排列整齊的杯子前，代表願望實現、心滿意足的時刻。",
       "angles": ["願望正在實現", "可以享受現在的滿足", "值得感謝自己的努力"],
@@ -165,7 +165,7 @@
       "suggestion": "可以考慮寫下三件讓你內心真正感到滿足的小事。"
     }
   },
-  "atelier-standard.cups.ten": {
+  "cups.ten": {
     "upright": {
       "symbolism": "一家人在彩虹下相擁，天空掛著十只聖杯，代表情感上的圓滿、和諧與歸屬。",
       "angles": [
@@ -187,7 +187,7 @@
       "suggestion": "可以考慮和家人或伴侶坐下來，聊聊彼此的期待。"
     }
   },
-  "atelier-standard.cups.page": {
+  "cups.page": {
     "upright": {
       "symbolism": "侍者看著從杯中探出頭的小魚，代表一份意外的情感訊息，或用好奇心接收內心的直覺。",
       "angles": [
@@ -209,7 +209,7 @@
       "suggestion": "可以考慮在情緒起伏時先暫停，等平靜下來再做回應。"
     }
   },
-  "atelier-standard.cups.knight": {
+  "cups.knight": {
     "upright": {
       "symbolism": "騎士手捧聖杯緩緩前進，代表帶著浪漫與理想，追隨心之所向。",
       "angles": [
@@ -227,7 +227,7 @@
       "suggestion": "可以考慮在做出承諾前，先觀察一段時間，看清楚實際的情況。"
     }
   },
-  "atelier-standard.cups.queen": {
+  "cups.queen": {
     "upright": {
       "symbolism": "王后坐在海邊凝視著華麗的聖杯，代表以成熟的感受與同理心承接並滋養局面。",
       "angles": [
@@ -249,7 +249,7 @@
       "suggestion": "可以考慮為自己留一段安靜的時間，把別人的情緒放下。"
     }
   },
-  "atelier-standard.cups.king": {
+  "cups.king": {
     "upright": {
       "symbolism": "國王穩坐在波濤洶湧的海面上，手中的杯子不灑一滴，代表在情緒起伏中保持平靜與包容。",
       "angles": [

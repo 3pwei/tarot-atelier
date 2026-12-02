@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import type { ReadingRequester } from "@/application/use-cases/requestReading";
-import { STANDARD_DECK_ID } from "@/domain/deck/builtinDecks";
 import type { RandomSource } from "@/domain/deck/draw";
 import type { ReadingRecord } from "@/domain/history/readingHistory";
 import type { Deck } from "@/domain/deck/deck";
@@ -114,10 +113,9 @@ export function DrawExperience({
     retiredTableStorage,
     share: shareServices,
   } = useAtelierServices();
-  const deck = useMemo(
-    () => registry.get(STANDARD_DECK_ID) ?? registry.getSelected(),
-    [registry],
-  );
+  // The deck chosen in the codex, read when the table is laid: a reading
+  // keeps the deck it was dealt from.
+  const deck = useMemo(() => registry.getSelected(), [registry]);
   const { requester: readingRequester } = useReadingServices({
     ...(readingRequesterOverride
       ? { requester: readingRequesterOverride }
@@ -369,7 +367,7 @@ export function DrawExperience({
                     ) : (
                       <DealerDeck
                         dealer={dealer}
-                        deckId={deck.id}
+                        deck={deck}
                         canShuffle={shuffleReady}
                         hurried={vortexRelease.hurried}
                         hold={shuffle.deckHold}

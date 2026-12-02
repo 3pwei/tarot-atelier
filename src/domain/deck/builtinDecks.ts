@@ -6,6 +6,11 @@ import {
   type TarotRank,
   type TarotSuit,
 } from "@/domain/deck/types";
+import {
+  majorCardKey,
+  minorCardKey,
+  type TarotArt,
+} from "@/domain/deck/tarotCards";
 
 /** The procedural celestial back shared by every built-in deck. */
 export const CARD_BACK = "procedural://atelier/back/celestial";
@@ -364,36 +369,36 @@ const suitOrder: readonly TarotSuit[] = [
   "pentacles",
 ];
 
-const majorCards: readonly CardDefinition[] = majorSeeds.map((seed, index) => ({
-  id: `atelier-standard.major.${index.toString().padStart(2, "0")}`,
-  name: { zhHant: seed.zhHant, en: seed.en },
-  artwork: {
-    face: `procedural://atelier/major/${index.toString().padStart(2, "0")}`,
-    back: CARD_BACK,
-  },
-  keywords: seed.keywords,
-  uprightMeaning: seed.upright,
-  reversedMeaning: seed.reversed,
-  category: "major",
-  sequence: index,
-  metadata: { numeral: index, symbol: seed.symbol },
-}));
+function majorCards(cardIdPrefix: string, art: TarotArt): CardDefinition[] {
+  return majorSeeds.map((seed, index) => {
+    const key = majorCardKey(index);
+    return {
+      id: `${cardIdPrefix}.${key}`,
+      name: { zhHant: seed.zhHant, en: seed.en },
+      artwork: { face: art.face(key), back: art.back },
+      keywords: seed.keywords,
+      uprightMeaning: seed.upright,
+      reversedMeaning: seed.reversed,
+      category: "major",
+      sequence: index,
+      metadata: { numeral: index, symbol: seed.symbol },
+    };
+  });
+}
 
-const minorCards: readonly CardDefinition[] = suitOrder.flatMap(
-  (suit, suitIndex) => {
+function minorCards(cardIdPrefix: string, art: TarotArt): CardDefinition[] {
+  return suitOrder.flatMap((suit, suitIndex) => {
     const suitSeed = suitSeeds[suit];
     return rankOrder.map((rank, rankIndex) => {
       const rankSeed = rankSeeds[rank];
+      const key = minorCardKey(suit, rank);
       return {
-        id: `atelier-standard.${suit}.${rank}`,
+        id: `${cardIdPrefix}.${key}`,
         name: {
           zhHant: `${suitSeed.zhHant}${rankSeed.zhHant}`,
           en: `${rankSeed.en} of ${suitSeed.en}`,
         },
-        artwork: {
-          face: `procedural://atelier/${suit}/${rank}`,
-          back: CARD_BACK,
-        },
+        artwork: { face: art.face(key), back: art.back },
         keywords: [rankSeed.theme, suitSeed.focus],
         uprightMeaning: `${suitSeed.zhHant}${rankSeed.zhHant}帶來「${rankSeed.theme}」的課題：${rankSeed.guidance}，並把${suitSeed.focus}帶回當下。`,
         reversedMeaning: `${suitSeed.zhHant}${rankSeed.zhHant}逆位提醒${suitSeed.shadow}正在干擾「${rankSeed.theme}」；先降低耗損，再決定下一步。`,
@@ -404,20 +409,59 @@ const minorCards: readonly CardDefinition[] = suitOrder.flatMap(
         metadata: { symbol: suitSeed.symbol },
       };
     });
+  });
+}
+
+/** Who a tarot deck is, apart from its 78 cards. */
+export interface TarotDeckIdentity {
+  readonly id: string;
+  /** Card ids are `<cardIdPrefix>.<tarot key>`; kept stable once shipped. */
+  readonly cardIdPrefix: string;
+  readonly name: DeckManifest["name"];
+  readonly artist: string;
+  readonly license: string;
+  readonly metadata?: DeckManifest["metadata"];
+}
+
+/**
+ * A full 78-card tarot deck: the same cards and meanings for every deck,
+ * drawn in `art`. A new tarot deck is a new identity and art, nothing more.
+ */
+export function buildTarotDeckManifest(
+  identity: TarotDeckIdentity,
+  art: TarotArt,
+): DeckManifest {
+  return {
+    schemaVersion: DECK_SCHEMA_VERSION,
+    id: identity.id,
+    name: identity.name,
+    artist: identity.artist,
+    license: identity.license,
+    cards: [
+      ...majorCards(identity.cardIdPrefix, art),
+      ...minorCards(identity.cardIdPrefix, art),
+    ],
+    supportsReversals: true,
+    ...(identity.metadata ? { metadata: identity.metadata } : {}),
+  };
+}
+
+export const atelierStandardManifest: DeckManifest = buildTarotDeckManifest(
+  {
+    id: STANDARD_DECK_ID,
+    cardIdPrefix: "atelier-standard",
+    name: { zhHant: "工坊標準塔羅", en: "Atelier Standard Tarot" },
+    artist: "Tarot Atelier procedural art system",
+    license: "Original project artwork; source-available with this repository",
+    metadata: {
+      artStatus:
+        "Procedural frames and symbols; not a 78-card illustration set",
+    },
+  },
+  {
+    back: CARD_BACK,
+    face: (key) => `procedural://atelier/${key.replace(".", "/")}`,
   },
 );
-
-export const atelierStandardManifest: DeckManifest = {
-  schemaVersion: DECK_SCHEMA_VERSION,
-  id: STANDARD_DECK_ID,
-  name: { zhHant: "工坊標準塔羅", en: "Atelier Standard Tarot" },
-  artist: "Tarot Atelier procedural art system",
-  license: "Original project artwork; source-available with this repository",
-  cards: [...majorCards, ...minorCards],
-  supportsReversals: true,
-  metadata: {
-    artStatus: "Procedural frames and symbols; not a 78-card illustration set",
-  },
-};
 
 export const atelierStandardDeck = parseDeckManifest(atelierStandardManifest);
