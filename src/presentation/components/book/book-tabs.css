@@ -181,3 +181,10 @@
     transition: none;
   }
 }
+
+/* New decks wait in the codex: a dot on the tab's corner. */
+.book-tab__dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}

@@ -26,6 +26,15 @@ function renderCodex(
 
 const thumbnails = () => screen.getAllByTestId("catalog-card");
 const tab = (name: string) => screen.getByRole("button", { name });
+const deckToggle = () => screen.getByRole("button", { name: /^目前牌組：/u });
+const chooseDeck = (title: RegExp) => {
+  fireEvent.click(deckToggle());
+  fireEvent.click(
+    within(screen.getByRole("list", { name: "目前牌組" })).getByRole("button", {
+      name: title,
+    }),
+  );
+};
 
 describe("Codex", () => {
   it("shows the standard deck a section at a time, all 78 cards between them", () => {
@@ -60,7 +69,9 @@ describe("Codex", () => {
   it("names the only deck instead of offering a choice", () => {
     renderCodex(new InMemoryDeckRegistry([atelierStandardDeck]));
 
-    expect(screen.queryByLabelText("目前牌組")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^目前牌組/u }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText(/工坊標準塔羅/u)).toBeInTheDocument();
   });
 
@@ -75,9 +86,7 @@ describe("Codex", () => {
       </AtelierServicesProvider>,
     );
 
-    fireEvent.change(screen.getByLabelText("目前牌組"), {
-      target: { value: pixelNightDeck.id },
-    });
+    chooseDeck(/^夜色像素塔羅/u);
 
     expect(tab("大牌")).toHaveAttribute("aria-pressed", "true");
     expect(thumbnails()).toHaveLength(22);
@@ -92,15 +101,70 @@ describe("Codex", () => {
     registry.register(phaseOneTestDeck);
     renderCodex(registry);
 
-    fireEvent.change(screen.getByLabelText("目前牌組"), {
-      target: { value: phaseOneTestDeck.id },
-    });
+    chooseDeck(new RegExp(`^${phaseOneTestDeck.manifest.name.zhHant}`, "u"));
 
     // A deck of its own is shown whole, without the standard sections.
     expect(screen.queryByRole("button", { name: "大牌" })).toBeNull();
     expect(thumbnails()).toHaveLength(3);
     expect(screen.getAllByLabelText("卡圖素材缺失").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "逆位" })).toBeDisabled();
+  });
+
+  it("marks decks the reader has not looked at, until one is chosen", () => {
+    const seenDecksStorage = new MemoryTextStorage();
+    const services = createTestServices({
+      registry: registerBuiltInDecks(new InMemoryDeckRegistry()),
+      seenDecksStorage,
+    });
+    const view = render(
+      <AtelierServicesProvider services={services}>
+        <Codex layout="facing-pages" />
+      </AtelierServicesProvider>,
+    );
+
+    expect(deckToggle()).toHaveAccessibleName(
+      "目前牌組：工坊標準塔羅（78 張），有新牌組",
+    );
+    fireEvent.click(deckToggle());
+    const list = screen.getByRole("list", { name: "目前牌組" });
+    expect(
+      within(list).getByRole("button", {
+        name: "夜色像素塔羅（78 張）（新牌組）",
+      }),
+    ).toBeVisible();
+    // The default deck is where everyone starts, so it is never new.
+    expect(
+      within(list).getByRole("button", { name: "工坊標準塔羅（78 張）" }),
+    ).toHaveAttribute("aria-current", "true");
+
+    fireEvent.click(
+      within(list).getByRole("button", { name: /^夜色像素塔羅/u }),
+    );
+    expect(deckToggle()).toHaveAccessibleName(
+      "目前牌組：夜色像素塔羅（78 張）",
+    );
+    expect(screen.queryByText("新")).toBeNull();
+
+    // Seen stays seen on the next visit.
+    view.unmount();
+    render(
+      <AtelierServicesProvider services={services}>
+        <Codex layout="facing-pages" />
+      </AtelierServicesProvider>,
+    );
+    expect(deckToggle()).not.toHaveAccessibleName(/有新牌組/u);
+  });
+
+  it("puts the deck list away on Escape, back on its button", () => {
+    renderCodex();
+    fireEvent.click(deckToggle());
+    const list = screen.getByRole("list", { name: "目前牌組" });
+    expect(deckToggle()).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.keyDown(list, { key: "Escape" });
+    expect(deckToggle()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("list", { name: "目前牌組" })).toBeNull();
+    expect(deckToggle()).toHaveFocus();
   });
 
   it("turns the card over to its back and keeps reading the same card", () => {

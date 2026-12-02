@@ -25,6 +25,7 @@ export function createTestServices(
     pageSound: { play: () => undefined },
     soundPreferenceStorage: new MemoryTextStorage(),
     deckPreferenceStorage: new MemoryTextStorage(),
+    seenDecksStorage: new MemoryTextStorage(),
     ...overrides,
   };
 }

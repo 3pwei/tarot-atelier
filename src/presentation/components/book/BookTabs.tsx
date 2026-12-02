@@ -10,6 +10,8 @@ import {
   type BookTab,
 } from "@/presentation/components/book/bookTabs";
 import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
+import { useNewDecks } from "@/presentation/components/codex/useNewDecks";
+import { NewDot } from "@/presentation/components/controls/NewDot";
 
 interface BookTabsProps {
   readonly place: BookPlace;
@@ -23,6 +25,7 @@ interface BookTabsProps {
  */
 export function BookTabs({ place, onOpen }: BookTabsProps) {
   const active = activeTabFor(place);
+  const hasNewDecks = useNewDecks().newDeckIds.length > 0;
   const open = (tab: BookTab, event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
@@ -32,23 +35,29 @@ export function BookTabs({ place, onOpen }: BookTabsProps) {
   return (
     <nav className="book-tabs" aria-label={BOOK_COPY.tabsLabel}>
       <ul className="book-tabs__list">
-        {BOOK_TABS.map((tab) => (
-          <li key={tab.id}>
-            <a
-              className="book-tab"
-              data-cloth={tab.cloth}
-              href={hashFor(tab.place)}
-              aria-label={tab.label}
-              aria-current={tab.id === active ? "page" : undefined}
-              onClick={(event) => open(tab, event)}
-            >
-              <BookTabIcon tab={tab.id} />
-              <span className="book-tab__name" aria-hidden="true">
-                {tab.label}
-              </span>
-            </a>
-          </li>
-        ))}
+        {BOOK_TABS.map((tab) => {
+          const flagged = tab.id === "codex" && hasNewDecks;
+          return (
+            <li key={tab.id}>
+              <a
+                className="book-tab"
+                data-cloth={tab.cloth}
+                href={hashFor(tab.place)}
+                aria-label={
+                  flagged ? `${tab.label}${BOOK_COPY.newDecksHint}` : tab.label
+                }
+                aria-current={tab.id === active ? "page" : undefined}
+                onClick={(event) => open(tab, event)}
+              >
+                <BookTabIcon tab={tab.id} />
+                {flagged && <NewDot className="book-tab__dot" />}
+                <span className="book-tab__name" aria-hidden="true">
+                  {tab.label}
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

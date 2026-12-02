@@ -130,7 +130,7 @@ test("a turning leaf never blocks the page's buttons", async ({ page }) => {
   await page.goto("/#contents");
   await page
     .getByRole("navigation", { name: "書籤" })
-    .getByRole("link", { name: "牌庫" })
+    .getByRole("link", { name: /^牌庫/u })
     .click();
   await expect(page.locator(".page-turn__sheet")).toHaveCount(7);
   await expect(page.locator(".page-turn")).toHaveCount(0);

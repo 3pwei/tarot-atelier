@@ -43,7 +43,7 @@ test("open the book, turn a page and riffle", async ({ page }, testInfo) => {
   await page.goto("/#contents");
   const codexTab = page
     .getByRole("navigation", { name: "書籤" })
-    .getByRole("link", { name: "牌庫" });
+    .getByRole("link", { name: /^牌庫/u });
   await expect(codexTab).toBeVisible();
   await measure(page, testInfo, "page-riffle", async () => {
     await codexTab.click();
