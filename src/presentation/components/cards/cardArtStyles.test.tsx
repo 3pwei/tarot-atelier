@@ -5,7 +5,11 @@ import {
   backArtOf,
   CardBackArt,
 } from "@/presentation/components/cards/CardBackArt";
-import { cardArtStyleOf } from "@/presentation/components/cards/cardArtStyles";
+import { findBurnableBack } from "@/presentation/components/cards/burnableBack";
+import {
+  allCardArtStyles,
+  cardArtStyleOf,
+} from "@/presentation/components/cards/cardArtStyles";
 import { ProceduralBack } from "@/presentation/components/cards/ProceduralBack";
 
 describe("cardArtStyleOf", () => {
@@ -16,10 +20,31 @@ describe("cardArtStyleOf", () => {
     );
   });
 
+  it("finds the pixel deck's style, whose faces need no kraft paper", () => {
+    const pixel = cardArtStyleOf("procedural://pixel/major/00");
+    expect(pixel?.faceStock).toBe("plain");
+    expect(backArtOf("procedural://pixel/back/compass").imageUrl).toMatch(
+      /^data:image\/svg\+xml,/u,
+    );
+  });
+
   it("has no style for an image or an unknown style", () => {
     expect(cardArtStyleOf("https://example.com/fool.webp")).toBeUndefined();
     expect(cardArtStyleOf("procedural://nowhere/back")).toBeUndefined();
     expect(cardArtStyleOf("procedural://toString/back")).toBeUndefined();
+  });
+});
+
+describe("every art style", () => {
+  it("draws a back the burn reveal can set alight", () => {
+    for (const style of allCardArtStyles()) {
+      const { container, unmount } = render(<style.Back label="" />);
+      expect(
+        findBurnableBack(container),
+        String(style.Back.name),
+      ).not.toBeNull();
+      unmount();
+    }
   });
 });
 

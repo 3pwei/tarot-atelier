@@ -7,6 +7,9 @@ import {
   slot,
   zoomTableIn,
 } from "../e2e/support/spreadTable";
+import { DECK_PREFERENCE_VERSION } from "../src/application/use-cases/deckPreference";
+import { PIXEL_NIGHT_DECK_ID } from "../src/domain/deck/builtinDecks";
+import { DECK_PREFERENCE_STORAGE_KEY } from "../src/infrastructure/persistence/localStorageTextStorage";
 import { measure, preparePage, trackScriptKilobytes } from "./support/probe";
 
 /**
@@ -184,3 +187,35 @@ async function dragPoint(
   await page.mouse.move(start.x + dx, start.y + dy, { steps: GESTURE_STEPS });
   await page.mouse.up();
 }
+
+test("hold to shuffle with the pixel deck, whose backs are drawn in code", async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [
+      DECK_PREFERENCE_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: DECK_PREFERENCE_VERSION,
+        deckId: PIXEL_NIGHT_DECK_ID,
+      }),
+    ] as const,
+  );
+  await openHome(page);
+  await askMainQuestion(page);
+  await page.locator(".spread-board").scrollIntoViewIfNeeded();
+  const deck = page.getByRole("button", { name: "按住牌堆洗牌" });
+  const box = await deck.boundingBox();
+  if (!box) throw new Error("the deck is not visible");
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await measure(page, testInfo, "pixel-hold-vortex", () =>
+    page.waitForTimeout(HOLD_MS),
+  );
+  await measure(page, testInfo, "pixel-settle-and-wheel", async () => {
+    await page.mouse.up();
+    await expect(fannedDeck(page)).toBeVisible();
+    await page.waitForTimeout(WHEEL_SETTLE_MS);
+  });
+});

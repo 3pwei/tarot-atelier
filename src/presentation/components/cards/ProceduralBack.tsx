@@ -1,3 +1,4 @@
+import { BURNABLE_BACK_ATTRIBUTES } from "@/presentation/components/cards/burnableBack";
 import type { ReactNode } from "react";
 import { useSvgId } from "./CardFrame";
 import {
@@ -120,7 +121,7 @@ export function ProceduralBack({
       {...(label
         ? { role: "img", "aria-label": label }
         : { "aria-hidden": true })}
-      data-card-back-svg
+      {...BURNABLE_BACK_ATTRIBUTES}
     >
       <defs>
         <linearGradient id={leaf} x1="0" y1="0" x2="1" y2="1">

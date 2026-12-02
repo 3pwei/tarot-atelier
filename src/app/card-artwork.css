@@ -108,3 +108,10 @@
   border-radius: inherit;
   background: var(--book-paper-deep);
 }
+
+/* Pixel art fills its card edge to edge and stays sharp at any size. */
+.pixel-card {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}

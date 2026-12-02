@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { STANDARD_DECK_ID } from "../src/domain/deck/builtinDecks";
 import {
   askMainQuestion,
   deckPile,
@@ -22,9 +23,13 @@ test("the codex shows every card a section at a time, printed on the page", asyn
   }
   expect(total).toBe(78);
 
-  // Test decks stay out of the site: the only deck is named, not offered.
-  await expect(page.getByLabel("目前牌組")).toHaveCount(0);
-  await expect(page.getByText(/工坊標準塔羅/u)).toBeVisible();
+  // The site offers its two decks, the standard one first; test decks stay out.
+  const decks = page.getByLabel("目前牌組");
+  await expect(decks.locator("option")).toHaveText([
+    "工坊標準塔羅（78 張）",
+    "夜色像素塔羅（78 張）",
+  ]);
+  await expect(decks).toHaveValue(STANDARD_DECK_ID);
 
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
