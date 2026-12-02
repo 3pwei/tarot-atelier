@@ -161,8 +161,10 @@
       var(--tab-cloth),
       var(--tab-cloth-light)
     );
+    /* The icon sits in the part that stands clear of the page. */
+    padding-inline-start: 12px;
     box-shadow: 3px 2px 6px rgb(8 3 0 / 0.35);
-    transform: translateX(-6px);
+    transform: translateX(-2px);
   }
 
   .book-tab::before {
@@ -173,7 +175,7 @@
   }
 
   .book-tab[aria-current="page"] {
-    transform: translateX(2px);
+    transform: translateX(4px);
   }
 
   .book-tab__name {
@@ -185,7 +187,7 @@
 
   @media (hover: hover) {
     .book-tab:not([aria-current="page"]):hover {
-      transform: translateX(-2px);
+      transform: translateX(1px);
     }
   }
 }
