@@ -11,6 +11,10 @@ import { pixelBackImageUrl } from "@/presentation/components/cards/pixel/pixelDe
 /** What a card's face is printed on; the card's frame takes its colour. */
 export type FaceStock = "kraft" | "plain";
 
+/**
+ * A style's `Back` draws one SVG marked with `BURNABLE_BACK_ATTRIBUTES`, so
+ * the burn reveal can set it alight.
+ */
 export interface CardBackProps {
   /** Read aloud for a back shown on its own; empty when it is decoration. */
   readonly label?: string;
@@ -53,6 +57,11 @@ const CARD_ART_STYLES: Readonly<Record<string, CardArtStyle>> = Object.freeze({
     backImageUrl: pixelBackImageUrl,
   },
 });
+
+/** Every style drawn in code, for checks that each keeps the contract above. */
+export function allCardArtStyles(): readonly CardArtStyle[] {
+  return Object.values(CARD_ART_STYLES);
+}
 
 /** The style an artwork URI is drawn in, or `undefined` for an image or an unknown style. */
 export function cardArtStyleOf(asset: string): CardArtStyle | undefined {

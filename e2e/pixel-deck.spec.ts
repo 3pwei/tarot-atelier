@@ -32,6 +32,10 @@ test("choosing the pixel deck in the codex deals its cards on the table", async 
 
   await deckPile(page).click();
   await pickAll(page, 3);
-  await reveal(page, 1);
+  // The pixel back burns like any other: the card passes through the flame.
+  const burning = slot(page, 1).locator("[data-reveal-state='burning']");
+  const revealing = reveal(page, 1);
+  await expect(burning).toHaveCount(1);
+  await revealing;
   await expect(slot(page, 1).locator(".pixel-card").first()).toBeVisible();
 });

@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState, type MouseEvent } from "react";
 import type { CardDefinition, CardInstance } from "@/domain/deck/types";
 import { CardArtwork } from "@/presentation/components/CardArtwork";
+import { findBurnableBack } from "@/presentation/components/cards/burnableBack";
 import {
   ORIENTATION_LABELS,
   ROLE_LABELS,
@@ -87,9 +88,7 @@ export function DrawnCard({
   }, [instance.instanceId, onRevealed]);
   const markBurning = useCallback(() => setState("burning"), []);
   const getSource = useCallback(
-    () =>
-      bodyRef.current?.querySelector<SVGSVGElement>("[data-card-back-svg]") ??
-      null,
+    () => (bodyRef.current ? findBurnableBack(bodyRef.current) : null),
     [],
   );
 
