@@ -4,10 +4,7 @@ import { hashFor } from "@/presentation/components/book/bookPlace";
 import { BookFloatButton } from "@/presentation/components/book/BookFloatButton";
 import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
 import { BookPage } from "@/presentation/components/book/BookPage";
-import type {
-  ContentsEntry,
-  ContentsSection,
-} from "@/presentation/components/book/contents";
+import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { PageTitle } from "@/presentation/components/book/PageTitle";
 import { RunningHead } from "@/presentation/components/book/RunningHead";
 
@@ -28,11 +25,6 @@ interface ContentsPageProps {
   readonly onLight?: (place: BookPlace) => void;
 }
 
-const SECTION_LABEL: Readonly<Record<ContentsSection, string>> = {
-  spreads: BOOK_COPY.spreadsSection,
-  appendix: BOOK_COPY.appendixSection,
-};
-
 /**
  * Page two. A tap lights an entry and a second tap on it turns there, so a
  * stray touch never whisks the reader away; keyboard Enter turns at once.
@@ -46,6 +38,9 @@ export function ContentsPage({
 }: ContentsPageProps) {
   const titleId = useId();
   const hintId = useId();
+  // The codex and the records are reached by their tabs; the contents lists
+  // the spreads.
+  const spreads = entries?.filter((entry) => entry.section === "spreads");
   const [lit, setLit] = useState(
     initiallyLit ? hashFor(initiallyLit) : undefined,
   );
@@ -81,17 +76,17 @@ export function ContentsPage({
         }
       />
       <PageTitle id={titleId} title={BOOK_COPY.contentsTitle} language="en" />
-      {entries ? (
+      {spreads ? (
         <ul className="book-contents" aria-describedby={hintId}>
-          {entries.map((entry, index) => (
+          {spreads.map((entry, index) => (
             <li key={hashFor(entry.place)}>
-              {entries[index - 1]?.section !== entry.section && (
+              {index === 0 && (
                 <div
                   className="book-contents__section"
                   lang="en"
                   aria-hidden="true"
                 >
-                  {SECTION_LABEL[entry.section]}
+                  {BOOK_COPY.spreadsSection}
                 </div>
               )}
               <button

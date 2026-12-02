@@ -98,7 +98,7 @@ describe("AtelierBook", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("lists every spread as a chapter, then the codex and the records", async () => {
+  it("lists every spread as a chapter; the codex and the records have their tabs", async () => {
     renderBook();
     await openToContents();
 
@@ -110,9 +110,9 @@ describe("AtelierBook", () => {
       "The Single Card",
       "The Cross",
       "The Circle",
-      "The Codex",
-      "The Records",
     ]);
+    expect(screen.getByRole("link", { name: "牌庫" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "紀錄" })).toBeInTheDocument();
   });
 
   it("lights an entry on the first tap and turns to it on the second", async () => {
@@ -216,12 +216,10 @@ describe("AtelierBook", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens the codex from the appendix", async () => {
+  it("opens the codex from its tab", async () => {
     renderBook();
     await openToContents();
-    const codex = screen.getByRole("button", { name: /^The Codex，/u });
-    tap(codex);
-    tap(codex);
+    fireEvent.click(screen.getByRole("link", { name: "牌庫" }));
 
     expect(
       await screen.findByRole("heading", { name: "The Codex of Cards" }),

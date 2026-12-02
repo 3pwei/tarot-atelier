@@ -12,7 +12,7 @@ export const BOOK_COPY = {
   contentsTitle: "Contents",
   contentsHead: "Contents",
   spreadsSection: "— Spreads —",
-  appendixSection: "— Appendix —",
+  tabsLabel: "書籤",
   contentsHint: "點一下亮起，再點一下翻到這一章",
   contentsLoading: "正在翻開目錄…",
   entryLabel: (title: string, page: number) => `${title}，第 ${page} 頁`,

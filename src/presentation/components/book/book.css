@@ -130,11 +130,23 @@
 }
 
 /* ---- the open book ---- */
+/* The open book's size, shared by the spread and the tabs on its edge
+   (book-tabs.css). On a phone the tabs stand above the page, so the page
+   gives up their height. */
+.atelier-book {
+  --book-tab-reach: 30px;
+  --book-spread-width: min(100%, 420px);
+  --book-spread-height: calc(100dvh - 24px - var(--book-tab-reach));
+  --book-spread-max-height: 900px;
+  --book-spread-top: var(--book-tab-reach);
+}
+
 .book-spread {
   position: relative;
-  width: min(100%, 420px);
-  height: calc(100dvh - 24px);
-  max-height: 900px;
+  width: var(--book-spread-width);
+  height: var(--book-spread-height);
+  max-height: var(--book-spread-max-height);
+  margin-top: var(--book-spread-top);
   display: flex;
 }
 
@@ -210,9 +222,12 @@
   .book-cover__front {
     width: min(330px, 70vw, 60dvh * 340 / 520);
   }
-  .book-spread {
-    width: min(94vw, 1240px);
-    height: min(calc(100dvh - 40px), 860px);
+  /* On a wide screen the tabs stand out from the fore-edge instead. */
+  .atelier-book {
+    --book-tab-reach: 28px;
+    --book-spread-width: min(94vw, 1240px);
+    --book-spread-height: min(calc(100dvh - 40px), 860px);
+    --book-spread-top: 0px;
   }
   /* Both pages of a spread face each other on a wide screen. */
   .book-spread[data-focus] > .book-page[data-side] {

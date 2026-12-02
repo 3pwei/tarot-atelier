@@ -748,12 +748,7 @@ test("a library saved before the single-card spread gets it after a reload", asy
   await page.reload();
   await expect(page).toHaveURL(/#contents$/u);
   const entries = page.getByRole("button", { name: /，第 \d+ 頁$/u });
-  await expect(entries).toHaveText([
-    /The Single Card/u,
-    /我的牌陣/u,
-    /The Codex/u,
-    /The Records/u,
-  ]);
+  await expect(entries).toHaveText([/The Single Card/u, /我的牌陣/u]);
 });
 
 test("a library saved before short names gives the built-ins theirs after a reload", async ({

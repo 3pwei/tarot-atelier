@@ -1,5 +1,7 @@
 "use client";
 
+import { BookTabs } from "@/presentation/components/book/BookTabs";
+import { showsTabs } from "@/presentation/components/book/bookTabs";
 import {
   useCallback,
   useEffect,
@@ -200,6 +202,7 @@ export function AtelierBook() {
           />
         </div>
       ))}
+      {showsTabs(place) && <BookTabs place={place} onOpen={turnTo} />}
       {turn?.plan.kind === "open" && closedBook && (
         <OpeningScene
           from={closedBook}

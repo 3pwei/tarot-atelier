@@ -1,0 +1,183 @@
+/* Cloth tabs on the book's edge (see BookTabs). They sit in a frame laid
+   out exactly like the open spread, from the same size variables, and stand
+   out beyond it: from the fore-edge on a wide screen, above the top edge on
+   a phone. */
+
+.book-tabs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.book-tabs__list {
+  /* The frame: the spread's box, so the tabs line up with its edges. */
+  position: relative;
+  width: var(--book-spread-width);
+  height: var(--book-spread-height);
+  max-height: var(--book-spread-max-height);
+  margin: var(--book-spread-top) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 6px;
+  padding-inline-end: 18px;
+}
+
+.book-tab {
+  --tab-cloth: #6a4a30;
+  --tab-cloth-light: #8a6544;
+  --tab-thread: rgb(255 246 222 / 0.55);
+  --tab-ink: #f1ead2;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: calc(var(--book-tab-reach) + 6px);
+  margin-top: calc(-1 * var(--book-tab-reach));
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--tab-cloth-light), var(--tab-cloth));
+  color: var(--tab-ink);
+  box-shadow: 0 -2px 6px rgb(8 3 0 / 0.35);
+  pointer-events: auto;
+  text-decoration: none;
+  transform: translateY(4px);
+  transition: transform 160ms ease;
+}
+
+/* The stitched hem, a few threads inside the edge. */
+.book-tab::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 0;
+  border: 1px dashed var(--tab-thread);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+}
+
+.book-tab[data-cloth="burgundy"] {
+  --tab-cloth: #7a2a22;
+  --tab-cloth-light: #a5432f;
+}
+
+.book-tab[data-cloth="indigo"] {
+  --tab-cloth: #1f2c52;
+  --tab-cloth-light: #34497f;
+}
+
+.book-tab[data-cloth="forest"] {
+  --tab-cloth: #22381f;
+  --tab-cloth-light: #40633a;
+}
+
+/* The open section's tab stands tallest, stitched in gold. */
+.book-tab[aria-current="page"] {
+  --tab-thread: #f0c66a;
+  --tab-ink: #fbe7b0;
+
+  transform: translateY(-4px);
+}
+
+.book-tab__icon {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+/* The name shows on hover and on keyboard focus; it is always read aloud. */
+.book-tab__name {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #2a180d;
+  color: #f6dc93;
+  font-family: var(--book-text);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.book-tab:focus-visible {
+  outline: 2px solid #f6dc93;
+  outline-offset: 2px;
+}
+
+.book-tab:focus-visible .book-tab__name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .book-tab:not([aria-current="page"]):hover {
+    transform: translateY(0);
+  }
+
+  .book-tab:hover .book-tab__name {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .book-tabs__list {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 64px 0 0;
+  }
+
+  .book-tab {
+    inline-size: calc(var(--book-tab-reach) + 10px);
+    block-size: 46px;
+    margin: 0 calc(-1 * var(--book-tab-reach)) 0 0;
+    border-radius: 0 8px 8px 0;
+    background: linear-gradient(
+      90deg,
+      var(--tab-cloth),
+      var(--tab-cloth-light)
+    );
+    box-shadow: 3px 2px 6px rgb(8 3 0 / 0.35);
+    transform: translateX(-6px);
+  }
+
+  .book-tab::before {
+    inset: 3px 3px 3px 0;
+    border: 1px dashed var(--tab-thread);
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .book-tab[aria-current="page"] {
+    transform: translateX(2px);
+  }
+
+  .book-tab__name {
+    top: 50%;
+    left: auto;
+    right: calc(100% + 8px);
+    transform: translateY(-50%);
+  }
+
+  @media (hover: hover) {
+    .book-tab:not([aria-current="page"]):hover {
+      transform: translateX(-2px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-tab,
+  .book-tab__name {
+    transition: none;
+  }
+}

@@ -8,22 +8,26 @@ import {
 
 /** The table keeps every short name whole, and pinches start on positions too. */
 
-async function namesInsideTable(page: Page) {
+/**
+ * The names that leave the table, if any. Returned rather than asserted, so
+ * `expect.poll` retries while the table settles: its fit waits for the
+ * board to be measured, and it eases into place.
+ */
+async function namesOffTable(page: Page): Promise<string[]> {
   const board = await page.locator(".spread-board").boundingBox();
-  if (!board) throw new Error("the table is not laid out");
+  if (!board) return ["(the table is not laid out)"];
   const names = await page.locator(".spread-slot__name").evaluateAll((nodes) =>
     nodes.map((node) => {
       const box = node.getBoundingClientRect();
-      return { text: node.textContent, top: box.top, bottom: box.bottom };
+      return { text: node.textContent ?? "", top: box.top, bottom: box.bottom };
     }),
   );
-  expect(names.length).toBeGreaterThan(0);
-  for (const name of names) {
-    expect(name.top, name.text ?? "").toBeGreaterThanOrEqual(board.y);
-    expect(name.bottom, name.text ?? "").toBeLessThanOrEqual(
-      board.y + board.height,
-    );
-  }
+  if (names.length === 0) return ["(no names on the table)"];
+  return names
+    .filter(
+      (name) => name.top < board.y || name.bottom > board.y + board.height,
+    )
+    .map((name) => name.text);
 }
 
 test("the circle's bottom name stays whole on the table, before and after the shuffle", async ({
@@ -35,11 +39,11 @@ test("the circle's bottom name stays whole on the table, before and after the sh
   await expect(
     page.locator(".spread-slot__name", { hasText: "未見" }),
   ).toBeVisible();
-  await expect.poll(() => namesInsideTable(page).then(() => true)).toBe(true);
+  await expect.poll(() => namesOffTable(page)).toEqual([]);
 
   await deckPile(page).click();
   await expect(fannedDeck(page)).toBeVisible();
-  await expect.poll(() => namesInsideTable(page).then(() => true)).toBe(true);
+  await expect.poll(() => namesOffTable(page)).toEqual([]);
 });
 
 test("two fingers pinch the table even when one starts on a position", async ({

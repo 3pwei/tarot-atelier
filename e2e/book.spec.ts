@@ -128,14 +128,15 @@ test("opening the cover plays, then the frontispiece takes the focus", async ({
 
 test("a turning leaf never blocks the page's buttons", async ({ page }) => {
   await page.goto("/#contents");
-  const codex = entry(page, "The Codex");
-  await codex.click();
-  await codex.click();
+  await page
+    .getByRole("navigation", { name: "書籤" })
+    .getByRole("link", { name: "牌庫" })
+    .click();
   await expect(page.locator(".page-turn__sheet")).toHaveCount(7);
   await expect(page.locator(".page-turn")).toHaveCount(0);
   // The first click after landing reaches the page, not a leftover layer.
   await page.getByRole("button", { name: "回到目錄" }).click();
-  await expect(entry(page, "The Codex")).toBeVisible();
+  await expect(entry(page, "The Three Cards")).toBeVisible();
 });
 
 test("a chapter opened from a link turns its leaf back to the contents", async ({

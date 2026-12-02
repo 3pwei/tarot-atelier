@@ -1,0 +1,54 @@
+import {
+  CODEX,
+  CONTENTS,
+  RECORDS,
+  type BookPlace,
+} from "@/presentation/components/book/bookPlace";
+
+export type BookTabId = "spreads" | "codex" | "records";
+
+/** The cloth a tab is cut from; each section keeps its own colour. */
+export type TabCloth = "burgundy" | "indigo" | "forest";
+
+export interface BookTab {
+  readonly id: BookTabId;
+  /** Read aloud and shown on hover or focus; the tab itself shows only its icon. */
+  readonly label: string;
+  /** Where the tab opens the book. */
+  readonly place: BookPlace;
+  readonly cloth: TabCloth;
+}
+
+/**
+ * The cloth tabs on the book's fore-edge, top to bottom. A new section of the
+ * book is one more tab here.
+ */
+export const BOOK_TABS: readonly BookTab[] = Object.freeze([
+  { id: "spreads", label: "牌陣", place: CONTENTS, cloth: "burgundy" },
+  { id: "codex", label: "牌庫", place: CODEX, cloth: "indigo" },
+  { id: "records", label: "紀錄", place: RECORDS, cloth: "forest" },
+]);
+
+/**
+ * The tab marking where the reader is: the spreads tab for the contents,
+ * which lists the spreads, and for every spread's chapter. The cover has none.
+ */
+export function activeTabFor(place: BookPlace): BookTabId | undefined {
+  switch (place.kind) {
+    case "frontispiece":
+    case "contents":
+    case "chapter":
+      return "spreads";
+    case "codex":
+      return "codex";
+    case "records":
+      return "records";
+    case "cover":
+      return undefined;
+  }
+}
+
+/** The cover is closed: the tabs show once the book is open. */
+export function showsTabs(place: BookPlace): boolean {
+  return place.kind !== "cover";
+}
