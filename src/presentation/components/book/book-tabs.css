@@ -1,0 +1,237 @@
+/* Cloth tabs on the book's edge (see BookTabs). They sit in a frame laid
+   out exactly like the open spread, from the same size variables, and stand
+   out beyond it: from the fore-edge on a wide screen, above the top edge on
+   a phone. The frame makes no layer of its own, so each tab lies either
+   under the pages (the closed sections) or on them (the open one). */
+
+.book-tabs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: inherit;
+  pointer-events: none;
+}
+
+.book-tabs__list {
+  /* The frame: the spread's box, so the tabs line up with its edges. */
+  position: relative;
+  width: var(--book-spread-width);
+  height: var(--book-spread-height);
+  max-height: var(--book-spread-max-height);
+  margin: var(--book-spread-top) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* On a phone the three tabs share the page's top edge equally. */
+.book-tabs__list > li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.book-tab {
+  --tab-cloth: #5a4636;
+  --tab-cloth-light: #7a634e;
+  --tab-thread: rgb(240 228 200 / 0.5);
+  --tab-ink: #e4dbc4;
+  --tab-dye: linear-gradient(180deg, var(--tab-cloth-light), var(--tab-cloth));
+  /* Corners worn pale where fingers have turned to them. */
+  --tab-wear:
+    radial-gradient(circle at 0 0, rgb(236 220 190 / 0.35), transparent 14px),
+    radial-gradient(circle at 100% 0, rgb(236 220 190 / 0.3), transparent 12px);
+  --tab-fray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 36' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath d='M2 40 V9 Q2 2 9 2 H101 Q108 2 108 9 V40 Z' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Where each cloth's tea stains fall, so no two tabs match. */
+  --tab-stain-at: 0 0;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: calc(var(--book-tab-reach) + 6px);
+  margin-top: calc(-1 * var(--book-tab-reach));
+  color: var(--tab-ink);
+  /* Drawn around the frayed cloth below, not the tab's box. */
+  filter: drop-shadow(0 -1px 3px rgb(8 3 0 / 0.4));
+  pointer-events: auto;
+  text-decoration: none;
+  /* A closed section's tab is tucked under the page. */
+  z-index: -1;
+  transform: translateY(4px);
+  transition: transform 160ms ease;
+}
+
+/* Old cloth: faded dye, a coarse weave, tea stains and a frayed edge. */
+.book-tab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--tab-wear),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.66 0 0 0 0 0.52 0 0 0 0 0.24 0 0 0 2.4 -1.22'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23s)'/%3E%3C/svg%3E")
+      var(--tab-stain-at) / 260px 260px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.09 0 0 0 0 0.03 0 0 0 1.1 -0.2'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23g)'/%3E%3C/svg%3E")
+      0 0 / 64px 64px,
+    var(--tab-dye);
+  mask: var(--tab-fray) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* The stitched hem, a few threads inside the edge, worn through in places. */
+.book-tab::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 0;
+  border: 1px dashed var(--tab-thread);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='48' height='48' filter='url(%23n)'/%3E%3C/svg%3E")
+    0 0 / 48px 48px;
+  pointer-events: none;
+}
+
+.book-tab[data-cloth="burgundy"] {
+  --tab-cloth: #6a3a30;
+  --tab-cloth-light: #8e584a;
+  --tab-stain-at: -20px -60px;
+}
+
+.book-tab[data-cloth="indigo"] {
+  --tab-cloth: #333d58;
+  --tab-cloth-light: #4f5b78;
+  --tab-stain-at: -120px -20px;
+}
+
+.book-tab[data-cloth="forest"] {
+  --tab-cloth: #3b4935;
+  --tab-cloth-light: #586a50;
+  --tab-stain-at: -60px -150px;
+}
+
+/* The open section's tab lies on the page, stitched in gold. */
+.book-tab[aria-current="page"] {
+  --tab-thread: #f0c66a;
+  --tab-ink: #fbe7b0;
+
+  z-index: 1;
+  transform: translateY(0);
+}
+
+.book-tab__icon {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+/* The name shows on hover and on keyboard focus; it is always read aloud. */
+.book-tab__name {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #2a180d;
+  color: #f6dc93;
+  font-family: var(--book-text);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+/* A tab being pointed at comes out over the page, so its name can show. */
+.book-tab:focus-visible {
+  z-index: 1;
+  outline: 2px solid #f6dc93;
+  outline-offset: 2px;
+}
+
+.book-tab:focus-visible .book-tab__name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .book-tab:not([aria-current="page"]):hover {
+    z-index: 1;
+    transform: translateY(2px);
+  }
+
+  .book-tab:hover .book-tab__name {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .book-tabs__list {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 64px 0 0;
+  }
+
+  .book-tabs__list > li {
+    flex: none;
+  }
+
+  .book-tab {
+    inline-size: calc(var(--book-tab-reach) + 10px);
+    block-size: 46px;
+    margin: 0 calc(-1 * var(--book-tab-reach)) 0 0;
+    --tab-dye: linear-gradient(90deg, var(--tab-cloth), var(--tab-cloth-light));
+    --tab-wear:
+      radial-gradient(
+        circle at 100% 0,
+        rgb(236 220 190 / 0.35),
+        transparent 12px
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        rgb(236 220 190 / 0.3),
+        transparent 12px
+      );
+    --tab-fray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 46' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath d='M-4 2 H29 Q36 2 36 9 V37 Q36 44 29 44 H-4 Z' filter='url(%23f)'/%3E%3C/svg%3E");
+
+    /* The icon sits in the part that stands clear of the page. */
+    padding-inline-start: 12px;
+    filter: drop-shadow(2px 1px 3px rgb(8 3 0 / 0.4));
+    transform: translateX(-2px);
+  }
+
+  .book-tab::before {
+    inset: 3px 3px 3px 0;
+    border: 1px dashed var(--tab-thread);
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .book-tab[aria-current="page"] {
+    transform: translateX(4px);
+  }
+
+  .book-tab__name {
+    top: 50%;
+    left: auto;
+    right: calc(100% + 8px);
+    transform: translateY(-50%);
+  }
+
+  @media (hover: hover) {
+    .book-tab:not([aria-current="page"]):hover {
+      transform: translateX(1px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-tab,
+  .book-tab__name {
+    transition: none;
+  }
+}

@@ -1,0 +1,55 @@
+import type { MouseEvent } from "react";
+import {
+  hashFor,
+  type BookPlace,
+} from "@/presentation/components/book/bookPlace";
+import { BookTabIcon } from "@/presentation/components/book/BookTabIcon";
+import {
+  activeTabFor,
+  BOOK_TABS,
+  type BookTab,
+} from "@/presentation/components/book/bookTabs";
+import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
+
+interface BookTabsProps {
+  readonly place: BookPlace;
+  readonly onOpen: (place: BookPlace) => void;
+}
+
+/**
+ * Cloth tabs on the book's fore-edge (along the top on a phone): one press
+ * turns to a section from anywhere in the book. They are links, so the hash
+ * stays right and a new tab or a copied link opens the same place.
+ */
+export function BookTabs({ place, onOpen }: BookTabsProps) {
+  const active = activeTabFor(place);
+  const open = (tab: BookTab, event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    onOpen(tab.place);
+  };
+  return (
+    <nav className="book-tabs" aria-label={BOOK_COPY.tabsLabel}>
+      <ul className="book-tabs__list">
+        {BOOK_TABS.map((tab) => (
+          <li key={tab.id}>
+            <a
+              className="book-tab"
+              data-cloth={tab.cloth}
+              href={hashFor(tab.place)}
+              aria-label={tab.label}
+              aria-current={tab.id === active ? "page" : undefined}
+              onClick={(event) => open(tab, event)}
+            >
+              <BookTabIcon tab={tab.id} />
+              <span className="book-tab__name" aria-hidden="true">
+                {tab.label}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

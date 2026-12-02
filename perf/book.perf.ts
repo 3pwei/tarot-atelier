@@ -39,10 +39,14 @@ test("open the book, turn a page and riffle", async ({ page }, testInfo) => {
     await page.waitForTimeout(SINGLE_MS);
   });
 
+  // The codex is reached by its tab, a riffle away from the contents.
   await page.goto("/#contents");
-  await expect(entry(page, "The Codex")).toBeVisible();
+  const codexTab = page
+    .getByRole("navigation", { name: "書籤" })
+    .getByRole("link", { name: "牌庫" });
+  await expect(codexTab).toBeVisible();
   await measure(page, testInfo, "page-riffle", async () => {
-    await turnToEntry(page, "The Codex");
+    await codexTab.click();
     await page.waitForTimeout(RIFFLE_MS);
   });
 });

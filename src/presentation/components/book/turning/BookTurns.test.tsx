@@ -158,9 +158,7 @@ describe("page turns", () => {
     window.history.replaceState(null, "", "/#contents");
     renderBook();
     await settle();
-    const codex = screen.getByRole("button", { name: /^The Codex，/u });
-    tap(codex);
-    tap(codex);
+    fireEvent.click(screen.getByRole("link", { name: "牌庫" }));
 
     expect(document.querySelectorAll(".page-turn__sheet")).toHaveLength(7);
     advance(riffleTimeline().totalMs);
@@ -174,9 +172,7 @@ describe("page turns", () => {
     window.history.replaceState(null, "", "/#contents");
     renderBook();
     await settle();
-    const records = screen.getByRole("button", { name: /^The Records，/u });
-    tap(records);
-    tap(records);
+    fireEvent.click(screen.getByRole("link", { name: "紀錄" }));
 
     const sheets = document.querySelectorAll(".page-turn__sheet");
     expect(sheets).toHaveLength(7);
