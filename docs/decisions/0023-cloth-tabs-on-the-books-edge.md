@@ -23,5 +23,6 @@ Every section was reached through the contents page: the spreads as chapters, th
 
 - On a phone the open book is 30 px shorter, to leave room for the tabs.
 - The book is its own layer (`isolation: isolate`), so tabs tucked under its pages still lie above the desk.
+- The cloth is old: faded dye, a coarse weave, tea stains, a frayed edge and stitches worn through. All of it is static SVG noise in CSS (a background, a mask and a drop shadow), drawn once, with no motion.
 - The tabs move only by `transform`, and show their names only by `opacity`, per ADR 0004. With reduced motion they do not animate.
 - What happens to a reading in progress when the reader turns to another section is unchanged for now: it is cleared, as before.
