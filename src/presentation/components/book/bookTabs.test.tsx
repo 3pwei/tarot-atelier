@@ -61,9 +61,16 @@ describe("the book's tabs", () => {
   });
 
   it("stay hidden while the book is closed", () => {
-    expect(showsTabs(COVER)).toBe(false);
+    expect(showsTabs(COVER, "facing-pages")).toBe(false);
+    expect(showsTabs(COVER, "single-page")).toBe(false);
     expect(activeTabFor(COVER)).toBeUndefined();
-    expect(showsTabs(CONTENTS)).toBe(true);
+    expect(showsTabs(CONTENTS, "single-page")).toBe(true);
+  });
+
+  it("stand on the right-hand page, so a phone's frontispiece has none", () => {
+    expect(showsTabs(FRONTISPIECE, "single-page")).toBe(false);
+    expect(showsTabs(FRONTISPIECE, "facing-pages")).toBe(true);
+    expect(showsTabs(chapter("three-card"), "single-page")).toBe(true);
   });
 });
 

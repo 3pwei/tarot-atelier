@@ -85,3 +85,47 @@ test("on a phone the tabs share the page's top edge equally", async ({
   expect(first.x).toBeCloseTo(spread.x, 0);
   expect(last.x + last.width).toBeCloseTo(spread.x + spread.width, 0);
 });
+
+test("on a phone the frontispiece, a left-hand page, has no tabs", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "with facing pages the right-hand page is open too");
+  await page.goto("/");
+  await page.getByRole("button", { name: "打開魔法書" }).click();
+  await expect(page.locator(".opening")).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: /巫師站在高塔上/u }),
+  ).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "書籤" })).toHaveCount(0);
+});
+
+test("the open section's tab lies on the page; the others tuck under it", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/#codex");
+  await expect(tab(page, "牌庫")).toHaveAttribute("aria-current", "page");
+  const spread = await page.locator(".book-spread").boundingBox();
+  if (!spread) throw new Error("the page is not laid out");
+
+  // Just inside the page's edge, where each tab meets the paper.
+  const onEdge = async (name: string) => {
+    const box = await tab(page, name).boundingBox();
+    if (!box) throw new Error(`${name} is not laid out`);
+    const point = isMobile
+      ? { x: box.x + box.width / 2, y: spread.y + 2 }
+      : { x: spread.x + spread.width - 2, y: box.y + box.height / 2 };
+    return page.evaluate(
+      ({ x, y }) =>
+        document
+          .elementFromPoint(x, y)
+          ?.closest(".book-tab")
+          ?.getAttribute("aria-label") ?? null,
+      point,
+    );
+  };
+  expect(await onEdge("牌庫")).toMatch(/^牌庫/u);
+  expect(await onEdge("牌陣")).toBeNull();
+  expect(await onEdge("紀錄")).toBeNull();
+});

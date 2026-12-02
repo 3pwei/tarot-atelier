@@ -202,7 +202,9 @@ export function AtelierBook() {
           />
         </div>
       ))}
-      {showsTabs(place) && <BookTabs place={place} onOpen={turnTo} />}
+      {showsTabs(place, facingPages ? "facing-pages" : "single-page") && (
+        <BookTabs place={place} onOpen={turnTo} />
+      )}
       {turn?.plan.kind === "open" && closedBook && (
         <OpeningScene
           from={closedBook}
