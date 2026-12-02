@@ -77,8 +77,22 @@
   transition: none;
 }
 
-/* Positions step back while the cards circle over them. */
-.draw-experience[data-phase="shuffling"] .spread-slot {
-  opacity: 0.3;
-  transition: opacity 300ms ease;
+/* Before the cards are shuffled only the circle shows: the spread, cards
+   and all, comes up on the table once the shuffle is done (ADR 0025).
+   Hidden positions let presses through to the table beneath. */
+.draw-experience {
+  --spread-reveal-duration: 900ms;
+}
+
+.draw-experience[data-table-mode="play"]:is(
+    [data-phase="idle"],
+    [data-phase="shuffling"]
+  )
+  .spread-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.draw-experience[data-motion="animated"] .spread-slot {
+  transition: opacity var(--spread-reveal-duration) ease;
 }
