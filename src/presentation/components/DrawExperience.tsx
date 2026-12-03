@@ -45,6 +45,10 @@ import {
 } from "@/presentation/components/spread/SpreadBoard";
 import { SpreadDetails } from "@/presentation/components/spread/SpreadDetails";
 import { SpreadToolbar } from "@/presentation/components/spread/SpreadToolbar";
+import {
+  LIBRARY_START,
+  type TableStart,
+} from "@/presentation/components/spread/spreadState";
 import { TemplateShelf } from "@/presentation/components/spread/TemplateShelf";
 import type { PageLayout } from "@/presentation/components/book/pageLayout";
 import {
@@ -72,8 +76,11 @@ interface DrawExperienceProps {
   /** Replaces the requester around the provider, e.g. in tests. */
   readonly readingRequester?: ReadingRequester;
   readonly createRequestId?: () => string;
-  /** The chapter's spread; the table starts from it on every visit. */
-  readonly templateId?: string;
+  /**
+   * Where the table starts on every visit: the chapter's template, or a
+   * spread given whole (the crystal ball's), whose layout cannot be edited.
+   */
+  readonly start?: TableStart;
   /**
    * Hears whether leaving now would lose something: cards drawn but not all
    * revealed, or a layout being edited.
@@ -96,7 +103,7 @@ export function DrawExperience({
   now = currentTime,
   readingRequester: readingRequesterOverride,
   createRequestId = createReadingRequestId,
-  templateId,
+  start = LIBRARY_START,
   onUnfinishedChange,
   layout = "single-page",
   readingPages,
@@ -126,7 +133,7 @@ export function DrawExperience({
     templateStorage,
     retiredTableStorage,
     createId,
-    templateId,
+    start,
   );
   const { state, dispatch, generation } = session;
   const { spread, revealedInstanceIds, selectedId } = state;
@@ -272,9 +279,11 @@ export function DrawExperience({
     (instanceId: string) => dispatch({ type: "revealed", instanceId }),
     [dispatch],
   );
-  const spreadName = state.library.find(
-    (template) => template.id === spread.templateId,
-  )?.name;
+  const spreadName =
+    start.kind === "spread"
+      ? start.name
+      : state.library.find((template) => template.id === spread.templateId)
+          ?.name;
   const { recordToShare } = useRoundRecorder({
     spread,
     revealedInstanceIds,
@@ -326,7 +335,9 @@ export function DrawExperience({
                 layoutLocked={dealer.layoutLocked}
                 arranging={arranging}
                 canToggleArrange={abilities.canToggleArrange}
-                onToggleArrange={arrange.toggle}
+                {...(start.kind === "template"
+                  ? { onToggleArrange: arrange.toggle }
+                  : {})}
                 onAdd={() =>
                   dispatch({
                     type: "add",

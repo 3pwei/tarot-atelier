@@ -12,6 +12,19 @@ export function BookTabIcon({ tab }: { readonly tab: BookTabId }) {
       aria-hidden="true"
       focusable="false"
     >
+      {tab === "crystal-ball" && (
+        // A crystal ball on its stand, a star kindled inside.
+        <g>
+          <g fill="none" stroke="currentColor" strokeLinecap="round">
+            <circle cy="-2" r="7" strokeWidth="1.1" />
+            <path d="M-5 6 Q0 8.4 5 6 L6.4 9.6 H-6.4 Z" strokeWidth="1" />
+          </g>
+          <path
+            d="M0 -6.2 L1 -3 L4.2 -2 L1 -1 L0 2.2 L-1 -1 L-4.2 -2 L-1 -3 Z"
+            fill="#f3e3a8"
+          />
+        </g>
+      )}
       {tab === "spreads" && (
         <g fill="none" stroke="currentColor" strokeLinejoin="round">
           <circle r="9.6" strokeWidth="1" />

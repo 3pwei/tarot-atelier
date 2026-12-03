@@ -23,6 +23,7 @@ import {
 } from "@/presentation/components/book/bookPlace";
 import { ChapterPage } from "@/presentation/components/book/ChapterPage";
 import { CodexPage } from "@/presentation/components/book/CodexPage";
+import { CrystalBallPage } from "@/presentation/components/crystal-ball/CrystalBallPage";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { ContentsPage } from "@/presentation/components/book/ContentsPage";
 import { FrontispiecePage } from "@/presentation/components/book/FrontispiecePage";
@@ -58,6 +59,7 @@ import { useTurnOncePrinted } from "@/presentation/components/book/turning/useTu
 import { useBookLocation } from "@/presentation/components/book/useBookLocation";
 import { useContents } from "@/presentation/components/book/useContents";
 import { useMotionMode } from "@/presentation/components/draw/useMotionMode";
+import { templateStart } from "@/presentation/components/spread/spreadState";
 import { useAtelierServices } from "@/presentation/services/atelierServices";
 import { PUBLIC_BASE_PATH } from "@/shared/config/publicBasePath";
 
@@ -398,6 +400,7 @@ interface PageActions {
 
 function isEntryPlace(place: BookPlace): boolean {
   return (
+    place.kind === "crystal-ball" ||
     place.kind === "chapter" ||
     place.kind === "codex" ||
     place.kind === "records"
@@ -453,13 +456,28 @@ function PlacePages({
           />
         </div>
       );
+    case "crystal-ball":
+      return (
+        entry && (
+          <div ref={spread} className="book-spread">
+            <CrystalBallPage
+              entry={entry}
+              layout={facingPages ? "facing-pages" : "single-page"}
+              turnLeaf={turnLeaf}
+              leafTurning={leafTurning}
+              onBack={back}
+              onToContents={() => turnTo(CONTENTS)}
+            />
+          </div>
+        )
+      );
     case "chapter":
       return (
         entry && (
           <div ref={spread} className="book-spread" key={place.templateId}>
             <ChapterPage
               entry={entry}
-              templateId={place.templateId}
+              start={templateStart(place.templateId)}
               layout={facingPages ? "facing-pages" : "single-page"}
               turnLeaf={turnLeaf}
               leafTurning={leafTurning}

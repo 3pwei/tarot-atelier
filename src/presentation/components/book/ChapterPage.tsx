@@ -18,16 +18,20 @@ import { RunningHead } from "@/presentation/components/book/RunningHead";
 import type { TurnDirection } from "@/presentation/components/book/turning/turnPlan";
 import type { LeafPrints } from "@/presentation/components/book/turning/usePageTurns";
 import type { PrintedSpread } from "@/presentation/components/reading/ReadingSpread";
+import type { TableStart } from "@/presentation/components/spread/spreadState";
 
 interface ChapterPageProps {
   readonly entry: ContentsEntry;
-  readonly templateId: string;
+  /** Where the chapter's table starts: its template, or a whole spread. */
+  readonly start: TableStart;
   readonly layout: PageLayout;
   /** Turns one leaf within the chapter, between its table and reading. */
   readonly turnLeaf: (direction: TurnDirection, prints: LeafPrints) => void;
   /** That leaf is turning: the pages keep what they show until it lands. */
   readonly leafTurning: boolean;
   readonly onBack: () => void;
+  /** Read aloud for Back, when it does not lead to the contents. */
+  readonly backLabel?: string;
 }
 
 /**
@@ -38,11 +42,12 @@ interface ChapterPageProps {
  */
 export function ChapterPage({
   entry,
-  templateId,
+  start,
   layout,
   turnLeaf,
   leafTurning,
   onBack,
+  backLabel,
 }: ChapterPageProps) {
   const titleId = useId();
   const printedTitleId = useId();
@@ -129,7 +134,11 @@ export function ChapterPage({
         />
       ) : (
         <>
-          <EntryHead entry={entry} onBack={back} />
+          <EntryHead
+            entry={entry}
+            onBack={back}
+            {...(backLabel ? { backLabel } : {})}
+          />
           <PageTitle
             id={titleId}
             title={entry.title}
@@ -139,7 +148,7 @@ export function ChapterPage({
       )}
       <div className="book-chapter-table" data-layout={layout}>
         <DrawExperience
-          templateId={templateId}
+          start={start}
           layout={layout}
           readingPages={{
             page: readingPage,

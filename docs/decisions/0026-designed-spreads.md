@@ -1,6 +1,6 @@
 # ADR 0026: Spreads designed for a reader's situation
 
-- Status: Accepted (core and server); the page follows in a later change
+- Status: Accepted
 - Date: 2026-12-03
 
 ## Context
@@ -53,3 +53,17 @@ The owner wants a reader to describe their situation in up to 500 characters and
   - The prompt reads the shapes, their counts and the limits from the domain. The reader's text appears only as JSON data.
 - **Checks before serving.** The server refuses a design that breaks the rules or uses a certainty phrase. It logs why without quoting anyone.
 - **In the browser.** `HttpSpreadDesigner` asks the endpoint where AI is on. Elsewhere, `UnavailableSpreadDesigner` stands in. Both are wired into the services as `spreadDesigner`.
+
+## The crystal ball's page
+
+- **Where it is.** A fourth cloth tab, the crystal ball, comes first. It uses violet cloth, and its icon is a ball on a stand with a star inside. The tab opens `#crystal-ball`, a page tucked in after the contents, which is pages 3–4, so the chapters now start on page 5.
+- **Turns stay short.** In reading order the crystal ball sits halfway between the contents and the first chapter. Both are one leaf away from it, and the contents is still one leaf from the first chapter.
+- **The flow.** It is one small state machine, `crystalBall.ts`, with five phases:
+  - describing
+  - designing, where the ball's mist breathes in opacity only and the reader can cancel
+  - designed, which shows the main question, the rationale, a miniature of the layout and each position's reason
+  - failed, which explains the reason and offers the contents
+  - reading
+- **Reading happens on this page.** The chapter's table starts from the design through `TableStart` (`{ kind: "spread" }`). Nothing goes to the library, and the table offers no editing. A finished round is recorded as 「水晶球牌陣」.
+- **Nothing is kept.** The state lives as long as the page does. Leaving the page, or reloading, lets the situation, the design and the table go. Describing again starts from what the reader wrote.
+- **Facing pages.** The ball, or the design's summary, sits on the left page. The form, or the positions and the actions, sit on the right, which scrolls itself if a design runs long.

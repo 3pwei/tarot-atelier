@@ -55,8 +55,40 @@ export interface SpreadUiState {
   readonly notice?: { readonly id: number; readonly text: string };
   /** Set while the layout is being edited; see editBaseline.ts. */
   readonly editBaseline?: EditBaseline;
-  /** The chapter's spread: a fresh table, cleared included, starts from it. */
-  readonly startTemplateId?: string;
+  /** Where a fresh table, cleared included, starts. */
+  readonly start: TableStart;
+}
+
+/**
+ * Where a table starts: a template in the library (a chapter's spread, or
+ * the library's first), or a spread given whole, such as one the crystal
+ * ball designed, which the library never holds.
+ */
+export type TableStart =
+  | { readonly kind: "template"; readonly templateId?: string }
+  | {
+      readonly kind: "spread";
+      readonly spread: Spread;
+      /** What the spread is called on the table and in the records. */
+      readonly name: string;
+    };
+
+/** The library's first template. */
+export const LIBRARY_START: TableStart = Object.freeze({ kind: "template" });
+
+const templateStarts = new Map<string, TableStart>();
+
+/**
+ * The start for a template. The same id always gives the same object, so a
+ * start can be a hook's dependency without restarting the table.
+ */
+export function templateStart(templateId: string): TableStart {
+  let start = templateStarts.get(templateId);
+  if (!start) {
+    start = Object.freeze({ kind: "template", templateId });
+    templateStarts.set(templateId, start);
+  }
+  return start;
 }
 
 export interface DealtPosition {
@@ -68,8 +100,11 @@ export type SpreadAction =
   | {
       readonly type: "hydrate";
       readonly library: TemplateLibrary;
-      /** The spread to start from; the library's first one when absent or gone. */
-      readonly templateId?: string;
+      /**
+       * Where to start; a template that is gone, or none, starts from the
+       * library's first.
+       */
+      readonly start?: TableStart;
       readonly notice?: string;
     }
   | { readonly type: "apply-template"; readonly templateId: string }
@@ -132,14 +167,18 @@ export function createHydrationIds(): CreateId {
   return () => `hydrating-${(next += 1)}`;
 }
 
-/** A fresh reading from the chosen template, else the library's first, else a blank table. */
+/**
+ * A fresh reading: the spread given whole, else the chosen template, else
+ * the library's first, else a blank table.
+ */
 function freshSpread(
   library: TemplateLibrary,
   createId: CreateId,
-  templateId?: string,
+  start: TableStart,
 ): Spread {
+  if (start.kind === "spread") return start.spread;
   const template =
-    library.find((candidate) => candidate.id === templateId) ??
+    library.find((candidate) => candidate.id === start.templateId) ??
     defaultTemplate(library);
   return template
     ? createSpreadFromTemplate({ template, createId })
@@ -149,11 +188,11 @@ function freshSpread(
 export function createInitialState(
   createId: CreateId,
   library: TemplateLibrary = BUILT_IN_TEMPLATES,
-  startTemplateId?: string,
+  start: TableStart = LIBRARY_START,
 ): SpreadUiState {
   return {
-    ...(startTemplateId ? { startTemplateId } : {}),
-    spread: freshSpread(library, createId, startTemplateId),
+    start,
+    spread: freshSpread(library, createId, start),
     library,
     revealedInstanceIds: new Set(),
     hydrated: false,
@@ -351,11 +390,12 @@ export function createSpreadReducer(createId: CreateId) {
   ): SpreadUiState {
     switch (action.type) {
       case "hydrate": {
+        const start = action.start ?? state.start;
         const next: SpreadUiState = {
           ...state,
           library: action.library,
-          spread: freshSpread(action.library, createId, action.templateId),
-          ...(action.templateId ? { startTemplateId: action.templateId } : {}),
+          spread: freshSpread(action.library, createId, start),
+          start,
           revealedInstanceIds: new Set<string>(),
           selectedId: undefined,
           hydrated: true,
@@ -463,14 +503,13 @@ export function createSpreadReducer(createId: CreateId) {
       case "select":
         return { ...state, selectedId: action.positionId };
       case "clear": {
-        const next = createInitialState(
-          createId,
-          state.library,
-          state.startTemplateId,
-        );
-        const first = state.library.find(
-          (template) => template.id === next.spread.templateId,
-        );
+        const next = createInitialState(createId, state.library, state.start);
+        const first =
+          state.start.kind === "spread"
+            ? state.start
+            : state.library.find(
+                (template) => template.id === next.spread.templateId,
+              );
         return announce(
           {
             ...next,

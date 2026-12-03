@@ -3,6 +3,7 @@ import { BUILT_IN_TEMPLATES } from "@/domain/spread/templates";
 import {
   createInitialState,
   createSpreadReducer,
+  templateStart,
 } from "@/presentation/components/spread/spreadState";
 
 function counter() {
@@ -18,7 +19,7 @@ describe("hydrate", () => {
     const state = reduce(start, {
       type: "hydrate",
       library: BUILT_IN_TEMPLATES,
-      templateId: "five-card",
+      start: templateStart("five-card"),
     });
     expect(state.spread.templateId).toBe("five-card");
     expect(state.spread.positions).toHaveLength(5);
@@ -36,7 +37,7 @@ describe("hydrate", () => {
     const state = reduce(start, {
       type: "hydrate",
       library: BUILT_IN_TEMPLATES,
-      templateId: "no-longer-here",
+      start: templateStart("no-longer-here"),
     });
     expect(state.spread.templateId).toBe(BUILT_IN_TEMPLATES[0]!.id);
   });
@@ -48,7 +49,7 @@ describe("clear", () => {
     const hydrated = reduce(createInitialState(counter()), {
       type: "hydrate",
       library: BUILT_IN_TEMPLATES,
-      templateId: "circle",
+      start: templateStart("circle"),
     });
     const cleared = reduce(hydrated, { type: "clear" });
     expect(cleared.spread.templateId).toBe("circle");

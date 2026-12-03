@@ -49,7 +49,7 @@ test("the tabs stand clear of the page and stay on screen", async ({
   await page.goto("/#contents");
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("no viewport");
-  for (const name of ["牌陣", "牌庫", "紀錄"]) {
+  for (const name of ["水晶球", "牌陣", "牌庫", "紀錄"]) {
     const box = await tab(page, name).boundingBox();
     if (!box) throw new Error(`${name} is not laid out`);
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -74,13 +74,14 @@ test("on a phone the tabs share the page's top edge equally", async ({
   const spread = await page.locator(".book-spread").boundingBox();
   if (!spread) throw new Error("the page is not laid out");
   const boxes = [];
-  for (const name of ["牌陣", "牌庫", "紀錄"]) {
+  for (const name of ["水晶球", "牌陣", "牌庫", "紀錄"]) {
     const box = await tab(page, name).boundingBox();
     if (!box) throw new Error(`${name} is not laid out`);
     boxes.push(box);
   }
-  const [first, , last] = boxes;
-  if (!first || !last) throw new Error("three tabs expected");
+  const first = boxes.at(0);
+  const last = boxes.at(-1);
+  if (!first || !last) throw new Error("tabs expected");
   for (const box of boxes) expect(box.width).toBeCloseTo(first.width, 0);
   expect(first.x).toBeCloseTo(spread.x, 0);
   expect(last.x + last.width).toBeCloseTo(spread.x + spread.width, 0);

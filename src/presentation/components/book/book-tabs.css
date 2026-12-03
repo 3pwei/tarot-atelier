@@ -95,6 +95,12 @@
   pointer-events: none;
 }
 
+.book-tab[data-cloth="violet"] {
+  --tab-cloth: #4f3a63;
+  --tab-cloth-light: #6d5585;
+  --tab-stain-at: -150px -90px;
+}
+
 .book-tab[data-cloth="burgundy"] {
   --tab-cloth: #6a3a30;
   --tab-cloth-light: #8e584a;
