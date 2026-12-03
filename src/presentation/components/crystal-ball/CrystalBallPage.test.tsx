@@ -9,6 +9,7 @@ import { createTestServices } from "@/composition/testing/createTestServices";
 import { BUILT_IN_TEMPLATES } from "@/domain/spread/templates";
 import { contentsFor } from "@/presentation/components/book/contents";
 import { CrystalBallPage } from "@/presentation/components/crystal-ball/CrystalBallPage";
+import { CrystalBallSessionProvider } from "@/presentation/components/crystal-ball/CrystalBallSession";
 import { AtelierServicesProvider } from "@/presentation/services/atelierServices";
 
 const entry = contentsFor(BUILT_IN_TEMPLATES)[0]!;
@@ -16,23 +17,38 @@ const entry = contentsFor(BUILT_IN_TEMPLATES)[0]!;
 function renderPage(answer?: SpreadDesignAnswer) {
   const designer = new FakeSpreadDesigner(answer);
   const onToContents = vi.fn();
+  const services = createTestServices({ spreadDesigner: designer });
   let next = 0;
-  render(
-    <AtelierServicesProvider
-      services={createTestServices({ spreadDesigner: designer })}
-    >
-      <CrystalBallPage
-        entry={entry}
-        layout="single-page"
-        turnLeaf={vi.fn()}
-        leafTurning={false}
-        onBack={vi.fn()}
-        onToContents={onToContents}
-        createId={() => `crystal-${(next += 1)}`}
-      />
-    </AtelierServicesProvider>,
+  const createId = () => `crystal-${(next += 1)}`;
+  // `shown` is the page being turned to (true) or away from (false).
+  const book = (shown: boolean) => (
+    <AtelierServicesProvider services={services}>
+      <CrystalBallSessionProvider createId={createId}>
+        {shown && (
+          <CrystalBallPage
+            entry={entry}
+            layout="single-page"
+            turnLeaf={vi.fn()}
+            leafTurning={false}
+            onBack={vi.fn()}
+            onToContents={onToContents}
+          />
+        )}
+      </CrystalBallSessionProvider>
+    </AtelierServicesProvider>
   );
-  return { designer, onToContents };
+  const view = render(book(true));
+  return {
+    designer,
+    onToContents,
+    turnAway: () => view.rerender(book(false)),
+    turnBack: () => view.rerender(book(true)),
+    /** A reload: the whole book, and the visit, start again. */
+    reload: () => {
+      view.unmount();
+      render(book(true));
+    },
+  };
 }
 
 const situationField = () => screen.getByRole("textbox", { name: "你的處境" });
@@ -131,5 +147,58 @@ describe("CrystalBallPage", () => {
       expect(onToContents).toHaveBeenCalledOnce();
       document.body.innerHTML = "";
     }
+  });
+
+  it("keeps what was written and designed while the reader turns to other pages", async () => {
+    const { turnAway, turnBack } = renderPage();
+    await describeAndDesign("換工作");
+    turnAway();
+    turnBack();
+    expect(
+      screen.getByRole("button", { name: "用這個牌陣占卜" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "重新描述" }));
+    turnAway();
+    turnBack();
+    expect(situationField()).toHaveValue("換工作");
+  });
+
+  it("finishes a design the reader turned away from, so it is there on return", async () => {
+    let answer: (value: SpreadDesignAnswer) => void = () => undefined;
+    const { designer, turnAway, turnBack } = renderPage();
+    designer.design = () =>
+      new Promise<SpreadDesignAnswer>((resolve) => {
+        answer = resolve;
+      });
+    fireEvent.change(situationField(), { target: { value: "換工作" } });
+    fireEvent.click(designButton());
+    turnAway();
+    await act(async () => {
+      answer({ ok: true, design: SAMPLE_SPREAD_DESIGN });
+    });
+    turnBack();
+    expect(
+      screen.getByRole("button", { name: "用這個牌陣占卜" }),
+    ).toBeInTheDocument();
+  });
+
+  it("starts the table again from the design after the reader turns away", async () => {
+    const { turnAway, turnBack } = renderPage();
+    await describeAndDesign();
+    fireEvent.click(screen.getByRole("button", { name: "用這個牌陣占卜" }));
+    await screen.findByText("準備好了，按住牌桌洗牌");
+    turnAway();
+    turnBack();
+    expect(
+      await screen.findByText("準備好了，按住牌桌洗牌"),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-draw-card]")).toHaveLength(0);
+  });
+
+  it("forgets everything on a reload", async () => {
+    const { reload } = renderPage();
+    await describeAndDesign("換工作");
+    reload();
+    expect(situationField()).toHaveValue("");
   });
 });

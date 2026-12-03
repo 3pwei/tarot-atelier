@@ -24,6 +24,7 @@ import {
 import { ChapterPage } from "@/presentation/components/book/ChapterPage";
 import { CodexPage } from "@/presentation/components/book/CodexPage";
 import { CrystalBallPage } from "@/presentation/components/crystal-ball/CrystalBallPage";
+import { CrystalBallSessionProvider } from "@/presentation/components/crystal-ball/CrystalBallSession";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { ContentsPage } from "@/presentation/components/book/ContentsPage";
 import { FrontispiecePage } from "@/presentation/components/book/FrontispiecePage";
@@ -196,142 +197,144 @@ export function AtelierBook() {
   };
 
   return (
-    <main
-      ref={root}
-      className="atelier-book"
-      style={deskStyle}
-      data-arrival={arrival}
-      aria-label={BOOK_COPY.bookLabel}
-    >
-      {pages.map(({ place: pagePlace, unseen }) => (
-        <div
-          key={hashFor(pagePlace) || pagePlace.kind}
-          ref={unseen ? arrivingPage.holder : undefined}
-          className="book-place"
-          data-unseen={unseen || undefined}
-          inert={unseen || undefined}
-          aria-hidden={unseen || undefined}
-        >
-          <PlacePages
-            place={pagePlace}
-            entries={entries}
-            actions={actions}
-            facingPages={facingPages}
-            {...(unseen ? {} : { spreadRef: spread })}
-          />
-        </div>
-      ))}
-      {showsTabs(place, facingPages ? "facing-pages" : "single-page") && (
-        <BookTabs place={place} onOpen={turnByTab} onPrepare={prepare} />
-      )}
-      {turn?.plan.kind === "open" && closedBook && (
-        <OpeningScene
-          from={closedBook}
-          measurePage={measurePage}
-          contents={
-            entries && (
-              <LeafFace
-                place={CONTENTS}
-                entries={entries}
+    <CrystalBallSessionProvider>
+      <main
+        ref={root}
+        className="atelier-book"
+        style={deskStyle}
+        data-arrival={arrival}
+        aria-label={BOOK_COPY.bookLabel}
+      >
+        {pages.map(({ place: pagePlace, unseen }) => (
+          <div
+            key={hashFor(pagePlace) || pagePlace.kind}
+            ref={unseen ? arrivingPage.holder : undefined}
+            className="book-place"
+            data-unseen={unseen || undefined}
+            inert={unseen || undefined}
+            aria-hidden={unseen || undefined}
+          >
+            <PlacePages
+              place={pagePlace}
+              entries={entries}
+              actions={actions}
+              facingPages={facingPages}
+              {...(unseen ? {} : { spreadRef: spread })}
+            />
+          </div>
+        ))}
+        {showsTabs(place, facingPages ? "facing-pages" : "single-page") && (
+          <BookTabs place={place} onOpen={turnByTab} onPrepare={prepare} />
+        )}
+        {turn?.plan.kind === "open" && closedBook && (
+          <OpeningScene
+            from={closedBook}
+            measurePage={measurePage}
+            contents={
+              entries && (
+                <LeafFace
+                  place={CONTENTS}
+                  entries={entries}
+                  soundOn={sound.pageSounds}
+                />
+              )
+            }
+            frontispiece={
+              <LeftPageFace
+                place={FRONTISPIECE}
+                entries={entries ?? []}
                 soundOn={sound.pageSounds}
               />
-            )
-          }
-          frontispiece={
-            <LeftPageFace
-              place={FRONTISPIECE}
-              entries={entries ?? []}
-              soundOn={sound.pageSounds}
-            />
-          }
-          onFinished={() => finishTurn(turn)}
-        />
-      )}
-      {leafBox && (
-        // Ready before any turn: parsing keyframes never delays the first frame.
-        <style>{curlCss(leafBox.width, leafBox.height)}</style>
-      )}
-      {turn &&
-        entries &&
-        leafBox &&
-        (turn.plan.kind === "single" || turn.plan.kind === "riffle") && (
-          <>
-            {facingPages && turn.plan.direction === "back" && (
-              // Turning back, the page arriving on the left is already there
-              // as the leaf lifts off it.
-              <div
-                className="page-turn__still"
-                style={leftPage(leafBox)}
-                inert
-                aria-hidden="true"
-              >
-                {turn.prints ? (
-                  <PrintedHalf page={turn.prints.arriving} half="left" />
-                ) : (
-                  (arrivingCopy(turn.to, "left") ?? (
-                    <LeftPageFace
-                      place={turn.to}
-                      entries={entries}
-                      soundOn={sound.pageSounds}
-                    />
-                  ))
-                )}
-              </div>
-            )}
-            <PageTurn
-              kind={turn.plan.kind}
-              direction={turn.plan.direction}
-              box={leafBox}
-              clip={facingPages ? openBook(leafBox) : leafBox}
-              face={
-                turn.prints ? (
-                  <PrintedHalf page={leafPrint(turn)} half="right" />
-                ) : (
-                  (arrivingCopy(leafPlace(turn), rightHalf) ?? (
-                    <LeafFace
-                      place={leafPlace(turn)}
-                      entries={entries}
-                      soundOn={sound.pageSounds}
-                      lit={turn.to}
-                    />
-                  ))
-                )
-              }
-              {...(turn.plan.direction === "forward"
-                ? {
-                    under: turn.prints ? (
-                      <PrintedHalf page={turn.prints.arriving} half="right" />
-                    ) : (
-                      (arrivingCopy(turn.to, rightHalf) ?? (
-                        <LeafFace
-                          place={turn.to}
-                          entries={entries}
-                          soundOn={sound.pageSounds}
-                        />
-                      ))
-                    ),
-                  }
-                : {})}
-              {...(facingPages
-                ? {
-                    back: turn.prints ? (
-                      <PrintedHalf page={backPrint(turn)} half="left" />
-                    ) : (
-                      (arrivingCopy(backOnLeft(turn), "left") ?? (
-                        <LeftPageFace
-                          place={backOnLeft(turn)}
-                          entries={entries}
-                          soundOn={sound.pageSounds}
-                        />
-                      ))
-                    ),
-                  }
-                : {})}
-              onFinished={() => finishTurn(turn)}
-            />
-          </>
+            }
+            onFinished={() => finishTurn(turn)}
+          />
         )}
-    </main>
+        {leafBox && (
+          // Ready before any turn: parsing keyframes never delays the first frame.
+          <style>{curlCss(leafBox.width, leafBox.height)}</style>
+        )}
+        {turn &&
+          entries &&
+          leafBox &&
+          (turn.plan.kind === "single" || turn.plan.kind === "riffle") && (
+            <>
+              {facingPages && turn.plan.direction === "back" && (
+                // Turning back, the page arriving on the left is already there
+                // as the leaf lifts off it.
+                <div
+                  className="page-turn__still"
+                  style={leftPage(leafBox)}
+                  inert
+                  aria-hidden="true"
+                >
+                  {turn.prints ? (
+                    <PrintedHalf page={turn.prints.arriving} half="left" />
+                  ) : (
+                    (arrivingCopy(turn.to, "left") ?? (
+                      <LeftPageFace
+                        place={turn.to}
+                        entries={entries}
+                        soundOn={sound.pageSounds}
+                      />
+                    ))
+                  )}
+                </div>
+              )}
+              <PageTurn
+                kind={turn.plan.kind}
+                direction={turn.plan.direction}
+                box={leafBox}
+                clip={facingPages ? openBook(leafBox) : leafBox}
+                face={
+                  turn.prints ? (
+                    <PrintedHalf page={leafPrint(turn)} half="right" />
+                  ) : (
+                    (arrivingCopy(leafPlace(turn), rightHalf) ?? (
+                      <LeafFace
+                        place={leafPlace(turn)}
+                        entries={entries}
+                        soundOn={sound.pageSounds}
+                        lit={turn.to}
+                      />
+                    ))
+                  )
+                }
+                {...(turn.plan.direction === "forward"
+                  ? {
+                      under: turn.prints ? (
+                        <PrintedHalf page={turn.prints.arriving} half="right" />
+                      ) : (
+                        (arrivingCopy(turn.to, rightHalf) ?? (
+                          <LeafFace
+                            place={turn.to}
+                            entries={entries}
+                            soundOn={sound.pageSounds}
+                          />
+                        ))
+                      ),
+                    }
+                  : {})}
+                {...(facingPages
+                  ? {
+                      back: turn.prints ? (
+                        <PrintedHalf page={backPrint(turn)} half="left" />
+                      ) : (
+                        (arrivingCopy(backOnLeft(turn), "left") ?? (
+                          <LeftPageFace
+                            place={backOnLeft(turn)}
+                            entries={entries}
+                            soundOn={sound.pageSounds}
+                          />
+                        ))
+                      ),
+                    }
+                  : {})}
+                onFinished={() => finishTurn(turn)}
+              />
+            </>
+          )}
+      </main>
+    </CrystalBallSessionProvider>
   );
 }
 

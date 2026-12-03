@@ -23,7 +23,7 @@ import { CRYSTAL_BALL_COPY as COPY } from "@/presentation/components/crystal-bal
 import {
   useCrystalBall,
   type CrystalBallHandle,
-} from "@/presentation/components/crystal-ball/useCrystalBall";
+} from "@/presentation/components/crystal-ball/CrystalBallSession";
 import type { TableStart } from "@/presentation/components/spread/spreadState";
 
 interface CrystalBallPageProps {
@@ -34,14 +34,14 @@ interface CrystalBallPageProps {
   readonly onBack: () => void;
   /** Turns to the contents, to choose a spread there instead. */
   readonly onToContents: () => void;
-  /** Ids for the table's spread, e.g. fixed in tests. */
-  readonly createId?: () => string;
 }
 
 /**
  * The crystal ball: the reader describes their situation, a spread is
- * designed for it, and they read with it here. Nothing goes to the library,
- * and leaving the page lets it all go; a finished round is still recorded.
+ * designed for it, and they read with it here. Nothing goes to the library.
+ * What was written and designed stays for the visit (see
+ * CrystalBallSession); a table left half drawn starts again from the design.
+ * A finished round is still recorded.
  */
 export function CrystalBallPage({
   entry,
@@ -50,9 +50,8 @@ export function CrystalBallPage({
   leafTurning,
   onBack,
   onToContents,
-  createId,
 }: CrystalBallPageProps) {
-  const ball = useCrystalBall(createId);
+  const ball = useCrystalBall();
   const { state } = ball;
   if (state.phase === "reading") {
     return (

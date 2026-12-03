@@ -65,5 +65,5 @@ The owner wants a reader to describe their situation in up to 500 characters and
   - failed, which explains the reason and offers the contents
   - reading
 - **Reading happens on this page.** The chapter's table starts from the design through `TableStart` (`{ kind: "spread" }`). Nothing goes to the library, and the table offers no editing. A finished round is recorded as 「水晶球牌陣」.
-- **Nothing is kept.** The state lives as long as the page does. Leaving the page, or reloading, lets the situation, the design and the table go. Describing again starts from what the reader wrote.
+- **Kept for the visit, never stored.** `CrystalBallSessionProvider` holds the page's state above the book's pages, in memory only. The reader can turn to other tabs and come back to what they wrote, the design, and the phase they were in. A design still on its way finishes while they are elsewhere. A table left half drawn starts again from the design when they return. A reload or a new visit starts afresh, and nothing is written to the device. Describing again starts from what the reader wrote. (Amended 2026-12-03; at first, leaving the page let everything go.)
 - **Facing pages.** The ball, or the design's summary, sits on the left page. The form, or the positions and the actions, sit on the right, which scrolls itself if a design runs long.
