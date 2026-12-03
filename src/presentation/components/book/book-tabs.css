@@ -123,8 +123,8 @@
 }
 
 .book-tab__icon {
-  inline-size: 22px;
-  block-size: 22px;
+  inline-size: var(--book-tab-icon, 22px);
+  block-size: var(--book-tab-icon, 22px);
 }
 
 /* The name shows on hover and on keyboard focus; it is always read aloud. */
@@ -172,7 +172,7 @@
     flex-direction: column;
     align-items: flex-end;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 12px;
     padding: 64px 0 0;
   }
 
@@ -181,8 +181,11 @@
   }
 
   .book-tab {
-    inline-size: calc(var(--book-tab-reach) + 10px);
-    block-size: 46px;
+    /* Half as large again as on a phone, to suit a wide screen. */
+    --book-tab-icon: 33px;
+
+    inline-size: calc(var(--book-tab-reach) + 15px);
+    block-size: 69px;
     margin: 0 calc(-1 * var(--book-tab-reach)) 0 0;
     --tab-dye: linear-gradient(90deg, var(--tab-cloth), var(--tab-cloth-light));
     --tab-wear:
@@ -199,9 +202,9 @@
     --tab-fray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 46' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpath d='M-4 2 H29 Q36 2 36 9 V37 Q36 44 29 44 H-4 Z' filter='url(%23f)'/%3E%3C/svg%3E");
 
     /* The icon sits in the part that stands clear of the page. */
-    padding-inline-start: 12px;
+    padding-inline-start: 18px;
     filter: drop-shadow(2px 1px 3px rgb(8 3 0 / 0.4));
-    transform: translateX(-2px);
+    transform: translateX(-3px);
   }
 
   .book-tab::before {
@@ -212,7 +215,7 @@
   }
 
   .book-tab[aria-current="page"] {
-    transform: translateX(4px);
+    transform: translateX(6px);
   }
 
   .book-tab__name {
@@ -224,7 +227,7 @@
 
   @media (hover: hover) {
     .book-tab:not([aria-current="page"]):hover {
-      transform: translateX(1px);
+      transform: translateX(2px);
     }
   }
 }

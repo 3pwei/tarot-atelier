@@ -226,8 +226,13 @@
   }
   /* On a wide screen the tabs stand out from the fore-edge instead. */
   .atelier-book {
-    --book-tab-reach: 28px;
-    --book-spread-width: min(94vw, 1240px);
+    --book-tab-reach: 42px;
+    /* Room on either side for the tabs on the fore-edge. */
+    --book-spread-width: min(
+      94vw,
+      calc(100vw - 2 * var(--book-tab-reach) - 24px),
+      1240px
+    );
     --book-spread-height: min(calc(100dvh - 40px), 860px);
     --book-spread-top: 0px;
   }
