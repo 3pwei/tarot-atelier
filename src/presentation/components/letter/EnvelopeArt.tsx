@@ -4,7 +4,8 @@ import { LETTER_COPY as COPY } from "@/presentation/components/letter/letterCopy
 
 /*
  * The letter page's art, drawn for this project (see docs/art-direction.md):
- * a paper envelope, unsealed, beside a quill in its inkwell. The reply scene
+ * a matte kraft envelope, unsealed, its flap lifted a little, beside a quill
+ * in its inkwell. The reply scene
  * draws the same envelope in layers, so its letter can rise from inside it.
  * All coordinates are in one 240 × 200 box.
  */
@@ -14,14 +15,18 @@ const VIEW_BOX = "0 0 240 200";
 /** A reply is opened once, then shown still. */
 export type ReplyStage = "opening" | "open";
 
-/** The envelope's corners, and the tip of its flap closed or open. */
+/**
+ * The envelope's corners; the tip of its flap, lifted a little (so drawn
+ * short) or folded right open; and how far the lifted flap's shadow falls.
+ */
 const ENVELOPE = Object.freeze({
   left: 36,
   right: 176,
   top: 100,
   bottom: 190,
   middle: 106,
-  closedTip: 148,
+  liftedTip: 134,
+  liftedShadowTip: 153,
   openTip: 54,
 });
 
@@ -46,18 +51,45 @@ function useArtIds() {
 function Gradients({ id }: { readonly id: string }) {
   return (
     <defs>
-      <linearGradient id={`${id}-front`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#efe1c2" />
-        <stop offset="1" stopColor="#dfc9a0" />
+      <linearGradient id={`${id}-front`} x1="0" y1="0" x2=".3" y2="1">
+        <stop offset="0" stopColor="#d1b08d" />
+        <stop offset="1" stopColor="#bf9c78" />
       </linearGradient>
       <linearGradient id={`${id}-flap`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#e6d3ad" />
-        <stop offset="1" stopColor="#d5bd92" />
+        <stop offset="0" stopColor="#c4a27e" />
+        <stop offset="1" stopColor="#d4b592" />
       </linearGradient>
       <linearGradient id={`${id}-inside`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#a68859" />
-        <stop offset="1" stopColor="#bfa273" />
+        <stop offset="0" stopColor="#7a5e44" />
+        <stop offset="1" stopColor="#a5845f" />
       </linearGradient>
+      <linearGradient id={`${id}-flap-shadow`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#3b2614" stopOpacity=".32" />
+        <stop offset="1" stopColor="#3b2614" stopOpacity="0" />
+      </linearGradient>
+      {/* Kraft's fine speckle, laid over the paper's own colour. */}
+      <pattern
+        id={`${id}-kraft`}
+        width="9"
+        height="9"
+        patternUnits="userSpaceOnUse"
+      >
+        <circle cx="1.5" cy="2" r=".45" fill="#8a6a4c" opacity=".28" />
+        <circle cx="6" cy="5.5" r=".35" fill="#8a6a4c" opacity=".22" />
+        <circle cx="3.5" cy="7.5" r=".4" fill="#e6cfb2" opacity=".5" />
+        <path
+          d="M5 1.5 l2.2 .6"
+          stroke="#8a6a4c"
+          strokeWidth=".3"
+          opacity=".2"
+        />
+        <path
+          d="M.5 5 l1.8 -.3"
+          stroke="#e6cfb2"
+          strokeWidth=".3"
+          opacity=".45"
+        />
+      </pattern>
       <linearGradient id={`${id}-sheet`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#fdf8ec" />
         <stop offset="1" stopColor="#f1e6cd" />
@@ -73,14 +105,49 @@ function Gradients({ id }: { readonly id: string }) {
         <stop offset="1" stopColor="#0d1218" />
       </linearGradient>
       <radialGradient id={`${id}-shadow`}>
-        <stop offset="0" stopColor="#2a1a0c" stopOpacity=".35" />
+        <stop offset="0" stopColor="#2a1a0c" stopOpacity=".28" />
         <stop offset="1" stopColor="#2a1a0c" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
 }
 
-const { left, right, top, bottom, middle, closedTip, openTip } = ENVELOPE;
+const {
+  left,
+  right,
+  top,
+  bottom,
+  middle,
+  liftedTip,
+  liftedShadowTip,
+  openTip,
+} = ENVELOPE;
+
+const KRAFT_EDGE = "#a88866";
+
+/** A kraft surface: the paper's colour, then its speckle over it. */
+function Kraft({
+  d,
+  paint,
+  colour,
+}: {
+  readonly d: string;
+  readonly paint: (name: string) => string;
+  readonly colour: string;
+}) {
+  return (
+    <>
+      <path d={d} fill={paint(colour)} />
+      <path
+        d={d}
+        fill={paint("kraft")}
+        stroke={KRAFT_EDGE}
+        strokeWidth=".7"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
 
 function Shadow({ paint }: { readonly paint: (name: string) => string }) {
   return (
@@ -110,24 +177,26 @@ function Inside({ paint }: { readonly paint: (name: string) => string }) {
 function Front({ paint }: { readonly paint: (name: string) => string }) {
   return (
     <g>
-      <path
+      <Kraft
         d={`M${left} ${top} L${middle} ${top + 46} L${right} ${top} V${bottom} H${left} Z`}
-        fill={paint("front")}
-        stroke="#b49a72"
-        strokeWidth=".8"
-        strokeLinejoin="round"
+        paint={paint}
+        colour="front"
       />
       <path
         d={`M${left} ${bottom} L${middle - 8} ${top + 52} M${right} ${bottom} L${middle + 8} ${top + 52}`}
-        stroke="#c8b088"
-        strokeWidth=".7"
+        stroke="#b39270"
+        strokeWidth=".6"
         fill="none"
       />
     </g>
   );
 }
 
-function FlapClosed({
+/**
+ * The flap lifted a little off the front: drawn short, with its shadow
+ * falling on the paper below it.
+ */
+function FlapLifted({
   paint,
   className,
 }: {
@@ -135,27 +204,35 @@ function FlapClosed({
   readonly className?: string;
 }) {
   return (
-    <path
-      className={className}
-      d={`M${left} ${top} H${right} L${middle} ${closedTip} Z`}
-      fill={paint("flap")}
-      stroke="#b0956a"
-      strokeWidth=".8"
-      strokeLinejoin="round"
-    />
+    <g className={className}>
+      <path
+        d={`M${left} ${top + 1} H${right} L${middle} ${liftedShadowTip} Z`}
+        fill={paint("flap-shadow")}
+      />
+      <Kraft
+        d={`M${left} ${top} H${right} L${middle} ${liftedTip} Z`}
+        paint={paint}
+        colour="flap"
+      />
+      <path
+        d={`M${left + 2} ${top + 0.5} H${right - 2}`}
+        stroke="#e3c9a8"
+        strokeWidth=".9"
+        opacity=".8"
+      />
+    </g>
   );
 }
 
 function FlapOpen({ paint }: { readonly paint: (name: string) => string }) {
   return (
-    <path
-      className="reply-art__flap-open"
-      d={`M${left} ${top} H${right} L${middle} ${openTip} Z`}
-      fill={paint("inside")}
-      stroke="#b0956a"
-      strokeWidth=".8"
-      strokeLinejoin="round"
-    />
+    <g className="reply-art__flap-open">
+      <Kraft
+        d={`M${left} ${top} H${right} L${middle} ${openTip} Z`}
+        paint={paint}
+        colour="flap"
+      />
+    </g>
   );
 }
 
@@ -222,7 +299,7 @@ export function EnvelopeArt({
       <g className="envelope-art__envelope">
         <Inside paint={paint} />
         <Front paint={paint} />
-        <FlapClosed paint={paint} />
+        <FlapLifted paint={paint} />
       </g>
     </svg>
   );
@@ -326,7 +403,7 @@ export function ReplyArt({
       {opening && (
         <g className="reply-art__away">
           <Front paint={paint} />
-          <FlapClosed paint={paint} className="reply-art__flap-closed" />
+          <FlapLifted paint={paint} className="reply-art__flap-closed" />
         </g>
       )}
     </svg>
