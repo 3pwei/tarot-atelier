@@ -3,6 +3,7 @@ import { BUILT_IN_TEMPLATES } from "@/domain/spread/templates";
 import {
   chapter,
   CODEX,
+  CRYSTAL_BALL,
   CONTENTS,
   COVER,
   FRONTISPIECE,
@@ -35,6 +36,25 @@ describe("planTurn", () => {
   it("opens the cover with its own scene, and closes it", () => {
     expect(planTurn(COVER, FRONTISPIECE, phone)).toEqual({ kind: "open" });
     expect(planTurn(CONTENTS, COVER, phone)).toEqual({ kind: "close" });
+  });
+
+  it("tucks the crystal ball one leaf after the contents and before the chapters", () => {
+    expect(planTurn(CONTENTS, CRYSTAL_BALL, phone)).toEqual({
+      kind: "single",
+      direction: "forward",
+    });
+    expect(planTurn(CRYSTAL_BALL, chapter("three-card"), phone)).toEqual({
+      kind: "single",
+      direction: "forward",
+    });
+    expect(planTurn(CRYSTAL_BALL, CODEX, phone)).toEqual({
+      kind: "riffle",
+      direction: "forward",
+    });
+    expect(planTurn(chapter("circle"), CRYSTAL_BALL, phone)).toEqual({
+      kind: "riffle",
+      direction: "back",
+    });
   });
 
   it("turns one page between neighbours", () => {

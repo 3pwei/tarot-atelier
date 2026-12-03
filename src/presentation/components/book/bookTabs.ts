@@ -2,14 +2,15 @@ import type { PageLayout } from "@/presentation/components/book/pageLayout";
 import {
   CODEX,
   CONTENTS,
+  CRYSTAL_BALL,
   RECORDS,
   type BookPlace,
 } from "@/presentation/components/book/bookPlace";
 
-export type BookTabId = "spreads" | "codex" | "records";
+export type BookTabId = "crystal-ball" | "spreads" | "codex" | "records";
 
 /** The cloth a tab is cut from; each section keeps its own colour. */
-export type TabCloth = "burgundy" | "indigo" | "forest";
+export type TabCloth = "violet" | "burgundy" | "indigo" | "forest";
 
 export interface BookTab {
   readonly id: BookTabId;
@@ -26,6 +27,12 @@ export interface BookTab {
  */
 export const BOOK_TABS: readonly BookTab[] = Object.freeze([
   { id: "spreads", label: "牌陣", place: CONTENTS, cloth: "burgundy" },
+  {
+    id: "crystal-ball",
+    label: "水晶球",
+    place: CRYSTAL_BALL,
+    cloth: "violet",
+  },
   { id: "codex", label: "牌庫", place: CODEX, cloth: "indigo" },
   { id: "records", label: "紀錄", place: RECORDS, cloth: "forest" },
 ]);
@@ -40,6 +47,8 @@ export function activeTabFor(place: BookPlace): BookTabId | undefined {
     case "contents":
     case "chapter":
       return "spreads";
+    case "crystal-ball":
+      return "crystal-ball";
     case "codex":
       return "codex";
     case "records":

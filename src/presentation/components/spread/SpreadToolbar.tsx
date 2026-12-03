@@ -10,7 +10,8 @@ interface SpreadToolbarProps {
   /** Arrange mode: positions can be moved and rotated, play is paused. */
   readonly arranging: boolean;
   readonly canToggleArrange: boolean;
-  readonly onToggleArrange: () => void;
+  /** Left out where the layout is fixed: the table then offers no editing. */
+  readonly onToggleArrange?: () => void;
   readonly onAdd: () => void;
   /** Starting over is allowed except while cards are washing or flying. */
   readonly canClear: boolean;
@@ -37,17 +38,19 @@ export function SpreadToolbar({
   return (
     <div className="spread-toolbar">
       <div className="spread-toolbar__row">
-        <BookFloatButton
-          className="spread-toolbar__arrange"
-          label={arranging ? BOOK_COPY.doneEditingLabel : BOOK_COPY.editLabel}
-          pressed={arranging}
-          disabled={!canToggleArrange}
-          onPress={onToggleArrange}
-        >
-          <span lang="en">
-            {arranging ? BOOK_COPY.doneEditing : BOOK_COPY.edit}
-          </span>
-        </BookFloatButton>
+        {onToggleArrange && (
+          <BookFloatButton
+            className="spread-toolbar__arrange"
+            label={arranging ? BOOK_COPY.doneEditingLabel : BOOK_COPY.editLabel}
+            pressed={arranging}
+            disabled={!canToggleArrange}
+            onPress={onToggleArrange}
+          >
+            <span lang="en">
+              {arranging ? BOOK_COPY.doneEditing : BOOK_COPY.edit}
+            </span>
+          </BookFloatButton>
+        )}
         {arranging && (
           <>
             <button

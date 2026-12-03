@@ -36,6 +36,7 @@ export function LeafFace({ place, entries, soundOn, lit }: LeafFaceProps) {
           {...(lit ? { initiallyLit: lit } : {})}
         />
       );
+    case "crystal-ball":
     case "chapter":
     case "codex":
     case "records":

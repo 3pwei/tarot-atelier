@@ -212,7 +212,7 @@ describe("AtelierBook", () => {
     await openToContents();
 
     expect(
-      screen.getByRole("button", { name: "斜放三張，第 11 頁" }),
+      screen.getByRole("button", { name: "斜放三張，第 13 頁" }),
     ).toBeInTheDocument();
   });
 

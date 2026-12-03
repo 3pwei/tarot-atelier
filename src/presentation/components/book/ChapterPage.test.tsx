@@ -1,3 +1,4 @@
+import { templateStart } from "@/presentation/components/spread/spreadState";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +57,7 @@ function renderChapter() {
     return (
       <ChapterPage
         entry={ENTRY}
-        templateId="three-card"
+        start={templateStart("three-card")}
         layout="facing-pages"
         turnLeaf={(direction, printed) => {
           turns.push(direction);

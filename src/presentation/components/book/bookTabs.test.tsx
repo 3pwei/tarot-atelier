@@ -8,6 +8,7 @@ import {
   chapter,
   CODEX,
   CONTENTS,
+  CRYSTAL_BALL,
   COVER,
   FRONTISPIECE,
   RECORDS,
@@ -44,10 +45,16 @@ function seenEveryDeck() {
 }
 
 describe("the book's tabs", () => {
-  it("are the spreads, the codex and the records, top to bottom", () => {
-    expect(BOOK_TABS.map((tab) => tab.label)).toEqual(["牌陣", "牌庫", "紀錄"]);
+  it("are the spreads, the crystal ball, the codex and the records, top to bottom", () => {
+    expect(BOOK_TABS.map((tab) => tab.label)).toEqual([
+      "牌陣",
+      "水晶球",
+      "牌庫",
+      "紀錄",
+    ]);
     expect(BOOK_TABS.map((tab) => tab.place)).toEqual([
       CONTENTS,
+      CRYSTAL_BALL,
       CODEX,
       RECORDS,
     ]);

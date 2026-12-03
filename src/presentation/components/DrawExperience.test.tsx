@@ -17,6 +17,11 @@ import { DrawExperience } from "@/presentation/components/DrawExperience";
 import { fakeShareServices } from "@/presentation/components/share/testing/fakeShareServices";
 import { AtelierServicesProvider } from "@/presentation/services/atelierServices";
 import {
+  templateStart,
+  type TableStart,
+} from "@/presentation/components/spread/spreadState";
+import { createSpreadFromLayout } from "@/domain/spread/templates";
+import {
   choose,
   deckPile,
   fannedDeck,
@@ -80,7 +85,7 @@ function renderTable(
     readonly templateStorage?: MemoryStorage;
     readonly historyStorage?: MemoryStorage;
     readonly share?: ReturnType<typeof fakeShareServices>;
-    readonly templateId?: string;
+    readonly start?: TableStart;
     readonly onUnfinishedChange?: (unfinished: boolean) => void;
     readonly facingPages?: boolean;
   } = {},
@@ -103,7 +108,7 @@ function renderTable(
         randomSource={options.random ?? (() => 0.9)}
         createId={idFactory()}
         now={() => new Date(2026, 10, 20, 2, 10)}
-        {...(options.templateId ? { templateId: options.templateId } : {})}
+        {...(options.start ? { start: options.start } : {})}
         {...(options.onUnfinishedChange
           ? { onUnfinishedChange: options.onUnfinishedChange }
           : {})}
@@ -865,13 +870,39 @@ describe("DrawExperience spread table", () => {
   });
 
   it("starts from the chapter's spread, with no spread picker in play", async () => {
-    renderTable({ templateId: "circle" });
+    renderTable({ start: templateStart("circle") });
     await ready();
     expect(document.querySelectorAll("[data-slot]")).toHaveLength(8);
     // The book's contents choose the spread; the table offers no other.
     expect(
       screen.queryByRole("region", { name: "選擇牌陣" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("starts from a spread given whole, which cannot be edited and starts over as itself", async () => {
+    let next = 0;
+    const spread = createSpreadFromLayout({
+      layout: [
+        { name: "核心", question: "我在意什麼？", x: 0.3, y: 0.5, rotation: 0 },
+        { name: "指引", question: "下一步？", x: 0.7, y: 0.5, rotation: 0 },
+      ],
+      createId: () => `given-${(next += 1)}`,
+      mainQuestion: "要換工作嗎？",
+    });
+    renderTable({ start: { kind: "spread", spread, name: "水晶球牌陣" } });
+    // Its main question comes with it, so play can start at once.
+    await screen.findByText("準備好了，按住牌桌洗牌");
+    expect(document.querySelectorAll("[data-slot]")).toHaveLength(2);
+    expect(screen.getByDisplayValue("要換工作嗎？")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "編輯牌陣" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "清除本次牌陣" }));
+    expect(
+      await screen.findByText("已清除本次牌陣，重新從「水晶球牌陣」開始。"),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-slot]")).toHaveLength(2);
   });
 
   it("tells the book when leaving would lose cards that are not all revealed", async () => {
@@ -904,7 +935,7 @@ describe("DrawExperience spread table", () => {
     );
     roomy.unmount();
 
-    renderTable({ templateId: "five-card" });
+    renderTable({ start: templateStart("five-card") });
     await ready();
     expect(canvas()?.style.getPropertyValue("--slot-w")).toBe(
       `${STANDARD_SLOT_WIDTH_CQW}cqw`,

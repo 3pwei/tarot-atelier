@@ -6,6 +6,7 @@ import {
 import {
   chapter,
   CODEX,
+  CRYSTAL_BALL,
   RECORDS,
 } from "@/presentation/components/book/bookPlace";
 import {
@@ -38,9 +39,10 @@ describe("chapterTitle", () => {
 });
 
 describe("contentsFor", () => {
-  it("lists one chapter per spread, in library order, then the appendix", () => {
+  it("lists the crystal ball, one chapter per spread in library order, then the appendix", () => {
     const entries = contentsFor([...BUILT_IN_TEMPLATES, saved]);
-    expect(entries.map((entry) => entry.title)).toEqual([
+    expect(entries[0]!.place).toEqual(CRYSTAL_BALL);
+    expect(entries.slice(1).map((entry) => entry.title)).toEqual([
       "The Three Cards",
       "The Single Card",
       "The Cross",
@@ -49,9 +51,9 @@ describe("contentsFor", () => {
       "The Codex",
       "The Records",
     ]);
-    expect(entries[4]!.place).toEqual(chapter("my-own"));
-    expect(entries[4]!.titleLanguage).toBe("zh-Hant");
-    expect(entries[0]!.titleLanguage).toBe("en");
+    expect(entries[5]!.place).toEqual(chapter("my-own"));
+    expect(entries[5]!.titleLanguage).toBe("zh-Hant");
+    expect(entries[1]!.titleLanguage).toBe("en");
     expect(entries.at(-2)!.place).toEqual(CODEX);
     expect(entries.at(-1)!.place).toEqual(RECORDS);
   });
@@ -59,6 +61,7 @@ describe("contentsFor", () => {
   it("numbers entries in roman numerals and counts pages in order", () => {
     const entries = contentsFor(BUILT_IN_TEMPLATES);
     expect(entries.map((entry) => entry.numeral)).toEqual([
+      "",
       "I.",
       "II.",
       "III.",
@@ -66,8 +69,12 @@ describe("contentsFor", () => {
       "V.",
       "VI.",
     ]);
-    expect(entries.map((entry) => entry.page)).toEqual([3, 5, 7, 9, 11, 91]);
+    // The crystal ball's two pages come before the chapters.
+    expect(entries.map((entry) => entry.page)).toEqual([
+      3, 5, 7, 9, 11, 13, 93,
+    ]);
     expect(entries.map((entry) => entry.section)).toEqual([
+      "oracle",
       "spreads",
       "spreads",
       "spreads",
@@ -79,6 +86,7 @@ describe("contentsFor", () => {
 
   it("still has an appendix when every spread was deleted", () => {
     expect(contentsFor([]).map((entry) => entry.title)).toEqual([
+      "The Crystal Ball",
       "The Codex",
       "The Records",
     ]);
@@ -112,7 +120,9 @@ describe("titleLanguageOf", () => {
 
 describe("runningHeadFor", () => {
   it("pairs the numeral and the title above a chapter", () => {
-    const [first] = contentsFor(BUILT_IN_TEMPLATES);
+    const [crystalBall, first] = contentsFor(BUILT_IN_TEMPLATES);
     expect(runningHeadFor(first!)).toBe("I · The Three Cards");
+    // The crystal ball is not numbered: its head is its title alone.
+    expect(runningHeadFor(crystalBall!)).toBe("The Crystal Ball");
   });
 });
