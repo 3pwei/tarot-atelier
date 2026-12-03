@@ -92,7 +92,7 @@ test("goes back from the table to the design, and describes again from what was 
   );
 });
 
-test("lets go of everything once the reader leaves the page", async ({
+test("keeps the design while the reader turns to other tabs, and forgets it on a reload", async ({
   page,
 }) => {
   await answerDesigns(page);
@@ -103,9 +103,17 @@ test("lets go of everything once the reader leaves the page", async ({
   ).toBeVisible();
 
   const tabs = page.getByRole("navigation", { name: "書籤" });
-  await tabs.getByRole("link", { name: "牌陣" }).click();
-  await expect(page.getByRole("heading", { name: "Contents" })).toBeVisible();
+  await tabs.getByRole("link", { name: /^牌庫/u }).click();
+  await expect(
+    page.getByRole("heading", { name: "The Codex of Cards" }),
+  ).toBeVisible();
   await tabs.getByRole("link", { name: "水晶球" }).click();
+  await expect(
+    page.getByRole("button", { name: "用這個牌陣占卜" }),
+  ).toBeVisible();
+  await expect(page.getByText(SAMPLE_SPREAD_DESIGN.rationale)).toBeVisible();
+
+  await page.reload();
   await expect(page.getByRole("textbox", { name: "你的處境" })).toHaveValue("");
 });
 
