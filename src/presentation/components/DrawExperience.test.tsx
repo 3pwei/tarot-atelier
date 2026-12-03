@@ -889,7 +889,7 @@ describe("DrawExperience spread table", () => {
       createId: () => `given-${(next += 1)}`,
       mainQuestion: "要換工作嗎？",
     });
-    renderTable({ start: { kind: "spread", spread, name: "水晶球牌陣" } });
+    renderTable({ start: { kind: "spread", spread, name: "回信牌陣" } });
     // Its main question comes with it, so play can start at once.
     await screen.findByText("準備好了，按住牌桌洗牌");
     expect(document.querySelectorAll("[data-slot]")).toHaveLength(2);
@@ -900,7 +900,7 @@ describe("DrawExperience spread table", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "清除本次牌陣" }));
     expect(
-      await screen.findByText("已清除本次牌陣，重新從「水晶球牌陣」開始。"),
+      await screen.findByText("已清除本次牌陣，重新從「回信牌陣」開始。"),
     ).toBeInTheDocument();
     expect(document.querySelectorAll("[data-slot]")).toHaveLength(2);
   });

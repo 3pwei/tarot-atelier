@@ -78,7 +78,7 @@ interface DrawExperienceProps {
   readonly createRequestId?: () => string;
   /**
    * Where the table starts on every visit: the chapter's template, or a
-   * spread given whole (the crystal ball's), whose layout cannot be edited.
+   * spread given whole (the letter's), whose layout cannot be edited.
    */
   readonly start?: TableStart;
   /**

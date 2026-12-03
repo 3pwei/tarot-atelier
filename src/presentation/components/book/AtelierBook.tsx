@@ -23,8 +23,8 @@ import {
 } from "@/presentation/components/book/bookPlace";
 import { ChapterPage } from "@/presentation/components/book/ChapterPage";
 import { CodexPage } from "@/presentation/components/book/CodexPage";
-import { CrystalBallPage } from "@/presentation/components/crystal-ball/CrystalBallPage";
-import { CrystalBallSessionProvider } from "@/presentation/components/crystal-ball/CrystalBallSession";
+import { LetterPage } from "@/presentation/components/letter/LetterPage";
+import { LetterSessionProvider } from "@/presentation/components/letter/LetterSession";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { ContentsPage } from "@/presentation/components/book/ContentsPage";
 import { FrontispiecePage } from "@/presentation/components/book/FrontispiecePage";
@@ -197,7 +197,7 @@ export function AtelierBook() {
   };
 
   return (
-    <CrystalBallSessionProvider>
+    <LetterSessionProvider>
       <main
         ref={root}
         className="atelier-book"
@@ -334,7 +334,7 @@ export function AtelierBook() {
             </>
           )}
       </main>
-    </CrystalBallSessionProvider>
+    </LetterSessionProvider>
   );
 }
 
@@ -403,7 +403,7 @@ interface PageActions {
 
 function isEntryPlace(place: BookPlace): boolean {
   return (
-    place.kind === "crystal-ball" ||
+    place.kind === "letter" ||
     place.kind === "chapter" ||
     place.kind === "codex" ||
     place.kind === "records"
@@ -459,11 +459,11 @@ function PlacePages({
           />
         </div>
       );
-    case "crystal-ball":
+    case "letter":
       return (
         entry && (
           <div ref={spread} className="book-spread">
-            <CrystalBallPage
+            <LetterPage
               entry={entry}
               layout={facingPages ? "facing-pages" : "single-page"}
               turnLeaf={turnLeaf}

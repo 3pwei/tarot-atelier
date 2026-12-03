@@ -20,15 +20,15 @@ export interface TurnContext {
 }
 
 /**
- * The crystal ball's page is tucked in just after the contents: a leaf's
+ * The letter's page is tucked in just after the contents: a leaf's
  * turn from the contents, and one more to the first chapter, so the
  * chapters stay one turn from the contents as well.
  */
-const CRYSTAL_BALL_ORDER = 2.5;
+const LETTER_ORDER = 2.5;
 
 /**
  * Where a place sits in reading order: the cover, the frontispiece, the
- * contents, the crystal ball, then every other entry in its own order.
+ * contents, the letter page, then every other entry in its own order.
  */
 export function readingOrder(
   place: BookPlace,
@@ -41,14 +41,14 @@ export function readingOrder(
       return 1;
     case "contents":
       return 2;
-    case "crystal-ball":
-      return CRYSTAL_BALL_ORDER;
+    case "letter":
+      return LETTER_ORDER;
     case "chapter":
     case "codex":
     case "records": {
       const key = hashFor(place);
       const index = entries
-        .filter((entry) => entry.place.kind !== "crystal-ball")
+        .filter((entry) => entry.place.kind !== "letter")
         .findIndex((entry) => hashFor(entry.place) === key);
       return index < 0 ? undefined : 3 + index;
     }
