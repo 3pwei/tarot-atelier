@@ -25,3 +25,22 @@ describe("the spread-design prompt", () => {
     expect(user).toContain(JSON.stringify({ situation }));
   });
 });
+
+describe("the voice of AI text", () => {
+  it("speaks to the asker as 你 in both readings and designs, never as a role", async () => {
+    const { readingPrompt } =
+      await import("@/infrastructure/reading/ai/readingPrompt");
+    const { ADDRESS_THE_ASKER } =
+      await import("@/infrastructure/ai/askerVoice");
+    for (const { system, user } of [
+      spreadDesignPrompt("換工作"),
+      readingPrompt({ positions: [] }),
+    ]) {
+      expect(system).toContain(ADDRESS_THE_ASKER);
+      // 「玩家」 appears only inside the rule that forbids it.
+      expect(system.replace(ADDRESS_THE_ASKER, "")).not.toContain("玩家");
+      expect(user).not.toContain("玩家");
+      expect(user.startsWith("提問的人寫的資料（JSON）：\n")).toBe(true);
+    }
+  });
+});
