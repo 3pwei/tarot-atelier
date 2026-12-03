@@ -26,13 +26,13 @@ export interface BookTab {
  * book is one more tab here.
  */
 export const BOOK_TABS: readonly BookTab[] = Object.freeze([
+  { id: "spreads", label: "牌陣", place: CONTENTS, cloth: "burgundy" },
   {
     id: "crystal-ball",
     label: "水晶球",
     place: CRYSTAL_BALL,
     cloth: "violet",
   },
-  { id: "spreads", label: "牌陣", place: CONTENTS, cloth: "burgundy" },
   { id: "codex", label: "牌庫", place: CODEX, cloth: "indigo" },
   { id: "records", label: "紀錄", place: RECORDS, cloth: "forest" },
 ]);

@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /**
- * The crystal ball: violet mist and stars in glass, on a carved wooden
+ * The crystal ball: a violet nebula and stars in glass, on a carved wooden
  * stand. Drawn for this project (see docs/art-direction.md). While a design
  * is on its way, the mist breathes (`data-glowing`), in opacity only.
  */
@@ -74,13 +74,6 @@ export function CrystalBallArt({ glowing }: { readonly glowing: boolean }) {
           transform="rotate(-10 96 76)"
         />
       </g>
-      <path
-        d="M52 106 q22 -32 52 -11 q19 15 32 -6"
-        fill="none"
-        stroke="#e8d4ff"
-        strokeWidth="1.4"
-        opacity=".45"
-      />
       <g fill="#fff">
         <circle cx="70" cy="84" r="1.4" />
         <circle cx="106" cy="92" r="1.9" />
@@ -88,6 +81,16 @@ export function CrystalBallArt({ glowing }: { readonly glowing: boolean }) {
         <circle cx="86" cy="120" r="1.1" />
         <circle cx="62" cy="110" r=".9" />
         <circle cx="127" cy="110" r="1.2" />
+        <circle cx="80" cy="60" r=".8" opacity=".8" />
+        <circle cx="98" cy="54" r="1" opacity=".7" />
+        <circle cx="134" cy="92" r=".8" opacity=".7" />
+        <circle cx="54" cy="94" r=".9" opacity=".8" />
+        <circle cx="74" cy="132" r=".8" opacity=".7" />
+        <circle cx="108" cy="134" r="1" opacity=".8" />
+        <circle cx="116" cy="120" r=".7" opacity=".6" />
+        <circle cx="92" cy="104" r=".7" opacity=".6" />
+        <circle cx="66" cy="70" r=".7" opacity=".6" />
+        <circle cx="114" cy="62" r=".7" opacity=".6" />
       </g>
       <path
         className="crystal-ball-art__star"

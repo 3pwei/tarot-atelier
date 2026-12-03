@@ -30,11 +30,11 @@ async function designFor(page: Page, situation = SITUATION) {
   await page.getByRole("button", { name: "請水晶球設計牌陣" }).click();
 }
 
-test("its tab comes first and opens the crystal ball", async ({ page }) => {
+test("its tab comes second and opens the crystal ball", async ({ page }) => {
   await openCrystalBall(page);
   const tabs = page.getByRole("navigation", { name: "書籤" }).getByRole("link");
-  await expect(tabs.first()).toHaveAccessibleName("水晶球");
-  await expect(tabs.first()).toHaveAttribute("aria-current", "page");
+  await expect(tabs.nth(1)).toHaveAccessibleName("水晶球");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/#crystal-ball$/u);
 });
 

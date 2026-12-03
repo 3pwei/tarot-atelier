@@ -56,7 +56,7 @@ The owner wants a reader to describe their situation in up to 500 characters and
 
 ## The crystal ball's page
 
-- **Where it is.** A fourth cloth tab, the crystal ball, comes first. It uses violet cloth, and its icon is a ball on a stand with a star inside. The tab opens `#crystal-ball`, a page tucked in after the contents, which is pages 3–4, so the chapters now start on page 5.
+- **Where it is.** A fourth cloth tab, the crystal ball, comes second, after the spreads. It uses violet cloth, and its icon is a ball on a stand with a star inside. The tab opens `#crystal-ball`, a page tucked in after the contents, which is pages 3–4, so the chapters now start on page 5.
 - **Turns stay short.** In reading order the crystal ball sits halfway between the contents and the first chapter. Both are one leaf away from it, and the contents is still one leaf from the first chapter.
 - **The flow.** It is one small state machine, `crystalBall.ts`, with five phases:
   - describing
