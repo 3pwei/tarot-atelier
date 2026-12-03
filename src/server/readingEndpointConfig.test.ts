@@ -24,7 +24,24 @@ describe("readingEndpointConfigOf", () => {
         dailyReadings: 150,
         visitorDailyReadings: 5,
         aiTimeoutMs: 45_000,
+        dailySpreadDesigns: 150,
+        visitorDailySpreadDesigns: 3,
+        spreadDesignMaxOutputTokens: 1_800,
+        spreadDesignTimeoutMs: 20_000,
       },
+    });
+  });
+
+  it("reads the spread-design limits from Pages variables", () => {
+    expect(
+      readingEndpointConfigOf({
+        ...bindings(),
+        DAILY_SPREAD_DESIGNS: "40",
+        VISITOR_DAILY_SPREAD_DESIGNS: "1",
+      }),
+    ).toMatchObject({
+      ok: true,
+      config: { dailySpreadDesigns: 40, visitorDailySpreadDesigns: 1 },
     });
   });
 

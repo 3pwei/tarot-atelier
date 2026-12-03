@@ -7,10 +7,7 @@
 import { stageGamesSite } from "./gamesSite.ts";
 import { assemblePreview } from "./preview.ts";
 import { run, StepFailedError } from "./process.ts";
-import {
-  bundleReadingFunction,
-  placeReadingFunction,
-} from "./readingFunction.ts";
+import { bundleSiteFunction, placeSiteFunctions } from "./siteFunctions.ts";
 import { basePathOf, site } from "./siteConfig.ts";
 import { buildStaticExport } from "./staticExport.ts";
 
@@ -20,9 +17,9 @@ function preview(): void {
   buildStaticExport(site, "build", run);
   assemblePreview(site, site.exportDir, site.previewDir);
   // Pages deploys Functions from the project root, next to the output folder.
-  const endpoint = placeReadingFunction(site, ".", bundleReadingFunction);
+  const endpoints = placeSiteFunctions(site, ".", bundleSiteFunction);
   console.log(
-    `Preview ready in ${site.previewDir}/ (open ${basePathOf(site)}/), reading endpoint in ${endpoint}.`,
+    `Preview ready in ${site.previewDir}/ (open ${basePathOf(site)}/), endpoints in ${endpoints.join(", ")}.`,
   );
 }
 
@@ -35,7 +32,7 @@ function stage(gamesDir: string | undefined): void {
     site.exportDir,
     gamesDir,
     run,
-    bundleReadingFunction,
+    bundleSiteFunction,
   );
   console.log(
     changed

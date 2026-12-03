@@ -1,3 +1,4 @@
+import { FakeSpreadDesigner } from "@/application/testing/fakeSpreadDesigner";
 import { MemoryTextStorage } from "@/application/testing/memoryTextStorage";
 import { registerBuiltInDecks } from "@/application/use-cases/createDeckLibrary";
 import { InMemoryDeckRegistry } from "@/infrastructure/decks/inMemoryDeckRegistry";
@@ -6,7 +7,8 @@ import { fakeShareServices } from "@/presentation/components/share/testing/fakeS
 import type { AtelierServices } from "@/presentation/services/atelierServices";
 
 /**
- * Services for tests: the built-in decks, pre-written readings, in-memory
+ * Services for tests: the built-in decks, pre-written readings, a fake
+ * spread designer, in-memory
  * storage and a share sheet that records what it was given. Pass any service
  * to replace it.
  */
@@ -18,6 +20,7 @@ export function createTestServices(
   return {
     registry,
     readingProvider: new PrewrittenReadingProvider(registry),
+    spreadDesigner: new FakeSpreadDesigner(),
     templateStorage: new MemoryTextStorage(),
     historyStorage: new MemoryTextStorage(),
     retiredTableStorage: new MemoryTextStorage(),

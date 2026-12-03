@@ -1,8 +1,10 @@
 import {
   AI_READINGS_ON,
   READINGS_ROUTE,
+  SPREAD_DESIGNS_ROUTE,
 } from "@/application/reading/readingEndpoint";
 import { READING_WAIT_MS } from "@/application/reading/readingsApi";
+import { SPREAD_DESIGN_WAIT_MS } from "@/application/spread-design/spreadDesignsApi";
 import { PUBLIC_BASE_PATH } from "@/shared/config/publicBasePath";
 
 /**
@@ -14,6 +16,11 @@ export interface BrowserReadingConfig {
   readonly aiReadings: boolean;
   readonly endpoint: string;
   readonly timeoutMs: number;
+  /** Spreads are designed only where AI readings are on. */
+  readonly spreadDesigns: {
+    readonly endpoint: string;
+    readonly timeoutMs: number;
+  };
 }
 
 export const browserReadingConfig: BrowserReadingConfig = Object.freeze({
@@ -21,4 +28,8 @@ export const browserReadingConfig: BrowserReadingConfig = Object.freeze({
   aiReadings: process.env.NEXT_PUBLIC_AI_READINGS === AI_READINGS_ON,
   endpoint: `${PUBLIC_BASE_PATH}/${READINGS_ROUTE}`,
   timeoutMs: READING_WAIT_MS.browser,
+  spreadDesigns: Object.freeze({
+    endpoint: `${PUBLIC_BASE_PATH}/${SPREAD_DESIGNS_ROUTE}`,
+    timeoutMs: SPREAD_DESIGN_WAIT_MS.browser,
+  }),
 });

@@ -11,7 +11,7 @@ import { PrewrittenReadingProvider } from "@/infrastructure/reading/prewrittenRe
  */
 export function createBrowserReadingProvider(
   registry: DeckRegistry,
-  config: BrowserReadingConfig,
+  config: Pick<BrowserReadingConfig, "aiReadings" | "endpoint" | "timeoutMs">,
 ): ReadingProvider {
   const prewritten = new PrewrittenReadingProvider(registry);
   if (!config.aiReadings) return prewritten;

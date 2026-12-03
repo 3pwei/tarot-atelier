@@ -94,14 +94,18 @@ Workers AI error 4006 (free allocation used up) is reported as `daily-limit`.
 
 **Settings** (Cloudflare Pages, read by `src/server/readingEndpointConfig.ts`):
 
-| Name                        | Kind                   | Default                         |
-| --------------------------- | ---------------------- | ------------------------------- |
-| `AI`                        | Workers AI binding     | required                        |
-| `USAGE_DB`                  | D1 binding             | required                        |
-| `VISITOR_SALT`              | secret, 32+ characters | required                        |
-| `AI_MODEL`                  | variable               | `@cf/google/gemma-4-26b-a4b-it` |
-| `DAILY_AI_READINGS`         | variable               | 150                             |
-| `VISITOR_DAILY_AI_READINGS` | variable               | 5                               |
-| `AI_TIMEOUT_MS`             | variable               | 45000 (5000 to 55000)           |
+| Name                           | Kind                   | Default                         |
+| ------------------------------ | ---------------------- | ------------------------------- |
+| `AI`                           | Workers AI binding     | required                        |
+| `USAGE_DB`                     | D1 binding             | required                        |
+| `VISITOR_SALT`                 | secret, 32+ characters | required                        |
+| `AI_MODEL`                     | variable               | `@cf/google/gemma-4-26b-a4b-it` |
+| `DAILY_AI_READINGS`            | variable               | 150                             |
+| `VISITOR_DAILY_AI_READINGS`    | variable               | 5                               |
+| `AI_TIMEOUT_MS`                | variable               | 45000 (5000 to 55000)           |
+| `DAILY_SPREAD_DESIGNS`         | variable               | 150                             |
+| `VISITOR_DAILY_SPREAD_DESIGNS` | variable               | 3                               |
 
 Without the bindings or the salt, the endpoint logs which are missing and answers 503, so every reading falls back.
+
+The spread-design endpoint (`/<slug>/api/v1/spread-designs`, ADR 0026) shares these bindings, model and usage table. It counts its own daily limits, `DAILY_SPREAD_DESIGNS` and `VISITOR_DAILY_SPREAD_DESIGNS`, under the `spread-design:` subject prefix. Each attempt has 1,800 output tokens and 20 s, and the model gets at most two attempts.

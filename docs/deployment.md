@@ -91,14 +91,14 @@ Close the throwaway PR without merging and delete its branch; branches are auto-
 
 The reading endpoint is a Pages Function (`functions/tarot/api/v1/readings.js`), built by `pnpm preview:build` and `pnpm release:stage`. It needs these settings on **each** Pages project that serves it: first the DEV preview project, then `milespapa-games` before the first release with AI. Until they exist, the endpoint answers 503 and every reading falls back to pre-written readings, so nothing breaks.
 
-**Before you start:** check the account's plan (Workers & Pages → Plans). On **Workers Free**, using up the 10,000 daily Neurons only makes AI fail until 08:00 Taiwan time, at no cost. On a paid plan, extra Neurons are billed; `DAILY_AI_READINGS` is then what caps spending.
+**Before you start:** check the account's plan (Workers & Pages → Plans). On **Workers Free**, using up the 10,000 daily Neurons only makes AI fail until 08:00 Taiwan time, at no cost. On a paid plan, extra Neurons are billed; `DAILY_AI_READINGS` and `DAILY_SPREAD_DESIGNS` are then what cap spending.
 
 1. **Create the usage database once.** Storage & Databases → D1 SQL Database → Create, named for example `tarot-usage`. Leave it empty: the endpoint creates and migrates its own tables.
 2. **Add the bindings.** Workers & Pages → the Pages project → Settings, then pick the environment in the **Choose Environment** menu at the top. Do steps 2 to 4 for **Preview** (PR previews) and again for **Production** (the branch `master` on this project); settings in one environment are not seen by the other:
    - Bindings → Add → **Workers AI**, variable name `AI`.
    - Bindings → Add → **D1 database**, variable name `USAGE_DB`, database `tarot-usage`.
 3. **Add the secret.** Settings → Variables and Secrets → Add, name `VISITOR_SALT`, a random value of at least 32 characters (for example from a password manager), **Encrypt**, Save. Use a different value for each project.
-4. **Optional variables**, same place, not encrypted: `AI_MODEL`, `DAILY_AI_READINGS`, `VISITOR_DAILY_AI_READINGS`, `AI_TIMEOUT_MS` (defaults in [`reading.md`](./reading.md#ai-readings)).
+4. **Optional variables**, same place, not encrypted: `AI_MODEL`, `DAILY_AI_READINGS`, `VISITOR_DAILY_AI_READINGS`, `AI_TIMEOUT_MS`, `DAILY_SPREAD_DESIGNS`, `VISITOR_DAILY_SPREAD_DESIGNS` (defaults in [`reading.md`](./reading.md#ai-readings)).
 5. **Deploy again**, because settings take effect only on deployments made after them. Pages offers **Retry deployment** only for failed deployments, so push a new commit to the branch instead (an empty commit is enough: `git commit --allow-empty -m "chore: redeploy preview"`).
 
 **Check it** on a PR preview:
@@ -138,15 +138,15 @@ Next.js generates a new build ID on every build, so every release is a real file
 
 `scripts/site/` holds the build and release steps as small TypeScript modules, run directly by Node and unit-tested with Vitest:
 
-| Module               | Responsibility                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `siteConfig.ts`      | The only place that names the slug (`tarot`), export and preview folders                |
-| `staticExport.ts`    | Build with the base path; refuse an export built for another one                        |
-| `preview.ts`         | Lay out the DEV preview and its Cloudflare host files                                   |
-| `gamesSite.ts`       | Stage a release into a `milespapa-games` checkout                                       |
-| `readingFunction.ts` | Bundle the reading endpoint and place it where Pages serves it                          |
-| `process.ts`         | Run commands; injected so tests never spawn real builds                                 |
-| `cli.ts`             | The `preview` and `stage` commands behind `pnpm preview:build` and `pnpm release:stage` |
+| Module             | Responsibility                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `siteConfig.ts`    | The only place that names the slug (`tarot`), export and preview folders                |
+| `staticExport.ts`  | Build with the base path; refuse an export built for another one                        |
+| `preview.ts`       | Lay out the DEV preview and its Cloudflare host files                                   |
+| `gamesSite.ts`     | Stage a release into a `milespapa-games` checkout                                       |
+| `siteFunctions.ts` | Bundle each endpoint (readings, spread designs) and place it where Pages serves it      |
+| `process.ts`       | Run commands; injected so tests never spawn real builds                                 |
+| `cli.ts`           | The `preview` and `stage` commands behind `pnpm preview:build` and `pnpm release:stage` |
 
 Another Next.js game can reuse the folder by changing `siteConfig.ts` only.
 
