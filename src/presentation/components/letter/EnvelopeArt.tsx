@@ -4,13 +4,13 @@ import { LETTER_COPY as COPY } from "@/presentation/components/letter/letterCopy
 
 /*
  * The letter page's art, drawn for this project (see docs/art-direction.md):
- * a matte kraft envelope, unsealed, its flap lifted a little, beside a quill
- * in its inkwell. The reply scene
+ * a matte kraft envelope, unsealed, its flap lifted a little, on an uneven
+ * pile of other letters; one has slid out from the bottom. The reply scene
  * draws the same envelope in layers, so its letter can rise from inside it.
  * All coordinates are in one 240 × 200 box.
  */
 
-const VIEW_BOX = "0 0 240 200";
+const VIEW_BOX = "0 0 240 212";
 
 /** A reply is opened once, then shown still. */
 export type ReplyStage = "opening" | "open";
@@ -55,6 +55,10 @@ function Gradients({ id }: { readonly id: string }) {
         <stop offset="0" stopColor="#d1b08d" />
         <stop offset="1" stopColor="#bf9c78" />
       </linearGradient>
+      <linearGradient id={`${id}-pile`} x1="0" y1="0" x2=".3" y2="1">
+        <stop offset="0" stopColor="#c7a582" />
+        <stop offset="1" stopColor="#b3916e" />
+      </linearGradient>
       <linearGradient id={`${id}-flap`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#c4a27e" />
         <stop offset="1" stopColor="#d4b592" />
@@ -93,16 +97,6 @@ function Gradients({ id }: { readonly id: string }) {
       <linearGradient id={`${id}-sheet`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#fdf8ec" />
         <stop offset="1" stopColor="#f1e6cd" />
-      </linearGradient>
-      <linearGradient id={`${id}-quill`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#f7f2e6" />
-        <stop offset=".6" stopColor="#e4dccb" />
-        <stop offset="1" stopColor="#b9ad96" />
-      </linearGradient>
-      <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#141c26" />
-        <stop offset=".35" stopColor="#3a4a5c" />
-        <stop offset="1" stopColor="#0d1218" />
       </linearGradient>
       <radialGradient id={`${id}-shadow`}>
         <stop offset="0" stopColor="#2a1a0c" stopOpacity=".28" />
@@ -154,8 +148,8 @@ function Shadow({ paint }: { readonly paint: (name: string) => string }) {
     <ellipse
       cx={middle}
       cy={bottom + 3}
-      rx="80"
-      ry="7"
+      rx="100"
+      ry="9"
       fill={paint("shadow")}
     />
   );
@@ -236,41 +230,78 @@ function FlapOpen({ paint }: { readonly paint: (name: string) => string }) {
   );
 }
 
-function QuillAndInkwell({
+/** A letter in the pile: which side faces up, and where it lies. */
+interface LooseLetter {
+  readonly side: "flap" | "address";
+  readonly x: number;
+  readonly y: number;
+  readonly turn: number;
+  readonly scale: number;
+}
+
+/**
+ * The pile under the reply, drawn bottom first: deliberately uneven, with
+ * one letter slid out from the very bottom toward the lower left.
+ */
+const PILE: readonly LooseLetter[] = Object.freeze([
+  { side: "address", x: 58, y: 166, turn: -18, scale: 0.85 },
+  { side: "address", x: 148, y: 62, turn: -21, scale: 1 },
+  { side: "flap", x: 71, y: 78, turn: 6, scale: 1 },
+  { side: "flap", x: 166, y: 108, turn: 13, scale: 1 },
+]);
+
+const LOOSE = Object.freeze({ width: 120, height: 72 });
+
+function LooseEnvelope({
+  letter,
   paint,
 }: {
+  readonly letter: LooseLetter;
   readonly paint: (name: string) => string;
 }) {
+  const w = LOOSE.width / 2;
+  const h = LOOSE.height / 2;
+  const outline = `M${-w} ${-h} H${w} V${h} H${-w} Z`;
+  return (
+    <g
+      transform={`translate(${letter.x} ${letter.y}) rotate(${letter.turn}) scale(${letter.scale})`}
+    >
+      <rect
+        x={-w + 1.5}
+        y={-h + 2}
+        width={LOOSE.width}
+        height={LOOSE.height}
+        fill="#3b2614"
+        opacity=".12"
+      />
+      <Kraft d={outline} paint={paint} colour="pile" />
+      {letter.side === "flap" ? (
+        <path
+          d={`M${-w} ${-h} L0 4 L${w} ${-h} M${-w} ${h} L-6 8 M${w} ${h} L6 8`}
+          fill="none"
+          stroke={KRAFT_EDGE}
+          strokeWidth=".7"
+        />
+      ) : (
+        <g stroke="#8a6a4c" strokeWidth=".9" opacity=".55" fill="none">
+          <path d="M-14 4 h38 M-14 12 h30 M-14 20 h34" />
+          <rect x={w - 20} y={-h + 7} width="13" height="16" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function Pile({ paint }: { readonly paint: (name: string) => string }) {
   return (
     <g>
-      <path
-        d="M226 62 C214 82 206 112 206 150 C212 120 220 92 232 66 Z"
-        fill={paint("quill")}
-        stroke="#a99c84"
-        strokeWidth=".6"
-      />
-      <path
-        d="M228 66 C218 92 210 120 207 156"
-        stroke="#8f816a"
-        strokeWidth=".9"
-        fill="none"
-      />
-      <g stroke="#cfc4ae" strokeWidth=".5">
-        <path d="M222 80 l7 -4 M219 92 l8 -4 M216 104 l8 -3 M213 116 l7 -2" />
-      </g>
-      <ellipse cx="210" cy="187" rx="20" ry="4" fill={paint("shadow")} />
-      <path
-        d="M194 160 q16 -6 32 0 l-2 24 q-14 5 -28 0 z"
-        fill={paint("glass")}
-      />
-      <rect x="201" y="150" width="18" height="10" rx="2" fill="#1d1a18" />
-      <path
-        d="M199 166 q3 8 2 16"
-        stroke="#9fb3c6"
-        strokeWidth="1.2"
-        opacity=".5"
-        fill="none"
-      />
+      {PILE.map((letter) => (
+        <LooseEnvelope
+          key={`${letter.x}-${letter.y}`}
+          letter={letter}
+          paint={paint}
+        />
+      ))}
     </g>
   );
 }
@@ -295,7 +326,7 @@ export function EnvelopeArt({
     >
       <Gradients id={id} />
       <Shadow paint={paint} />
-      <QuillAndInkwell paint={paint} />
+      <Pile paint={paint} />
       <g className="envelope-art__envelope">
         <Inside paint={paint} />
         <Front paint={paint} />
@@ -333,7 +364,7 @@ export function ReplyArt({
       {opening && (
         <g className="reply-art__away">
           <Shadow paint={paint} />
-          <QuillAndInkwell paint={paint} />
+          <Pile paint={paint} />
           <Inside paint={paint} />
           <FlapOpen paint={paint} />
         </g>
