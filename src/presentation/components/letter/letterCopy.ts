@@ -6,7 +6,7 @@ import { MAX_SITUATION_LENGTH } from "@/domain/spread/design/designLimits";
  */
 export const LETTER_COPY = Object.freeze({
   intro:
-    "有些心事，要寫下來才看得清。把你的處境寫成一封信寄給占卜師，回信裡會有一個專為你排的牌陣：抽幾張、放在哪裡、每張牌要問什麼。",
+    "把你的處境寫成一封信寄給占卜師，回信裡會有一個專為你排的牌陣：抽幾張、放在哪裡、每張牌要問什麼。",
   situationLabel: "親愛的占卜師：",
   situationHint: `寫下發生了什麼、你在意什麼、卡在哪裡。最多 ${MAX_SITUATION_LENGTH} 字，只用來設計牌陣，不會保存。`,
   counter: (count: number) => `${count} / ${MAX_SITUATION_LENGTH}`,
