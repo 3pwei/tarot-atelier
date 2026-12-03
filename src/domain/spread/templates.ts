@@ -6,6 +6,10 @@ import {
   normalizeRotation,
 } from "@/domain/spread/spread";
 import {
+  SPREAD_SHAPES,
+  type SpreadShapeId,
+} from "@/domain/spread/design/spreadShapes";
+import {
   MAX_POSITION_NAME_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_SAVED_TEMPLATES,
@@ -52,34 +56,19 @@ export type LibraryUpdate =
     }
   | { readonly ok: false; readonly code: TemplateRuleCode };
 
-const CIRCLE_POSITIONS = [
-  { name: "核心", question: "此刻的核心能量是什麼？" },
-  { name: "追求", question: "我正在追求什麼？" },
-  { name: "放下", question: "我需要放下什麼？" },
-  { name: "他人", question: "身邊的人如何影響這件事？" },
-  { name: "未見", question: "我還沒看見的面向是什麼？" },
-  { name: "資源", question: "我能依靠的資源是什麼？" },
-  { name: "留意", question: "接下來需要留意什麼？" },
-  { name: "走向", question: "這個循環會帶我走向哪裡？" },
-] as const;
-
-/** Centre and radii of the circle template, in table-relative units. */
-const CIRCLE_CENTER = { x: 0.5, y: 0.5 } as const;
-const CIRCLE_RADIUS = { x: 0.4, y: 0.48 } as const;
-
-function circlePositions(): readonly TemplatePosition[] {
-  return CIRCLE_POSITIONS.map(({ name, question }, order) => {
-    // Start at twelve o'clock and go clockwise.
-    const angle = (order / CIRCLE_POSITIONS.length) * Math.PI * 2 - Math.PI / 2;
-    const round = (value: number) => Number(value.toFixed(4));
-    return {
-      name,
-      question,
-      x: round(CIRCLE_CENTER.x + Math.cos(angle) * CIRCLE_RADIUS.x),
-      y: round(CIRCLE_CENTER.y + Math.sin(angle) * CIRCLE_RADIUS.y),
-      rotation: 0,
-    };
-  });
+/** Named questions laid out in a shape's reading order. */
+function onShape(
+  shape: SpreadShapeId,
+  positions: readonly { readonly name: string; readonly question: string }[],
+): readonly TemplatePosition[] {
+  const places = SPREAD_SHAPES[shape].place(positions.length);
+  return positions.map(({ name, question }, order) => ({
+    name,
+    question,
+    x: places[order]?.x ?? 0.5,
+    y: places[order]?.y ?? 0.5,
+    rotation: 0,
+  }));
 }
 
 /** The built-in single-card spread, added to libraries saved before it. */
@@ -90,91 +79,46 @@ export const BUILT_IN_TEMPLATES: TemplateLibrary = Object.freeze([
     id: "three-card",
     name: "經典三張",
     builtIn: true,
-    positions: [
-      {
-        name: "過去",
-        question: "這件事的過去與起因是什麼？",
-        x: 0.16,
-        y: 0.5,
-        rotation: 0,
-      },
-      {
-        name: "現在",
-        question: "現在的狀態是什麼？",
-        x: 0.5,
-        y: 0.5,
-        rotation: 0,
-      },
-      {
-        name: "未來",
-        question: "接下來可能的走向是什麼？",
-        x: 0.84,
-        y: 0.5,
-        rotation: 0,
-      },
-    ],
+    positions: onShape("line", [
+      { name: "過去", question: "這件事的過去與起因是什麼？" },
+      { name: "現在", question: "現在的狀態是什麼？" },
+      { name: "未來", question: "接下來可能的走向是什麼？" },
+    ]),
   },
   {
     id: SINGLE_CARD_ID,
     name: "單張指引",
     builtIn: true,
-    positions: [
-      {
-        name: "指引",
-        question: "這個問題的答案是什麼？",
-        x: 0.5,
-        y: 0.5,
-        rotation: 0,
-      },
-    ],
+    positions: onShape("line", [
+      { name: "指引", question: "這個問題的答案是什麼？" },
+    ]),
   },
   {
     id: "five-card",
     name: "五張十字",
     builtIn: true,
-    positions: [
-      {
-        name: "現況",
-        question: "我現在真正的處境是什麼？",
-        x: 0.5,
-        y: 0.5,
-        rotation: 0,
-      },
-      {
-        name: "阻礙",
-        question: "什麼正在阻礙我？",
-        x: 0.24,
-        y: 0.5,
-        rotation: 0,
-      },
-      {
-        name: "發展",
-        question: "接下來的發展會是什麼？",
-        x: 0.76,
-        y: 0.5,
-        rotation: 0,
-      },
-      {
-        name: "目標",
-        question: "我意識到的目標是什麼？",
-        x: 0.5,
-        y: 0,
-        rotation: 0,
-      },
-      {
-        name: "根源",
-        question: "藏在底下的根源是什麼？",
-        x: 0.5,
-        y: 1,
-        rotation: 0,
-      },
-    ],
+    positions: onShape("cross", [
+      { name: "現況", question: "我現在真正的處境是什麼？" },
+      { name: "阻礙", question: "什麼正在阻礙我？" },
+      { name: "發展", question: "接下來的發展會是什麼？" },
+      { name: "目標", question: "我意識到的目標是什麼？" },
+      { name: "根源", question: "藏在底下的根源是什麼？" },
+    ]),
   },
   {
     id: "circle",
     name: "圓環",
     builtIn: true,
-    positions: circlePositions(),
+    positions: onShape("circle", [
+      { name: "核心", question: "此刻的核心能量是什麼？" },
+      { name: "追求", question: "我正在追求什麼？" },
+      { name: "放下", question: "我需要放下什麼？" },
+      { name: "他人", question: "身邊的人如何影響這件事？" },
+      { name: "未見", question: "我還沒看見的面向是什麼？" },
+      { name: "資源", question: "我能依靠的資源是什麼？" },
+      { name: "留意", question: "接下來需要留意什麼？" },
+      { name: "走向", question: "這個循環會帶我走向哪裡？" },
+    ]),
   },
 ] satisfies TemplateLibrary);
 
