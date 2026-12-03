@@ -66,6 +66,13 @@ async function settle() {
   });
 }
 
+/** A tab turns once its page is laid out and copied for the leaf. */
+async function pressTab(name: string | RegExp) {
+  fireEvent.click(screen.getByRole("link", { name }));
+  await settle();
+  await settle();
+}
+
 describe("page turns", () => {
   it("turns over the page being left, untouched, with blank paper beneath", async () => {
     screenOf(true);
@@ -158,9 +165,16 @@ describe("page turns", () => {
     window.history.replaceState(null, "", "/#contents");
     renderBook();
     await settle();
-    fireEvent.click(screen.getByRole("link", { name: /^牌庫/u }));
+    await pressTab(/^牌庫/u);
 
     expect(document.querySelectorAll(".page-turn__sheet")).toHaveLength(7);
+    // One press of a tab still lands on the page itself, not blank paper.
+    expect(
+      document.querySelector(".page-turn__under-page .leaf-paper"),
+    ).toBeNull();
+    expect(
+      document.querySelector(".page-turn__under-page")?.textContent,
+    ).toContain("The Codex of Cards");
     advance(riffleTimeline().totalMs);
     expect(
       screen.getByRole("heading", { name: "The Codex of Cards" }),
@@ -172,7 +186,7 @@ describe("page turns", () => {
     window.history.replaceState(null, "", "/#contents");
     renderBook();
     await settle();
-    fireEvent.click(screen.getByRole("link", { name: "紀錄" }));
+    await pressTab("紀錄");
 
     const sheets = document.querySelectorAll(".page-turn__sheet");
     expect(sheets).toHaveLength(7);
