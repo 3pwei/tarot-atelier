@@ -12,7 +12,10 @@ const DAY = "2026-11-07";
 async function limiterWith(daily: number, perVisitor: number) {
   const db = sqliteD1();
   await migrateUsageStore(db);
-  return { db, limiter: new D1UsageLimiter(db, { daily, perVisitor }) };
+  return {
+    db,
+    limiter: new D1UsageLimiter(db, { daily, perVisitor, scope: "reading" }),
+  };
 }
 
 function countOf(db: ReturnType<typeof sqliteD1>, subject: string, day = DAY) {
@@ -51,6 +54,22 @@ describe("D1UsageLimiter", () => {
     const { limiter } = await limiterWith(1, 1);
     await limiter.claim("a", DAY);
     expect(await limiter.claim("a", "2026-11-08")).toBe("granted");
+  });
+
+  it("counts spread designs apart from readings, in the same table", async () => {
+    const { db, limiter: readings } = await limiterWith(10, 1);
+    const designs = new D1UsageLimiter(db, {
+      daily: 10,
+      perVisitor: 1,
+      scope: "spreadDesign",
+    });
+    expect(await readings.claim("a", DAY)).toBe("granted");
+    expect(await designs.claim("a", DAY)).toBe("granted");
+    expect(await designs.claim("a", DAY)).toBe("visitor-limit");
+    expect(countOf(db, "a")).toBe(1);
+    expect(countOf(db, "spread-design:a")).toBe(1);
+    expect(countOf(db, "site")).toBe(1);
+    expect(countOf(db, "spread-design:site")).toBe(1);
   });
 
   it("forgets counters older than two days", async () => {

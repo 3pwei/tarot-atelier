@@ -25,8 +25,8 @@ export const READING_WAIT_MS = Object.freeze({
   browser: 60_000,
 });
 
-/** HTTP status for each outcome. */
-export const READINGS_STATUS = Object.freeze({
+/** HTTP status for each outcome any AI endpoint shares. */
+export const AI_ENDPOINT_STATUS = Object.freeze({
   ok: 200,
   "invalid-request": 400,
   "forbidden-origin": 403,
@@ -34,6 +34,11 @@ export const READINGS_STATUS = Object.freeze({
   "visitor-limit": 429,
   "daily-limit": 429,
   unavailable: 503,
+});
+
+/** HTTP status for each outcome. */
+export const READINGS_STATUS = Object.freeze({
+  ...AI_ENDPOINT_STATUS,
 } satisfies Record<
   ServeReadingFailure | "ok" | "forbidden-origin" | "too-large",
   number

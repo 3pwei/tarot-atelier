@@ -5,5 +5,11 @@
  */
 export const READINGS_ROUTE = "api/v1/readings";
 
-/** NEXT_PUBLIC_AI_READINGS has this value in builds that ship the endpoint. */
+/** Where spreads are designed for a reader's situation, beside readings. */
+export const SPREAD_DESIGNS_ROUTE = "api/v1/spread-designs";
+
+/**
+ * NEXT_PUBLIC_AI_READINGS has this value in builds that ship the AI
+ * endpoints (readings and spread designs).
+ */
 export const AI_READINGS_ON = "on";

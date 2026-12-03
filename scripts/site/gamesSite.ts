@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { StepFailedError, type Run } from "./process.ts";
 import {
   PAGES_FUNCTIONS_DIR,
-  placeReadingFunction,
+  placeSiteFunctions,
   type BundleFunction,
-} from "./readingFunction.ts";
+} from "./siteFunctions.ts";
 import { assertExportFor } from "./staticExport.ts";
 import type { SiteConfig } from "./siteConfig.ts";
 
@@ -46,7 +46,7 @@ export function stageGamesSite(
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   cpSync(exportDir, target, { recursive: true });
-  placeReadingFunction(site, gamesDir, bundle);
+  placeSiteFunctions(site, gamesDir, bundle);
 
   run("node", [GAMES_SITE_CHECK], { cwd: gamesDir });
 

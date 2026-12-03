@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { READING_WAIT_MS } from "@/application/reading/readingsApi";
+import { SPREAD_DESIGN_WAIT_MS } from "@/application/spread-design/spreadDesignsApi";
 import type { WorkersAiBinding } from "@/infrastructure/reading/ai/workersAiTextGenerator";
 import type { D1Database } from "@/infrastructure/reading/usage/d1UsageLimiter";
 
 /**
- * The reading endpoint's settings, read from the Cloudflare Pages project's
+ * The AI endpoints' settings (readings and spread designs), read from the Cloudflare Pages project's
  * bindings and variables. Defaults live here and nowhere else.
  */
 export const READING_ENDPOINT_DEFAULTS = Object.freeze({
@@ -14,6 +15,10 @@ export const READING_ENDPOINT_DEFAULTS = Object.freeze({
   maxOutputTokens: 3_000,
   /** Long enough for a twelve-card reading; the browser waits longer. */
   aiTimeoutMs: 45_000,
+  dailySpreadDesigns: 150,
+  visitorDailySpreadDesigns: 3,
+  /** A seven-card design is far shorter than a reading. */
+  spreadDesignMaxOutputTokens: 1_800,
 });
 
 const hasMethod = (name: string) => (value: unknown) =>
@@ -41,6 +46,8 @@ const endpointEnvSchema = z.object({
   AI_MODEL: z.string().trim().min(1).default(D.model),
   DAILY_AI_READINGS: positiveInteger(D.dailyReadings),
   VISITOR_DAILY_AI_READINGS: positiveInteger(D.visitorDailyReadings),
+  DAILY_SPREAD_DESIGNS: positiveInteger(D.dailySpreadDesigns),
+  VISITOR_DAILY_SPREAD_DESIGNS: positiveInteger(D.visitorDailySpreadDesigns),
   AI_TIMEOUT_MS: z.coerce
     .number()
     .int()
@@ -58,6 +65,10 @@ export interface ReadingEndpointConfig {
   readonly visitorDailyReadings: number;
   readonly maxOutputTokens: number;
   readonly aiTimeoutMs: number;
+  readonly dailySpreadDesigns: number;
+  readonly visitorDailySpreadDesigns: number;
+  readonly spreadDesignMaxOutputTokens: number;
+  readonly spreadDesignTimeoutMs: number;
 }
 
 export type ReadingEndpointConfigParse =
@@ -89,6 +100,10 @@ export function readingEndpointConfigOf(
       visitorDailyReadings: values.VISITOR_DAILY_AI_READINGS,
       maxOutputTokens: D.maxOutputTokens,
       aiTimeoutMs: values.AI_TIMEOUT_MS,
+      dailySpreadDesigns: values.DAILY_SPREAD_DESIGNS,
+      visitorDailySpreadDesigns: values.VISITOR_DAILY_SPREAD_DESIGNS,
+      spreadDesignMaxOutputTokens: D.spreadDesignMaxOutputTokens,
+      spreadDesignTimeoutMs: SPREAD_DESIGN_WAIT_MS.perAttempt,
     },
   };
 }

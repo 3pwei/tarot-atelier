@@ -1,6 +1,6 @@
 # ADR 0026: Spreads designed for a reader's situation
 
-- Status: Accepted (core); the designer and the page follow in later changes
+- Status: Accepted (core and server); the page follows in a later change
 - Date: 2026-12-03
 
 ## Context
@@ -38,4 +38,18 @@ The owner wants a reader to describe their situation in up to 500 characters and
 ## Consequences
 
 - To add a shape, add it to the registry; the layout test covers it automatically.
-- The model's prompt, the server endpoint, usage limits and the page are separate changes. They will read the shapes, reading orders and limits from here.
+- The page that asks for a design is a separate change.
+
+## The designer on the server
+
+- **Endpoint.** `POST /<slug>/api/v1/spread-designs` takes `{ situation }` and answers `{ design }`, or a reason (`visitor-limit`, `daily-limit`, `unavailable`). It is its own Pages Function beside the readings endpoint. The site scripts bundle both (`scripts/site/siteFunctions.ts`).
+- **Shared handling.** Both AI endpoints share one pipeline in `src/server/endpointSupport.ts`: the origin check, the body size limit, JSON parsing, the configuration check, anonymous visitor keys, the usage-store migration, and logging. They also share one status table, `AI_ENDPOINT_STATUS`.
+- **Limits.**
+  - Designs are counted apart from readings: 3 per visitor and 150 for the site per day by default (`VISITOR_DAILY_SPREAD_DESIGNS`, `DAILY_SPREAD_DESIGNS`).
+  - They use the same D1 table. Subjects are prefixed `spread-design:`, so reading rows need no migration.
+- **Model call.**
+  - The same model as readings, with thinking off, at most 1,800 output tokens and 20 s per attempt.
+  - A design that fails to parse or breaks the rules gets one more attempt, so two attempts at most, which finish before the browser's 45 s wait.
+  - The prompt reads the shapes, their counts and the limits from the domain. The reader's text appears only as JSON data.
+- **Checks before serving.** The server refuses a design that breaks the rules or uses a certainty phrase. It logs why without quoting anyone.
+- **In the browser.** `HttpSpreadDesigner` asks the endpoint where AI is on. Elsewhere, `UnavailableSpreadDesigner` stands in. Both are wired into the services as `spreadDesigner`.

@@ -55,7 +55,7 @@ export function recordingRun(outputs: Readonly<Record<string, string>> = {}) {
 }
 
 /** Stands in for esbuild: writes a marker file where the bundle would go. */
-export function fakeBundle(outFile: string): void {
+export function fakeBundle(_entry: string, outFile: string): void {
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, "export function onRequestPost() {}");
 }

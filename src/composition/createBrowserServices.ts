@@ -12,13 +12,14 @@ import {
   SPREAD_TEMPLATE_STORAGE_KEY,
 } from "@/infrastructure/persistence/localStorageTextStorage";
 import { createBrowserReadingProvider } from "@/infrastructure/reading/readingProviders";
+import { createBrowserSpreadDesigner } from "@/infrastructure/spread-design/spreadDesigners";
 import { BrowserSharer } from "@/infrastructure/share/browserSharer";
 import { WebAudioPageSound } from "@/infrastructure/sound/webAudioPageSound";
 import { renderShareImage } from "@/presentation/components/share/renderShareImage";
 import type { AtelierServices } from "@/presentation/services/atelierServices";
 import { PUBLIC_BASE_PATH } from "@/shared/config/publicBasePath";
 
-/** The site's adapters: built-in decks, this browser's storage, share sheet and reading endpoint. */
+/** The site's adapters: built-in decks, this browser's storage, share sheet and AI endpoints. */
 export function createBrowserServices(): AtelierServices {
   const registry = registerBuiltInDecks(new InMemoryDeckRegistry());
   const deckPreferenceStorage = new LocalStorageTextStorage(
@@ -31,6 +32,7 @@ export function createBrowserServices(): AtelierServices {
       registry,
       browserReadingConfig,
     ),
+    spreadDesigner: createBrowserSpreadDesigner(browserReadingConfig),
     templateStorage: new LocalStorageTextStorage(SPREAD_TEMPLATE_STORAGE_KEY),
     historyStorage: new LocalStorageTextStorage(READING_HISTORY_STORAGE_KEY),
     retiredTableStorage: new LocalStorageTextStorage(RETIRED_TABLE_STORAGE_KEY),

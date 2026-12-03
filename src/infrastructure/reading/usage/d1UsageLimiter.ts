@@ -14,11 +14,25 @@ export interface D1PreparedStatement {
   run(): Promise<unknown>;
 }
 
+/**
+ * What a set of counters counts, as a prefix to its subjects. Readings keep
+ * the subjects they had before anything else was counted, so their rows
+ * need no migration.
+ */
+export const USAGE_SCOPES = Object.freeze({
+  reading: "",
+  spreadDesign: "spread-design:",
+});
+
+export type UsageScope = keyof typeof USAGE_SCOPES;
+
 export interface UsageLimits {
-  /** AI readings the whole site may serve per day. */
+  /** Uses the whole site may serve per day. */
   readonly daily: number;
-  /** AI readings one visitor may get per day. */
+  /** Uses one visitor may get per day. */
   readonly perVisitor: number;
+  /** What is counted; each scope has limits of its own. */
+  readonly scope: UsageScope;
 }
 
 /** The counter row for the whole site; visitor keys are hex, never this. */
@@ -81,7 +95,7 @@ export async function migrateUsageStore(db: D1Database): Promise<void> {
 }
 
 /**
- * Daily AI reading limits kept in Cloudflare D1. Each claim is one atomic
+ * Daily AI limits kept in Cloudflare D1, one scope per limiter. Each claim is one atomic
  * upsert that only counts while under the limit, so concurrent requests
  * cannot push a counter past it.
  */
@@ -95,12 +109,15 @@ export class D1UsageLimiter implements UsageLimiter {
   }
 
   async claim(visitor: string, day: string): Promise<UsageClaim> {
-    if (!(await this.#count(day, SITE_SUBJECT, this.#limits.daily))) {
+    const site = this.#subject(SITE_SUBJECT);
+    if (!(await this.#count(day, site, this.#limits.daily))) {
       return "daily-limit";
     }
-    if (!(await this.#count(day, visitor, this.#limits.perVisitor))) {
-      // The site's count was taken for a reading that will not happen.
-      await this.#db.prepare(RELEASE).bind(day, SITE_SUBJECT).run();
+    if (
+      !(await this.#count(day, this.#subject(visitor), this.#limits.perVisitor))
+    ) {
+      // The site's count was taken for a use that will not happen.
+      await this.#db.prepare(RELEASE).bind(day, site).run();
       return "visitor-limit";
     }
     return "granted";
@@ -112,6 +129,10 @@ export class D1UsageLimiter implements UsageLimiter {
       .prepare("DELETE FROM reading_usage WHERE day < ?1")
       .bind(daysBefore(day, KEPT_DAYS))
       .run();
+  }
+
+  #subject(subject: string): string {
+    return `${USAGE_SCOPES[this.#limits.scope]}${subject}`;
   }
 
   async #count(day: string, subject: string, limit: number): Promise<boolean> {

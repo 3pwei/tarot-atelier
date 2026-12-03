@@ -74,6 +74,9 @@ describe("stageGamesSite", () => {
     expect(
       existsSync(join(games(), "functions/tarot/api/v1/readings.js")),
     ).toBe(true);
+    expect(
+      existsSync(join(games(), "functions/tarot/api/v1/spread-designs.js")),
+    ).toBe(true);
     expect(existsSync(join(games(), "functions/tarot/api/v0/old.js"))).toBe(
       false,
     );

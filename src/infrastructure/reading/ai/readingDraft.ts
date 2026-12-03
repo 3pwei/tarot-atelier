@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { jsonObjectIn } from "@/infrastructure/ai/modelJson";
 import { READING_DRAFT_LENGTHS } from "@/infrastructure/reading/ai/readingPrompt";
 
 /** Accepts answers up to this much longer than asked, before refusing them. */
@@ -42,19 +43,6 @@ export const readingDraftSchema = z.object({
 });
 
 export type ReadingDraft = z.infer<typeof readingDraftSchema>;
-
-/**
- * Models sometimes wrap JSON in a code fence, add a sentence around it or
- * show their reasoning first. Keep only the outermost object.
- */
-function jsonObjectIn(text: string): string | undefined {
-  const withoutReasoning = text.replace(/<think>[\s\S]*?<\/think>/gu, "");
-  const start = withoutReasoning.indexOf("{");
-  const end = withoutReasoning.lastIndexOf("}");
-  return start >= 0 && end > start
-    ? withoutReasoning.slice(start, end + 1)
-    : undefined;
-}
 
 export type ReadingDraftParse =
   | { readonly ok: true; readonly draft: ReadingDraft }
