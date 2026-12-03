@@ -26,12 +26,13 @@ function renderTabs(
   place: BookPlace,
   onOpen: (place: BookPlace) => void,
   seenDecksStorage = seenEveryDeck(),
+  onPrepare: (place: BookPlace) => void = () => {},
 ) {
   return render(
     <AtelierServicesProvider
       services={createTestServices({ seenDecksStorage })}
     >
-      <BookTabs place={place} onOpen={onOpen} />
+      <BookTabs place={place} onOpen={onOpen} onPrepare={onPrepare} />
     </AtelierServicesProvider>,
   );
 }
@@ -92,6 +93,17 @@ describe("BookTabs", () => {
 
     fireEvent.click(codex);
     expect(onOpen).toHaveBeenCalledWith(CODEX);
+  });
+
+  it("lays a tab's page out as the reader reaches for it", () => {
+    const onPrepare = vi.fn();
+    renderTabs(CONTENTS, vi.fn(), seenEveryDeck(), onPrepare);
+    const codex = screen.getByRole("link", { name: "牌庫" });
+    fireEvent.pointerEnter(codex);
+    fireEvent.pointerDown(codex);
+    fireEvent.focus(codex);
+    expect(onPrepare).toHaveBeenCalledTimes(3);
+    expect(onPrepare).toHaveBeenLastCalledWith(CODEX);
   });
 
   it("leaves a modified click to the browser, as for opening a new tab", () => {

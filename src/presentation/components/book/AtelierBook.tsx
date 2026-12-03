@@ -54,6 +54,7 @@ import {
 } from "@/presentation/components/book/turning/usePageTurns";
 import type { TurnDirection } from "@/presentation/components/book/turning/turnPlan";
 import { useSoundPreference } from "@/presentation/components/book/turning/useSoundPreference";
+import { useTurnOncePrinted } from "@/presentation/components/book/turning/useTurnOncePrinted";
 import { useBookLocation } from "@/presentation/components/book/useBookLocation";
 import { useContents } from "@/presentation/components/book/useContents";
 import { useMotionMode } from "@/presentation/components/draw/useMotionMode";
@@ -149,6 +150,22 @@ export function AtelierBook() {
       />
     ) : undefined;
   };
+  const turnOncePrinted = useTurnOncePrinted({
+    printed: arrivingPage.copy?.place,
+    turnTo,
+  });
+  // Lays a page out unseen, ready for a leaf to carry it.
+  const prepare = (lit: BookPlace) => setIntent({ place: lit, from: shown });
+  // A tab turns in one press: its page is laid out first, so the leaf
+  // carries it rather than blank paper.
+  const turnByTab = (target: BookPlace) => {
+    if (reducedMotion || !isEntryPlace(target) || samePlace(target, shown)) {
+      turnTo(target);
+      return;
+    }
+    prepare(target);
+    turnOncePrinted(target);
+  };
   const rightHalf: PageHalf = facingPages ? "right" : "whole";
   // The page shown, and the one a turn arrives at, mounted unseen; keyed by
   // place, so the arriving page stays the same instance once shown.
@@ -172,7 +189,7 @@ export function AtelierBook() {
     back: () => turnTo(placeBefore(place)),
     turnLeaf,
     leafTurning,
-    light: (lit: BookPlace) => setIntent({ place: lit, from: shown }),
+    light: prepare,
     sound: { on: sound.pageSounds, onToggle: sound.toggle },
   };
 
@@ -203,7 +220,7 @@ export function AtelierBook() {
         </div>
       ))}
       {showsTabs(place, facingPages ? "facing-pages" : "single-page") && (
-        <BookTabs place={place} onOpen={turnTo} />
+        <BookTabs place={place} onOpen={turnByTab} onPrepare={prepare} />
       )}
       {turn?.plan.kind === "open" && closedBook && (
         <OpeningScene

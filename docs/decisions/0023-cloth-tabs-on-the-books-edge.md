@@ -26,3 +26,8 @@ Every section was reached through the contents page: the spreads as chapters, th
 - The cloth is old: faded dye, a coarse weave, tea stains, a frayed edge and stitches worn through. All of it is static SVG noise in CSS (a background, a mask and a drop shadow), drawn once, with no motion.
 - The tabs move only by `transform`, and show their names only by `opacity`, per ADR 0004. With reduced motion they do not animate.
 - What happens to a reading in progress when the reader turns to another section is unchanged for now: it is cleared, as before.
+
+## Amendments
+
+- **2026-12-03: one press, a printed page.** A press on a tab now lays its page out first. Reaching for a tab (pointer over it, pressed or focused) starts this early. The leaf turns once a copy of the page is ready (`useTurnOncePrinted`), so it lands with the page printed on it, as a lit contents entry does. Before this, a tab turned at once and the leaf was blank paper until it landed. If the copy is not ready within 600 ms, the turn goes ahead on a blank leaf. With reduced motion there is no wait.
+- **2026-12-03: larger on a wide screen.** On a wide screen the fore-edge tabs are half as large again as before: 42 px reach, 69 px tall, 33 px icons. The spread leaves room for them on either side.

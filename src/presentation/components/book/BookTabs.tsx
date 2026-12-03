@@ -16,6 +16,8 @@ import { NewDot } from "@/presentation/components/controls/NewDot";
 interface BookTabsProps {
   readonly place: BookPlace;
   readonly onOpen: (place: BookPlace) => void;
+  /** The reader is reaching for a tab: lay its page out ahead of the turn. */
+  readonly onPrepare: (place: BookPlace) => void;
 }
 
 /**
@@ -23,7 +25,7 @@ interface BookTabsProps {
  * turns to a section from anywhere in the book. They are links, so the hash
  * stays right and a new tab or a copied link opens the same place.
  */
-export function BookTabs({ place, onOpen }: BookTabsProps) {
+export function BookTabs({ place, onOpen, onPrepare }: BookTabsProps) {
   const active = activeTabFor(place);
   const hasNewDecks = useNewDecks().newDeckIds.length > 0;
   const open = (tab: BookTab, event: MouseEvent<HTMLAnchorElement>) => {
@@ -48,6 +50,9 @@ export function BookTabs({ place, onOpen }: BookTabsProps) {
                 }
                 aria-current={tab.id === active ? "page" : undefined}
                 onClick={(event) => open(tab, event)}
+                onPointerEnter={() => onPrepare(tab.place)}
+                onPointerDown={() => onPrepare(tab.place)}
+                onFocus={() => onPrepare(tab.place)}
               >
                 <BookTabIcon tab={tab.id} />
                 {flagged && <NewDot className="book-tab__dot" />}
