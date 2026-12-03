@@ -10,32 +10,30 @@ import {
   reveal,
 } from "./support/spreadTable";
 
-/** The crystal ball: describe, have a spread designed, read with it here. */
+/** The letter page: write, have a spread designed in reply, read with it here. */
 
 const SITUATION = "我在公司五年了，最近有新創找我，薪水高但不穩定。";
 
-async function openCrystalBall(page: Page) {
+async function openLetter(page: Page) {
   await page.goto("/#contents");
   await page
     .getByRole("navigation", { name: "書籤" })
-    .getByRole("link", { name: "水晶球" })
+    .getByRole("link", { name: "寫信" })
     .click();
-  await expect(
-    page.getByRole("heading", { name: "The Crystal Ball" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The Letter" })).toBeVisible();
 }
 
 async function designFor(page: Page, situation = SITUATION) {
-  await page.getByRole("textbox", { name: "你的處境" }).fill(situation);
-  await page.getByRole("button", { name: "請水晶球設計牌陣" }).click();
+  await page.getByRole("textbox", { name: "親愛的占卜師：" }).fill(situation);
+  await page.getByRole("button", { name: "封好寄出" }).click();
 }
 
-test("its tab comes second and opens the crystal ball", async ({ page }) => {
-  await openCrystalBall(page);
+test("its tab comes second and opens the letter page", async ({ page }) => {
+  await openLetter(page);
   const tabs = page.getByRole("navigation", { name: "書籤" }).getByRole("link");
-  await expect(tabs.nth(1)).toHaveAccessibleName("水晶球");
+  await expect(tabs.nth(1)).toHaveAccessibleName("寫信");
   await expect(tabs.nth(1)).toHaveAttribute("aria-current", "page");
-  await expect(page).toHaveURL(/#crystal-ball$/u);
+  await expect(page).toHaveURL(/#letter$/u);
 });
 
 test("designs a spread, reads with it here, and records the round", async ({
@@ -43,11 +41,11 @@ test("designs a spread, reads with it here, and records the round", async ({
 }) => {
   const situations = await answerDesigns(page);
   await answerReadings(page, { kind: "reading" });
-  await openCrystalBall(page);
+  await openLetter(page);
 
-  await page.getByRole("button", { name: "請水晶球設計牌陣" }).click();
+  await page.getByRole("button", { name: "封好寄出" }).click();
   await expect(
-    page.getByText("先寫下你的處境，水晶球才看得見。"),
+    page.getByText("信紙還是空白的，先寫下你的處境。"),
   ).toBeVisible();
   expect(situations).toEqual([]);
 
@@ -57,11 +55,11 @@ test("designs a spread, reads with it here, and records the round", async ({
   ).toBeVisible();
   await expect(page.getByText(SAMPLE_SPREAD_DESIGN.rationale)).toBeVisible();
   await expect(
-    page.getByRole("list", { name: "牌位" }).getByRole("listitem"),
+    page.getByRole("list", { name: "每張牌要問的事" }).getByRole("listitem"),
   ).toHaveCount(3);
   expect(situations).toEqual([SITUATION]);
 
-  await page.getByRole("button", { name: "用這個牌陣占卜" }).click();
+  await page.getByRole("button", { name: "照著回信抽牌" }).click();
   await expect(page.locator("[data-slot]")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "編輯牌陣" })).toHaveCount(0);
   await page.locator(".spread-board").scrollIntoViewIfNeeded();
@@ -78,28 +76,63 @@ test("designs a spread, reads with it here, and records the round", async ({
   );
 });
 
+const replyStage = (page: Page) => page.locator(".reply-art");
+
+test("opens the reply once: the flap folds up, the sheet rises, and the cards appear", async ({
+  page,
+}) => {
+  await answerDesigns(page);
+  await openLetter(page);
+  await designFor(page);
+  await expect(replyStage(page)).toHaveAttribute("data-stage", "opening");
+  await expect(
+    page.getByRole("heading", { name: SAMPLE_SPREAD_DESIGN.mainQuestion }),
+  ).toBeFocused();
+  // The opening plays out on its own, in about two seconds.
+  await expect(replyStage(page)).toHaveAttribute("data-stage", "open", {
+    timeout: 5000,
+  });
+  await expect(page.locator(".reply-art__card")).toHaveCount(3);
+
+  const tabs = page.getByRole("navigation", { name: "書籤" });
+  await tabs.getByRole("link", { name: /^牌庫/u }).click();
+  await tabs.getByRole("link", { name: "寫信" }).click();
+  await expect(replyStage(page)).toHaveAttribute("data-stage", "open");
+});
+
+test("with reduced motion, the reply simply fades in", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await answerDesigns(page);
+  await openLetter(page);
+  await designFor(page);
+  await expect(replyStage(page)).toHaveAttribute("data-stage", "open", {
+    timeout: 1500,
+  });
+  await expect(page.getByText(SAMPLE_SPREAD_DESIGN.rationale)).toBeVisible();
+});
+
 test("goes back from the table to the design, and describes again from what was written", async ({
   page,
 }) => {
   await answerDesigns(page);
-  await openCrystalBall(page);
+  await openLetter(page);
   await designFor(page);
-  await page.getByRole("button", { name: "用這個牌陣占卜" }).click();
-  await page.getByRole("button", { name: "回到水晶球的設計" }).click();
-  await page.getByRole("button", { name: "重新描述" }).click();
-  await expect(page.getByRole("textbox", { name: "你的處境" })).toHaveValue(
-    SITUATION,
-  );
+  await page.getByRole("button", { name: "照著回信抽牌" }).click();
+  await page.getByRole("button", { name: "回到占卜師的回信" }).click();
+  await page.getByRole("button", { name: "重寫一封" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "親愛的占卜師：" }),
+  ).toHaveValue(SITUATION);
 });
 
 test("keeps the design while the reader turns to other tabs, and forgets it on a reload", async ({
   page,
 }) => {
   await answerDesigns(page);
-  await openCrystalBall(page);
+  await openLetter(page);
   await designFor(page);
   await expect(
-    page.getByRole("button", { name: "用這個牌陣占卜" }),
+    page.getByRole("button", { name: "照著回信抽牌" }),
   ).toBeVisible();
 
   const tabs = page.getByRole("navigation", { name: "書籤" });
@@ -107,14 +140,16 @@ test("keeps the design while the reader turns to other tabs, and forgets it on a
   await expect(
     page.getByRole("heading", { name: "The Codex of Cards" }),
   ).toBeVisible();
-  await tabs.getByRole("link", { name: "水晶球" }).click();
+  await tabs.getByRole("link", { name: "寫信" }).click();
   await expect(
-    page.getByRole("button", { name: "用這個牌陣占卜" }),
+    page.getByRole("button", { name: "照著回信抽牌" }),
   ).toBeVisible();
   await expect(page.getByText(SAMPLE_SPREAD_DESIGN.rationale)).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "你的處境" })).toHaveValue("");
+  await expect(
+    page.getByRole("textbox", { name: "親愛的占卜師：" }),
+  ).toHaveValue("");
 });
 
 test("says when today's designs are used up, and offers the contents", async ({
@@ -125,10 +160,10 @@ test("says when today's designs are used up, and offers the contents", async ({
     status: 429,
     reason: "visitor-limit",
   });
-  await openCrystalBall(page);
+  await openLetter(page);
   await designFor(page);
   await expect(
-    page.getByRole("alert").filter({ hasText: "今天的水晶球次數已經用完了" }),
+    page.getByRole("alert").filter({ hasText: "今天能寄的信已經寄完了" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "改從牌陣目錄選" }).click();
   await expect(page.getByRole("heading", { name: "Contents" })).toBeVisible();
@@ -136,16 +171,14 @@ test("says when today's designs are used up, and offers the contents", async ({
 
 test("can be used from the keyboard alone", async ({ page }) => {
   await answerDesigns(page);
-  await openCrystalBall(page);
-  const field = page.getByRole("textbox", { name: "你的處境" });
+  await openLetter(page);
+  const field = page.getByRole("textbox", { name: "親愛的占卜師：" });
   await field.focus();
   await page.keyboard.insertText(SITUATION);
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("button", { name: "請水晶球設計牌陣" }),
-  ).toBeFocused();
+  await expect(page.getByRole("button", { name: "封好寄出" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("button", { name: "用這個牌陣占卜" }),
+    page.getByRole("button", { name: "照著回信抽牌" }),
   ).toBeVisible();
 });

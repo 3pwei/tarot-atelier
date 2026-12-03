@@ -1,0 +1,396 @@
+/* The letter page (see LetterPage). */
+
+.letter {
+  --letter-accent: #4f3a63;
+  --letter-accent-light: #6d5585;
+
+  display: grid;
+  gap: 1rem;
+  inline-size: min(100%, 34rem);
+  margin: 0 auto;
+  padding-block: 0.5rem 1.5rem;
+  color: var(--book-ink);
+}
+
+.letter__left,
+.letter__right {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+/* Facing pages: the envelope, or the reply, on the left; what the reader
+   writes or chooses on the right. The pages never scroll, so the
+   right one makes room for a long design itself. */
+.letter[data-layout="facing-pages"] {
+  display: contents;
+}
+
+.letter[data-layout="facing-pages"] .letter__left {
+  grid-column: 1;
+  grid-row: 4;
+  min-height: 0;
+  margin-top: 0.5rem;
+}
+
+.letter[data-layout="facing-pages"] .letter__right {
+  grid-column: 2;
+  grid-row: 2 / 5;
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+
+.letter__scene {
+  display: flex;
+  justify-content: center;
+}
+
+.envelope-art,
+.reply-art {
+  inline-size: 15rem;
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.letter[data-layout="facing-pages"] .envelope-art,
+.letter[data-layout="facing-pages"] .reply-art {
+  inline-size: 16.5rem;
+}
+
+/* On its way, the envelope bobs gently. */
+.envelope-art[data-motion="travelling"] .envelope-art__envelope {
+  animation: letter-travel 1800ms ease-in-out infinite alternate;
+}
+
+@keyframes letter-travel {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/*
+ * Opening a reply, about two seconds: the flap folds up (the closed flap
+ * shrinks to its hinge, then the open one grows from it, behind the sheet),
+ * the sheet rises and settles larger, the envelope falls away, the cards
+ * appear one by one, and the words fade in. Every coordinate is the art's
+ * own (EnvelopeArt); hinge 100, sheet centre (106, 145).
+ */
+.reply-art g,
+.reply-art path {
+  transform-box: view-box;
+}
+
+.reply-art__flap-closed,
+.reply-art__flap-open {
+  transform-origin: 106px 100px;
+}
+
+.reply-art__sheet {
+  transform-origin: 106px 145px;
+  transform: translate(14px, -45px) scale(1.5);
+}
+
+.reply-art[data-stage="opening"] .reply-art__flap-closed {
+  animation: letter-flap-fold 250ms ease-in forwards;
+}
+
+.reply-art[data-stage="opening"] .reply-art__flap-open {
+  transform: scaleY(0);
+  animation: letter-flap-unfold 200ms 250ms ease-out forwards;
+}
+
+.reply-art[data-stage="opening"] .reply-art__sheet {
+  opacity: 0;
+  transform: none;
+  animation: letter-sheet-rise 1150ms 450ms ease-out forwards;
+}
+
+.reply-art[data-stage="opening"] .reply-art__away {
+  animation: letter-envelope-away 400ms 1150ms ease-in forwards;
+}
+
+.reply-art[data-stage="opening"] .reply-art__card {
+  opacity: 0;
+  animation: letter-card-appear 250ms calc(1500ms + var(--order) * 90ms)
+    ease-out forwards;
+}
+
+.letter[data-stage="opening"] .letter__reveal {
+  opacity: 0;
+  animation: letter-reply-revealed 300ms 1950ms ease-out forwards;
+}
+
+@keyframes letter-flap-fold {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes letter-flap-unfold {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes letter-sheet-rise {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  55%,
+  62% {
+    opacity: 1;
+    transform: translateY(-80px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(14px, -45px) scale(1.5);
+  }
+}
+
+@keyframes letter-envelope-away {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes letter-card-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes letter-reply-revealed {
+  to {
+    opacity: 1;
+  }
+}
+
+.letter__reply {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.letter__reply-text {
+  display: grid;
+  gap: 1rem;
+}
+
+.letter__eyebrow {
+  margin: 0;
+  color: var(--letter-accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.letter__subhead {
+  margin: 0;
+  color: var(--book-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.letter__main-question:focus {
+  outline: none;
+}
+
+.letter__main-question:focus-visible {
+  outline: 2px solid var(--letter-accent);
+  outline-offset: 4px;
+}
+
+.letter__intro,
+.letter__waiting p {
+  margin: 0;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.letter__waiting {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.letter__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.letter__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.letter__field textarea {
+  min-block-size: 8.5rem;
+  line-height: 1.7;
+}
+
+.letter__hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--book-ink-soft);
+}
+
+.letter__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.letter__problem {
+  color: var(--book-ink-alert);
+}
+
+.letter__submit {
+  justify-self: center;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 1.6rem;
+  border: 1px solid #2e2140;
+  border-radius: 999px;
+  color: #f4e8fb;
+  background: linear-gradient(
+    180deg,
+    var(--letter-accent-light),
+    var(--letter-accent)
+  );
+  font: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.letter__submit:hover {
+  transform: translateY(-1px);
+}
+
+.letter__submit:focus-visible {
+  outline: 2px solid var(--letter-accent);
+  outline-offset: 3px;
+}
+
+.letter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.letter__failure {
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+}
+
+.letter__failure p {
+  margin: 0;
+}
+
+.letter__design {
+  display: grid;
+  gap: 1rem;
+}
+
+.letter__main-question {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.letter__rationale {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.letter__positions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: letter-position;
+}
+
+.letter__positions li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  counter-increment: letter-position;
+}
+
+.letter__positions li::before {
+  content: counter(letter-position);
+  grid-row: span 3;
+  font-variant-numeric: tabular-nums;
+  color: var(--book-ink-soft);
+}
+
+.letter__position-name {
+  font-weight: 600;
+}
+
+.letter__position-reason {
+  color: var(--book-ink-soft);
+  font-size: 0.9rem;
+}
+
+.letter__note {
+  margin: 0;
+  color: var(--book-ink-soft);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Reduced motion: no envelope and no rising; the reply fades in at once. */
+@media (prefers-reduced-motion: reduce) {
+  .envelope-art[data-motion="travelling"] .envelope-art__envelope {
+    animation: none;
+  }
+
+  .reply-art[data-stage="opening"] .reply-art__away {
+    opacity: 0;
+    animation: none;
+  }
+
+  .reply-art[data-stage="opening"] .reply-art__sheet {
+    transform: translate(14px, -45px) scale(1.5);
+    animation: letter-reply-revealed 200ms ease-out forwards;
+  }
+
+  .reply-art[data-stage="opening"] .reply-art__card {
+    animation: letter-reply-revealed 200ms ease-out forwards;
+  }
+
+  .letter[data-stage="opening"] .letter__reveal {
+    animation-delay: 0ms;
+    animation-duration: 200ms;
+  }
+
+  .letter__submit {
+    transition: none;
+  }
+}

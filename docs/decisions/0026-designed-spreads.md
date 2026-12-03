@@ -54,7 +54,9 @@ The owner wants a reader to describe their situation in up to 500 characters and
 - **Checks before serving.** The server refuses a design that breaks the rules or uses a certainty phrase. It logs why without quoting anyone.
 - **In the browser.** `HttpSpreadDesigner` asks the endpoint where AI is on. Elsewhere, `UnavailableSpreadDesigner` stands in. Both are wired into the services as `spreadDesigner`.
 
-## The crystal ball's page
+## The crystal ball's page (now the letter page)
+
+_The page was first a crystal ball; it became a letter on 2026-12-03 (see the amendment below). The bullets keep the names it had then._
 
 - **Where it is.** A fourth cloth tab, the crystal ball, comes second, after the spreads. It uses violet cloth, and its icon is a ball on a stand with a star inside. The tab opens `#crystal-ball`, a page tucked in after the contents, which is pages 3–4, so the chapters now start on page 5.
 - **Turns stay short.** In reading order the crystal ball sits halfway between the contents and the first chapter. Both are one leaf away from it, and the contents is still one leaf from the first chapter.
@@ -67,3 +69,15 @@ The owner wants a reader to describe their situation in up to 500 characters and
 - **Reading happens on this page.** The chapter's table starts from the design through `TableStart` (`{ kind: "spread" }`). Nothing goes to the library, and the table offers no editing. A finished round is recorded as 「水晶球牌陣」.
 - **Kept for the visit, never stored.** `CrystalBallSessionProvider` holds the page's state above the book's pages, in memory only. The reader can turn to other tabs and come back to what they wrote, the design, and the phase they were in. A design still on its way finishes while they are elsewhere. A table left half drawn starts again from the design when they return. A reload or a new visit starts afresh, and nothing is written to the device. Describing again starts from what the reader wrote. (Amended 2026-12-03; at first, leaving the page let everything go.)
 - **Facing pages.** The ball, or the design's summary, sits on the left page. The form, or the positions and the actions, sit on the right, which scrolls itself if a design runs long.
+
+## Amendment 2026-12-03: a letter, not a crystal ball
+
+The page never gazed into anything: it designs which questions to ask. A crystal ball promised foresight the page does not offer, so it became a letter.
+
+- **The metaphor.** The reader writes their situation as a letter to an unnamed fortune-teller (「占卜師」), with no persona beyond that. The reply is the spread: how many cards, where they go, and what each one asks. The page says plainly that the fortune-teller does not predict, and only helps the reader ask clearly.
+- **Names.** The tab is 「寫信」, with an unsealed envelope icon, still in violet cloth: a wine-red cloth was considered, but it reads as the burgundy spreads tab beside it. The page is `#letter`, titled "The Letter". A finished round is recorded as 「回信牌陣」; rounds already recorded keep 「水晶球牌陣」. In code, `crystal-ball/` became `letter/` (`LetterPage`, `LetterSession`, `letter.ts`).
+- **The art.** An envelope beside a quill in its inkwell (`EnvelopeArt`). While a reply is on its way the envelope bobs gently.
+- **Opening the reply, once.** When a reply arrives, its flap folds up, a sheet rises out of the envelope and settles larger, the envelope falls away, and the designed positions appear on the sheet one by one, about two seconds in all. The sheet then stays as the page's picture of the layout, in place of the separate preview. It is CSS keyframes on `transform` and `opacity` only. SVG content has no stacking order to animate, so the flap is two shapes: the closed one folds to its hinge in front of the sheet, and the open one unfolds behind it.
+  - The state machine records `opened`, so turning away and back, or returning from the table, shows the open reply without replaying.
+  - Any key or a press on the reply skips to the end. The reply's question takes the focus and is read out with 「占卜師的回信到了」.
+  - With reduced motion there is no envelope and no rising: the sheet and its cards fade in over 200 ms.

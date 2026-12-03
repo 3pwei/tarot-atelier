@@ -14,35 +14,34 @@ import { designSpread } from "@/application/use-cases/designSpread";
 import { checkSituation } from "@/domain/spread/design/spreadDesign";
 import { createClientId } from "@/presentation/components/spread/useSpreadSession";
 import {
-  crystalBallReducer,
-  FIRST_CRYSTAL_BALL_STATE,
-  type CrystalBallState,
-} from "@/presentation/components/crystal-ball/crystalBall";
+  letterReducer,
+  FIRST_LETTER_STATE,
+  type LetterState,
+} from "@/presentation/components/letter/letter";
 import { useAtelierServices } from "@/presentation/services/atelierServices";
 
-export interface CrystalBallHandle {
-  readonly state: CrystalBallState;
+export interface LetterHandle {
+  readonly state: LetterState;
   readonly edit: (situation: string) => void;
   /** Checks the situation, then asks the designer. */
   readonly design: () => void;
   readonly cancel: () => void;
+  /** The reply has been opened; it is not opened again this visit. */
+  readonly open: () => void;
   readonly read: () => void;
   readonly leaveTable: () => void;
   readonly describeAgain: () => void;
 }
 
 /**
- * The crystal ball as one small machine, kept for the whole visit: the
+ * The letter page as one small machine, kept for the whole visit: the
  * reader can turn to other pages and come back to what they wrote and what
  * was designed. It lives in memory only, so a reload or a new visit starts
  * afresh, and nothing is stored on the device.
  */
-function useCrystalBallSession(createId: () => string): CrystalBallHandle {
+function useLetterSession(createId: () => string): LetterHandle {
   const { spreadDesigner } = useAtelierServices();
-  const [state, dispatch] = useReducer(
-    crystalBallReducer,
-    FIRST_CRYSTAL_BALL_STATE,
-  );
+  const [state, dispatch] = useReducer(letterReducer, FIRST_LETTER_STATE);
   const asking = useRef<AbortController>(undefined);
 
   // A design still on its way is let go only when the visit ends.
@@ -77,6 +76,7 @@ function useCrystalBallSession(createId: () => string): CrystalBallHandle {
     (situation: string) => dispatch({ type: "edit", situation }),
     [],
   );
+  const open = useCallback(() => dispatch({ type: "open" }), []);
   const read = useCallback(() => dispatch({ type: "read" }), []);
   const leaveTable = useCallback(() => dispatch({ type: "leave-table" }), []);
   const describeAgain = useCallback(
@@ -84,17 +84,24 @@ function useCrystalBallSession(createId: () => string): CrystalBallHandle {
     [],
   );
   return useMemo(
-    () => ({ state, edit, design, cancel, read, leaveTable, describeAgain }),
-    [state, edit, design, cancel, read, leaveTable, describeAgain],
+    () => ({
+      state,
+      edit,
+      design,
+      cancel,
+      open,
+      read,
+      leaveTable,
+      describeAgain,
+    }),
+    [state, edit, design, cancel, open, read, leaveTable, describeAgain],
   );
 }
 
-const CrystalBallContext = createContext<CrystalBallHandle | undefined>(
-  undefined,
-);
+const LetterContext = createContext<LetterHandle | undefined>(undefined);
 
-/** Holds the crystal ball for the visit; the book wraps its pages in it. */
-export function CrystalBallSessionProvider({
+/** Holds the letter page for the visit; the book wraps its pages in it. */
+export function LetterSessionProvider({
   children,
   createId = createClientId,
 }: {
@@ -102,16 +109,16 @@ export function CrystalBallSessionProvider({
   /** Ids for designed spreads, e.g. fixed in tests. */
   readonly createId?: () => string;
 }) {
-  const session = useCrystalBallSession(createId);
-  return <CrystalBallContext value={session}>{children}</CrystalBallContext>;
+  const session = useLetterSession(createId);
+  return <LetterContext value={session}>{children}</LetterContext>;
 }
 
-/** The crystal ball kept for this visit. */
-export function useCrystalBall(): CrystalBallHandle {
-  const session = useContext(CrystalBallContext);
+/** The letter page kept for this visit. */
+export function useLetter(): LetterHandle {
+  const session = useContext(LetterContext);
   if (!session) {
     throw new Error(
-      "useCrystalBall needs a CrystalBallSessionProvider around the page; AtelierBook provides one.",
+      "useLetter needs a LetterSessionProvider around the page; AtelierBook provides one.",
     );
   }
   return session;

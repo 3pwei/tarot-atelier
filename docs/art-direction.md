@@ -82,15 +82,15 @@ The painted surfaces are SVG under `art/book/`, published as WebP under
 `public/book/` by `pnpm book-art`; the site never runs their SVG filters, so
 pages turn without repainting them.
 
-| Asset                                                      | Author                                                             | License / source                                         | Status                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------- | ----------------------------------------------- |
-| `art/book/cover.svg`                                       | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Phase 09 art                                    |
-| Milespapa mark on the cover                                | Milespapa (the site owner); traced from the owner's own logo image | Owner's brand, used with permission                      | Replace with the original vector when available |
-| `art/book/frontispiece.svg`                                | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Phase 09 art                                    |
-| `art/book/desk-portrait.svg`, `desk-landscape.svg`         | Tarot Atelier project, generated in code for this repository       | Original project asset                                   | Phase 09 art                                    |
-| Crystal ball (`CrystalBallArt.tsx`), crystal-ball tab icon | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Crystal ball page art                           |
-| IM Fell English                                            | Igino Marini (Google Fonts release)                                | SIL Open Font License 1.1, `@fontsource/im-fell-english` | Phase 09 font                                   |
-| 芫荽 Iansui                                                | The Iansui Project Authors (But Ko), from Fontworks Klee One       | SIL Open Font License 1.1, `@fontsource/iansui`          | Phase 09 font                                   |
+| Asset                                                                                   | Author                                                             | License / source                                         | Status                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------- | ----------------------------------------------- |
+| `art/book/cover.svg`                                                                    | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Phase 09 art                                    |
+| Milespapa mark on the cover                                                             | Milespapa (the site owner); traced from the owner's own logo image | Owner's brand, used with permission                      | Replace with the original vector when available |
+| `art/book/frontispiece.svg`                                                             | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Phase 09 art                                    |
+| `art/book/desk-portrait.svg`, `desk-landscape.svg`                                      | Tarot Atelier project, generated in code for this repository       | Original project asset                                   | Phase 09 art                                    |
+| Envelope, quill and inkwell, and the reply sheet (`EnvelopeArt.tsx`), envelope tab icon | Tarot Atelier project, drawn in code for this repository           | Original project asset                                   | Letter page art                                 |
+| IM Fell English                                                                         | Igino Marini (Google Fonts release)                                | SIL Open Font License 1.1, `@fontsource/im-fell-english` | Phase 09 font                                   |
+| 芫荽 Iansui                                                                             | The Iansui Project Authors (But Ko), from Fontworks Klee One       | SIL Open Font License 1.1, `@fontsource/iansui`          | Phase 09 font                                   |
 
 ## Pixel night deck
 

@@ -6,7 +6,7 @@ import {
 import {
   chapter,
   CODEX,
-  CRYSTAL_BALL,
+  LETTER,
   RECORDS,
 } from "@/presentation/components/book/bookPlace";
 import {
@@ -39,9 +39,9 @@ describe("chapterTitle", () => {
 });
 
 describe("contentsFor", () => {
-  it("lists the crystal ball, one chapter per spread in library order, then the appendix", () => {
+  it("lists the letter page, one chapter per spread in library order, then the appendix", () => {
     const entries = contentsFor([...BUILT_IN_TEMPLATES, saved]);
-    expect(entries[0]!.place).toEqual(CRYSTAL_BALL);
+    expect(entries[0]!.place).toEqual(LETTER);
     expect(entries.slice(1).map((entry) => entry.title)).toEqual([
       "The Three Cards",
       "The Single Card",
@@ -69,7 +69,7 @@ describe("contentsFor", () => {
       "V.",
       "VI.",
     ]);
-    // The crystal ball's two pages come before the chapters.
+    // The letter page's two pages come before the chapters.
     expect(entries.map((entry) => entry.page)).toEqual([
       3, 5, 7, 9, 11, 13, 93,
     ]);
@@ -86,7 +86,7 @@ describe("contentsFor", () => {
 
   it("still has an appendix when every spread was deleted", () => {
     expect(contentsFor([]).map((entry) => entry.title)).toEqual([
-      "The Crystal Ball",
+      "The Letter",
       "The Codex",
       "The Records",
     ]);
@@ -120,9 +120,9 @@ describe("titleLanguageOf", () => {
 
 describe("runningHeadFor", () => {
   it("pairs the numeral and the title above a chapter", () => {
-    const [crystalBall, first] = contentsFor(BUILT_IN_TEMPLATES);
+    const [letter, first] = contentsFor(BUILT_IN_TEMPLATES);
     expect(runningHeadFor(first!)).toBe("I · The Three Cards");
-    // The crystal ball is not numbered: its head is its title alone.
-    expect(runningHeadFor(crystalBall!)).toBe("The Crystal Ball");
+    // the letter is not numbered: its head is its title alone.
+    expect(runningHeadFor(letter!)).toBe("The Letter");
   });
 });

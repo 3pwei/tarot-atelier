@@ -6,7 +6,7 @@ export type BookPlace =
   | { readonly kind: "cover" }
   | { readonly kind: "frontispiece" }
   | { readonly kind: "contents" }
-  | { readonly kind: "crystal-ball" }
+  | { readonly kind: "letter" }
   | { readonly kind: "chapter"; readonly templateId: string }
   | { readonly kind: "codex" }
   | { readonly kind: "records" };
@@ -14,7 +14,7 @@ export type BookPlace =
 export const COVER: BookPlace = Object.freeze({ kind: "cover" });
 export const FRONTISPIECE: BookPlace = Object.freeze({ kind: "frontispiece" });
 export const CONTENTS: BookPlace = Object.freeze({ kind: "contents" });
-export const CRYSTAL_BALL: BookPlace = Object.freeze({ kind: "crystal-ball" });
+export const LETTER: BookPlace = Object.freeze({ kind: "letter" });
 export const CODEX: BookPlace = Object.freeze({ kind: "codex" });
 export const RECORDS: BookPlace = Object.freeze({ kind: "records" });
 
@@ -35,7 +35,7 @@ const TEMPLATE_ID_PATTERN = /^[A-Za-z0-9-]{1,80}$/u;
 export function placeFromHash(hash: string): BookPlace {
   const name = hash.startsWith("#") ? hash.slice(1) : hash;
   if (name === "contents") return CONTENTS;
-  if (name === "crystal-ball") return CRYSTAL_BALL;
+  if (name === "letter") return LETTER;
   if (name === "codex") return CODEX;
   if (name === "records") return RECORDS;
   if (name.startsWith(CHAPTER_HASH_PREFIX)) {
@@ -53,8 +53,8 @@ export function hashFor(place: BookPlace): string {
       return "";
     case "contents":
       return "#contents";
-    case "crystal-ball":
-      return "#crystal-ball";
+    case "letter":
+      return "#letter";
     case "codex":
       return "#codex";
     case "records":
@@ -72,7 +72,7 @@ export function placeBefore(place: BookPlace): BookPlace {
       return COVER;
     case "contents":
       return FRONTISPIECE;
-    case "crystal-ball":
+    case "letter":
     case "chapter":
     case "codex":
     case "records":

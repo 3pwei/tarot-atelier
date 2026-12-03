@@ -61,8 +61,8 @@ export interface SpreadUiState {
 
 /**
  * Where a table starts: a template in the library (a chapter's spread, or
- * the library's first), or a spread given whole, such as one the crystal
- * ball designed, which the library never holds.
+ * the library's first), or a spread given whole, such as one designed
+ * in reply to a letter, which the library never holds.
  */
 export type TableStart =
   | { readonly kind: "template"; readonly templateId?: string }

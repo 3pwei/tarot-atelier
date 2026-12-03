@@ -5,7 +5,7 @@ import type {
 import {
   chapter,
   CODEX,
-  CRYSTAL_BALL,
+  LETTER,
   RECORDS,
   type BookPlace,
 } from "@/presentation/components/book/bookPlace";
@@ -22,8 +22,8 @@ export const BUILT_IN_CHAPTER_TITLES: Readonly<Record<string, string>> =
     circle: "The Circle",
   });
 
-/** The crystal ball's page, before the chapters; the tab reaches it. */
-export const CRYSTAL_BALL_TITLE = "The Crystal Ball";
+/** The letter's page, before the chapters; the tab reaches it. */
+export const LETTER_TITLE = "The Letter";
 
 export const APPENDIX_TITLES = Object.freeze({
   codex: "The Codex",
@@ -44,12 +44,12 @@ export interface ContentsEntry {
   readonly section: ContentsSection;
 }
 
-/** The frontispiece is page 1 and the contents page 2; the crystal ball follows. */
-const CRYSTAL_BALL_PAGE = 3;
+/** The frontispiece is page 1 and the contents page 2; the letter follows. */
+const LETTER_PAGE = 3;
 /** Each chapter is a spread of two pages: the question, then the table. */
 const PAGES_PER_CHAPTER = 2;
-/** The chapters follow the crystal ball's two pages. */
-const FIRST_CHAPTER_PAGE = CRYSTAL_BALL_PAGE + PAGES_PER_CHAPTER;
+/** The chapters follow the letter's two pages. */
+const FIRST_CHAPTER_PAGE = LETTER_PAGE + PAGES_PER_CHAPTER;
 /** Leaves of the codex before the records, one per card plus its title page. */
 const CODEX_PAGES = 80;
 
@@ -64,8 +64,8 @@ export function chapterTitle(template: SpreadTemplate): string {
 }
 
 /**
- * Every entry of the book after the contents, in reading order: the crystal
- * ball, one chapter per spread in the library, then the appendix. Page
+ * Every entry of the book after the contents, in reading order: the letter
+ * page, one chapter per spread in the library, then the appendix. Page
  * numbers follow from that order; the contents page lists the spreads.
  */
 export function contentsFor(
@@ -98,15 +98,15 @@ export function contentsFor(
       section: "appendix",
     },
   ];
-  const crystalBall: ContentsEntry = {
-    place: CRYSTAL_BALL,
+  const letter: ContentsEntry = {
+    place: LETTER,
     numeral: "",
-    title: CRYSTAL_BALL_TITLE,
+    title: LETTER_TITLE,
     titleLanguage: "en",
-    page: CRYSTAL_BALL_PAGE,
+    page: LETTER_PAGE,
     section: "oracle",
   };
-  return [crystalBall, ...chapters, ...appendix];
+  return [letter, ...chapters, ...appendix];
 }
 
 /** Latin letters, digits, spaces and plain punctuation fit the English face. */
