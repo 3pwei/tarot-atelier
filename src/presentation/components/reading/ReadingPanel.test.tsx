@@ -12,6 +12,7 @@ import {
   spreadOf,
   standardRegistry,
 } from "@/domain/reading/testing/readingFixtures";
+import type { DrawnPosition } from "@/domain/reading/drawnCards";
 import type { ReadingAllowance } from "@/domain/reading/readingAllowance";
 import type { ReadingSource } from "@/domain/reading/types";
 import type { Spread } from "@/domain/spread/types";
@@ -46,6 +47,7 @@ function Harness(props: {
   readonly revealed?: boolean;
   readonly source?: ReadingSource;
   readonly allowance?: ReadingAllowance;
+  readonly drawnPositions?: readonly DrawnPosition[];
 }) {
   const [createRequestId] = useState(uuids);
   const session = useReadingSession({
@@ -62,6 +64,7 @@ function Harness(props: {
       onShare={() => undefined}
       heading={<p>Card Reading</p>}
       allowance={props.allowance}
+      drawnPositions={props.drawnPositions}
     />
   );
 }
@@ -171,6 +174,10 @@ describe("ReadingPanel", () => {
       calls[0]?.answer({ ok: false, failure: "provider-failed" }),
     );
 
+    // One way to ask again, not two.
+    expect(
+      screen.queryByRole("button", { name: "重新產生" }),
+    ).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "再試一次" }));
     expect(calls).toHaveLength(2);
     expect(calls[1]?.requestId).toBe(calls[0]?.requestId);
@@ -288,6 +295,35 @@ describe("ReadingPanel", () => {
   it("shows no count when the allowance is unknown", () => {
     render(<Harness requester={realRequester()} />);
     expect(screen.queryByText(/免費解讀/u)).not.toBeInTheDocument();
+  });
+
+  it("shows the cards drawn and mists the reading once none are left", () => {
+    const { container } = render(
+      <Harness
+        requester={realRequester()}
+        allowance={{ limit: 5, remaining: 0 }}
+        drawnPositions={[
+          {
+            index: 1,
+            name: "過去",
+            primary: { name: "星星", orientation: "upright" },
+          },
+          {
+            index: 2,
+            primary: { name: "高塔", orientation: "reversed" },
+            jumper: { name: "聖杯三", orientation: "upright" },
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("過去")).toBeInTheDocument();
+    expect(screen.getByText("星星・正位")).toBeInTheDocument();
+    expect(screen.getByText("牌位 2")).toBeInTheDocument();
+    expect(screen.getByText("跳牌 聖杯三・正位")).toBeInTheDocument();
+    // The mist is drawn, so no reading text is hidden on the page.
+    const mist = container.querySelector(".frosted-reading__lines");
+    expect(mist).toHaveAttribute("aria-hidden", "true");
+    expect(mist).toHaveTextContent("");
   });
 
   it("puts a used-up notice where the button stood once none are left", () => {

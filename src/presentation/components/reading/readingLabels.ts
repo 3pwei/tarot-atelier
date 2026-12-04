@@ -23,7 +23,7 @@ export const FAILURE_MESSAGES: Readonly<Record<ReadingFailure, string>> =
     "request-id-conflict": "牌陣在產生途中改變了，請重新產生。",
     cancelled: "已取消這次解讀，牌陣保持不變。",
     "allowance-used-up": "今日的免費解讀已用完，明天會再恢復。",
-    "provider-failed": "解讀暫時無法產生，請再試一次。",
+    "provider-failed": "星象連結中斷了，這次不扣次數，請再試一次。",
     "invalid-result": "解讀內容格式有誤，已略過。請再試一次。",
   });
 
@@ -108,6 +108,9 @@ export const ALLOWANCE_COPY = Object.freeze({
     `今日免費解讀 剩 ${remaining} / ${limit} 次`,
   last: "今日最後 1 次免費解讀",
   usedUpTitle: "今日的星象連結已用盡",
+  positionLabel: (index: number, name: string | undefined) =>
+    name ?? `牌位 ${index}`,
+  jumperPrefix: "跳牌",
   usedUpBody: (limit: number | undefined) =>
     limit === undefined
       ? "明天會再恢復免費解讀"

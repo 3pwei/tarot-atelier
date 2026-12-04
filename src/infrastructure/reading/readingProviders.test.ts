@@ -14,16 +14,27 @@ describe("createBrowserReadingProvider", () => {
     const provider = createBrowserReadingProvider(standardRegistry, {
       ...config,
       aiReadings: false,
+      sampleFallback: true,
     });
     expect(provider).toMatchObject({ id: "prewritten", source: "prewritten" });
   });
 
-  it("asks AI first and falls back to pre-written content when on", () => {
+  it("asks AI first and falls back to pre-written content when samples are on", () => {
     const provider = createBrowserReadingProvider(standardRegistry, {
       ...config,
       aiReadings: true,
+      sampleFallback: true,
     });
     expect(provider).toMatchObject({ id: "http+prewritten", source: "ai" });
+  });
+
+  it("asks AI alone, with no sample in its place, when samples are paused", () => {
+    const provider = createBrowserReadingProvider(standardRegistry, {
+      ...config,
+      aiReadings: true,
+      sampleFallback: false,
+    });
+    expect(provider).toMatchObject({ id: "http", source: "ai" });
   });
 });
 

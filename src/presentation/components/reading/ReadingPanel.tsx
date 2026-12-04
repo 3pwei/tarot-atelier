@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode, type Ref } from "react";
+import type { DrawnPosition } from "@/domain/reading/drawnCards";
 import {
   standingOf,
   type ReadingAllowance,
@@ -13,6 +14,7 @@ import {
   READING_COPY,
   SOURCE_COPY,
 } from "@/presentation/components/reading/readingLabels";
+import { FrostedReading } from "@/presentation/components/reading/FrostedReading";
 import {
   ReadingAllowanceNote,
   UsedUpAllowance,
@@ -37,6 +39,8 @@ interface ReadingPanelProps {
   readonly ref?: Ref<HTMLElement>;
   /** Free AI readings left today; none is shown when this is unknown. */
   readonly allowance?: ReadingAllowance;
+  /** The cards drawn, shown above the mist once readings are used up. */
+  readonly drawnPositions?: readonly DrawnPosition[];
 }
 
 /**
@@ -52,6 +56,7 @@ export function ReadingPanel({
   heading,
   ref,
   allowance,
+  drawnPositions = [],
 }: ReadingPanelProps) {
   const titleId = useId();
   const { state, build, stale } = session;
@@ -60,6 +65,8 @@ export function ReadingPanel({
   const topics = result?.sensitiveTopics ?? [];
   const failure =
     state.status === "failed" && !stale ? state.failure : undefined;
+  // After a failure 「再試一次」 asks again; a generate button would repeat it.
+  const offersRetry = failure !== undefined && isRetryable(failure);
   const usedUp =
     failure === "allowance-used-up" ||
     (allowance !== undefined && standingOf(allowance) === "used-up");
@@ -113,8 +120,11 @@ export function ReadingPanel({
                 </button>
               </>
             ) : usedUp ? (
-              <UsedUpAllowance allowance={allowance} />
-            ) : (
+              // With no reading yet, the notice sits on the mist instead.
+              result ? (
+                <UsedUpAllowance allowance={allowance} />
+              ) : null
+            ) : offersRetry ? null : (
               <button
                 type="button"
                 className="reading-generate"
@@ -139,7 +149,7 @@ export function ReadingPanel({
                 <span className="reading-status" role="status">
                   {FAILURE_MESSAGES[failure]}
                 </span>
-                {isRetryable(failure) ? (
+                {offersRetry ? (
                   <button
                     type="button"
                     className="ghost-action"
@@ -168,6 +178,10 @@ export function ReadingPanel({
           ) : null}
 
           <ProfessionalNote topics={topics} />
+
+          {usedUp && !result && !loading ? (
+            <FrostedReading positions={drawnPositions} allowance={allowance} />
+          ) : null}
 
           {result ? (
             <PrintedReading

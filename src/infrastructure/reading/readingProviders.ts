@@ -11,22 +11,26 @@ import { HttpReadingProvider } from "@/infrastructure/reading/httpReadingProvide
 import { PrewrittenReadingProvider } from "@/infrastructure/reading/prewrittenReadingProvider";
 
 /**
- * The browser's reading provider: AI first with pre-written readings as the
- * fallback when AI readings are on, pre-written readings alone otherwise.
+ * The browser's reading provider: pre-written readings alone when AI
+ * readings are off; otherwise AI, with pre-written readings standing in for
+ * a failed AI reading only where `sampleFallback` is on.
  */
 export function createBrowserReadingProvider(
   registry: DeckRegistry,
-  config: Pick<BrowserReadingConfig, "aiReadings" | "endpoint" | "timeoutMs">,
+  config: Pick<
+    BrowserReadingConfig,
+    "aiReadings" | "sampleFallback" | "endpoint" | "timeoutMs"
+  >,
 ): ReadingProvider {
   const prewritten = new PrewrittenReadingProvider(registry);
   if (!config.aiReadings) return prewritten;
-  return new FallbackReadingProvider(
-    new HttpReadingProvider({
-      endpoint: config.endpoint,
-      timeoutMs: config.timeoutMs,
-    }),
-    prewritten,
-  );
+  const ai = new HttpReadingProvider({
+    endpoint: config.endpoint,
+    timeoutMs: config.timeoutMs,
+  });
+  return config.sampleFallback
+    ? new FallbackReadingProvider(ai, prewritten)
+    : ai;
 }
 
 /** Where the browser reads free AI readings left: nowhere without AI readings. */

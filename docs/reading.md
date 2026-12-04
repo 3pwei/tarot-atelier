@@ -72,12 +72,12 @@ See [ADR 0003](./decisions/0003-ai-readings-on-pages-functions.md) for the decis
 
 **Endpoint** `POST /tarot/api/v1/readings` (`src/server/readingsEndpoint.ts`), body: a `ReadingRequest`.
 
-| Status        | Body                                             | Browser does                                                             |
-| ------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
-| 200           | `{ result }` (source `ai`)                       | Shows it, labelled 「AI 解讀」                                           |
-| 429           | `{ reason: "visitor-limit" }` or `"daily-limit"` | Shows 「今日的星象連結已用盡」 in place of the button, no sample reading |
-| 503           | `{ reason: "unavailable" }`                      | Falls back and says AI is unavailable                                    |
-| 400, 403, 413 | `{ error }`                                      | Falls back as unavailable                                                |
+| Status        | Body                                             | Browser does                                                                                  |
+| ------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 200           | `{ result }` (source `ai`)                       | Shows it, labelled 「AI 解讀」                                                                |
+| 429           | `{ reason: "visitor-limit" }` or `"daily-limit"` | Lists the cards drawn and mists the reading under 「今日的星象連結已用盡」; no sample reading |
+| 503           | `{ reason: "unavailable" }`                      | Falls back and says AI is unavailable                                                         |
+| 400, 403, 413 | `{ error }`                                      | Falls back as unavailable                                                                     |
 
 The browser also falls back after 60 seconds without an answer (`READING_WAIT_MS`), or when the endpoint cannot be reached.
 

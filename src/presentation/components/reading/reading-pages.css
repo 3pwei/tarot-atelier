@@ -198,6 +198,66 @@
   font-size: 12px;
 }
 
+/* Readings used up before any reading: the cards drawn, then a mist where
+   the reading would be. The misted lines are drawn, never written. */
+.reading-panel .frosted-reading__cards {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--book-ink);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.reading-panel .frosted-reading__cards li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.reading-panel .frosted-reading__position {
+  color: var(--book-ink-indigo);
+}
+
+.reading-panel .frosted-reading__jumper {
+  color: var(--book-ink-soft);
+}
+
+.reading-panel .frosted-reading__mist {
+  position: relative;
+  display: grid;
+  min-height: 150px;
+}
+
+.reading-panel .frosted-reading__mist > * {
+  grid-area: 1 / 1;
+}
+
+.reading-panel .frosted-reading__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+  filter: blur(4px);
+  opacity: 0.55;
+}
+
+.reading-panel .frosted-reading__lines span {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--book-ink-soft);
+}
+
+.reading-panel .frosted-reading__mist .reading-used-up {
+  align-self: center;
+  justify-self: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--book-paper) 80%, transparent);
+  text-align: center;
+}
+
 /* ---- The reading ---- */
 
 /* A section may run on to the next column, but its heading never stays

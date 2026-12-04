@@ -105,7 +105,7 @@ test("counts down today's free readings under the button", async ({
   await expect(panel.locator(READING_SECTIONS)).toHaveCount(3 + 3);
 });
 
-test("says today's free readings are used up, with no sample in their place", async ({
+test("shows the cards drawn and mists the reading once free readings are used up", async ({
   page,
   baseURL,
 }, testInfo) => {
@@ -121,21 +121,26 @@ test("says today's free readings are used up, with no sample in their place", as
   await expect(panel.getByText("明天會恢復 5 次免費解讀")).toBeVisible();
   await expect(panel.getByRole("button", { name: "產生解讀" })).toHaveCount(0);
   await expect(panel.locator(READING_SECTIONS)).toHaveCount(0);
+  // The cards drawn show above the mist, one line per position.
+  await expect(panel.locator(".frosted-reading__cards li")).toHaveCount(3);
   await panel.screenshot({
     path: testInfo.outputPath("allowance-used-up.png"),
   });
   expect(external).toEqual([]);
 });
 
-test("falls back to a labelled sample when the AI is unavailable", async ({
+test("asks to try again, with no sample, when the AI is unavailable", async ({
   page,
-}) => {
+}, testInfo) => {
   const { panel } = await finishSpread(page, {
     kind: "refusal",
     status: 503,
     reason: "unavailable",
   });
 
-  await expect(panel.getByText(/AI 解讀暫時無法使用/u)).toBeVisible();
-  await expect(panel.getByText("範例解牌，不是 AI")).toBeVisible();
+  await expect(panel.getByText(/星象連結中斷了/u)).toBeVisible();
+  await expect(panel.getByRole("button", { name: "再試一次" })).toBeVisible();
+  await expect(panel.getByText("範例解牌，不是 AI")).toHaveCount(0);
+  await expect(panel.locator(READING_SECTIONS)).toHaveCount(0);
+  await panel.screenshot({ path: testInfo.outputPath("ai-unavailable.png") });
 });

@@ -29,6 +29,7 @@ import { CardViewer } from "@/presentation/components/draw/CardViewer";
 import { PlacedCards } from "@/presentation/components/draw/PlacedCards";
 import { motionTimingStyle } from "@/presentation/components/draw/dealMotion";
 import { useMotionMode } from "@/presentation/components/draw/useMotionMode";
+import { drawnPositionsOf } from "@/domain/reading/drawnCards";
 import { ReadingPanel } from "@/presentation/components/reading/ReadingPanel";
 import {
   createRequestId as createReadingRequestId,
@@ -205,6 +206,11 @@ export function DrawExperience({
     createRequestId,
   });
   const allowance = useReadingAllowance(settledAttemptOf(reading.state));
+  const drawnPositions = useMemo(
+    () =>
+      reading.build.ok ? drawnPositionsOf(reading.build.request, registry) : [],
+    [reading.build, registry],
+  );
   const selected = spread.positions.find((p) => p.id === selectedId);
   const filled = spread.positions.filter((p) => p.drawResult).length;
   // `allRevealed` also holds for an empty table (nothing left unrevealed); a
@@ -250,6 +256,7 @@ export function DrawExperience({
         onShare={shareRound}
         heading={heading}
         allowance={allowance}
+        drawnPositions={drawnPositions}
       />
     </ReadingSpread>
   );
@@ -483,6 +490,7 @@ export function DrawExperience({
                   onShare={shareRound}
                   heading={<ReadingTitle />}
                   allowance={allowance}
+                  drawnPositions={drawnPositions}
                 />
               )}
             </div>
