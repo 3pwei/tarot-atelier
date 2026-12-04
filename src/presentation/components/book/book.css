@@ -28,6 +28,10 @@
   position: relative;
   min-height: 100dvh;
   display: grid;
+  /* One column no wider than the desk: a long unbroken line on a page (a
+     record's question, cut short with an ellipsis) must never widen the
+     column and push the book off screen. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 12px 10px;
   background: #1a0d05 var(--desk-portrait) center / cover no-repeat;

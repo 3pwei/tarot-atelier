@@ -104,3 +104,34 @@ test("reads a recorded round again from the history", async ({
     "已解讀",
   );
 });
+
+test("keeps the book on screen when a recorded question is long", async ({
+  page,
+}) => {
+  const question =
+    "面對目前的身體不適，你可以怎麼照顧自己、調整生活節奏，並找到支持你的資源與力量？";
+  await answerReadings(page, { kind: "reading" });
+  await openChapter(page);
+  await askMainQuestion(page, question);
+  await page.locator(".spread-board").scrollIntoViewIfNeeded();
+  await deckPile(page).click();
+  await pickAll(page, 3);
+  for (const index of [1, 2, 3]) await reveal(page, index);
+  await openReading(page);
+  await expect(page.getByText("AI 解讀", { exact: true })).toBeVisible();
+
+  // Load the records afresh, as a returning visitor would.
+  await page.goto("/#records");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "The Records" }),
+  ).toBeVisible();
+  await expect(recordList(page).getByRole("listitem")).toHaveCount(1);
+  // The question is cut short; the page stays within the screen.
+  const viewport = page.viewportSize();
+  const book = await page.locator(".book-spread").boundingBox();
+  if (!viewport || !book) throw new Error("no book on screen");
+  expect(book.x).toBeGreaterThanOrEqual(0);
+  expect(book.x + book.width).toBeLessThanOrEqual(viewport.width + 1);
+  await expect(page.getByText("已解讀")).toBeInViewport();
+});
