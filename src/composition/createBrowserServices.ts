@@ -9,6 +9,7 @@ import {
   READING_HISTORY_STORAGE_KEY,
   RETIRED_TABLE_STORAGE_KEY,
   SOUND_PREFERENCE_STORAGE_KEY,
+  LANGUAGE_PREFERENCE_STORAGE_KEY,
   SPREAD_TEMPLATE_STORAGE_KEY,
 } from "@/infrastructure/persistence/localStorageTextStorage";
 import {
@@ -48,6 +49,9 @@ export function createBrowserServices(): AtelierServices {
     pageSound: new WebAudioPageSound(),
     soundPreferenceStorage: new LocalStorageTextStorage(
       SOUND_PREFERENCE_STORAGE_KEY,
+    ),
+    languagePreferenceStorage: new LocalStorageTextStorage(
+      LANGUAGE_PREFERENCE_STORAGE_KEY,
     ),
     deckPreferenceStorage,
     seenDecksStorage: new LocalStorageTextStorage(SEEN_DECKS_STORAGE_KEY),

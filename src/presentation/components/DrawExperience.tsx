@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookTitles } from "@/presentation/components/book/bookLanguage";
 import {
   useCallback,
   useEffect,
@@ -545,9 +546,10 @@ const STILL_PAGE = () => undefined;
  * own page; the panel's heading names it for assistive tech.
  */
 function ReadingTitle() {
+  const { readingTitle, language } = useBookTitles();
   return (
-    <p className="book-title" lang="en" aria-hidden="true">
-      {BOOK_COPY.readingTitle}
+    <p className="book-title" lang={language} aria-hidden="true">
+      {readingTitle}
     </p>
   );
 }

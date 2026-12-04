@@ -1,5 +1,5 @@
+import { useBookTitles } from "@/presentation/components/book/bookLanguage";
 import { useId } from "react";
-import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
 import { BookPage } from "@/presentation/components/book/BookPage";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { EntryHead } from "@/presentation/components/book/EntryHead";
@@ -16,6 +16,7 @@ interface CodexPageProps {
 /** The appendix of every card and its meanings, printed on the page. */
 export function CodexPage({ entry, layout, onBack }: CodexPageProps) {
   const titleId = useId();
+  const titles = useBookTitles();
   return (
     <BookPage
       side="right"
@@ -25,7 +26,11 @@ export function CodexPage({ entry, layout, onBack }: CodexPageProps) {
       folio={entry.page}
     >
       <EntryHead entry={entry} onBack={onBack} />
-      <PageTitle id={titleId} title={BOOK_COPY.codexHeading} language="en" />
+      <PageTitle
+        id={titleId}
+        title={titles.codexHeading}
+        language={titles.language}
+      />
       <Codex layout={layout} />
     </BookPage>
   );

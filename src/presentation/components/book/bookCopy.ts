@@ -9,9 +9,6 @@ export const BOOK_COPY = {
   toContents: "Continue",
   toContentsLabel: "翻到目錄",
   disclaimer: "僅供娛樂與自我反思",
-  contentsTitle: "Contents",
-  contentsHead: "Contents",
-  spreadsSection: "— Spreads —",
   tabsLabel: "書籤",
   newDecksHint: "（有新牌組）",
   contentsHint: "點一下亮起，再點一下翻到這一章",
@@ -35,7 +32,6 @@ export const BOOK_COPY = {
   cardReadingLabel: "看解讀",
   /** Shares the finished table, beside "Card Reading". */
   share: "Share",
-  readingTitle: "Card Reading",
   toCards: "‹ The Cards",
   toCardsLabel: "回到牌陣",
   nextPage: "Next ›",
@@ -47,6 +43,4 @@ export const BOOK_COPY = {
     `解讀 第 ${spread}／${spreads} 頁`,
   questionHeading: "Question",
   positionsHeading: "Questions",
-  codexHeading: "The Codex of Cards",
-  recordsHeading: "The Records",
 } as const;

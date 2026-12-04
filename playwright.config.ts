@@ -9,6 +9,9 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://127.0.0.1:3000",
+    // The specs read the book by its English titles; the default Chinese
+    // titles and the switch have a spec of their own (title-language).
+    storageState: "e2e/support/englishTitles.json",
     trace: "retain-on-failure",
   },
   projects: [

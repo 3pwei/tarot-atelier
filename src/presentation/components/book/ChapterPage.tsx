@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookTitles } from "@/presentation/components/book/bookLanguage";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ConfirmDialog } from "@/presentation/components/dialog/ConfirmDialog";
 import { DrawExperience } from "@/presentation/components/DrawExperience";
@@ -50,6 +51,7 @@ export function ChapterPage({
   backLabel,
 }: ChapterPageProps) {
   const titleId = useId();
+  const titles = useBookTitles();
   const printedTitleId = useId();
   const [unfinished, setUnfinished] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -156,15 +158,15 @@ export function ChapterPage({
             heading: (
               <PageTitle
                 id={titleId}
-                title={BOOK_COPY.readingTitle}
-                language="en"
+                title={titles.readingTitle}
+                language={titles.language}
               />
             ),
             printedHeading: (
               <PageTitle
                 id={printedTitleId}
-                title={BOOK_COPY.readingTitle}
-                language="en"
+                title={titles.readingTitle}
+                language={titles.language}
               />
             ),
           }}
@@ -192,9 +194,10 @@ function ReadingRunningHead({
   readonly entry: ContentsEntry;
   readonly onToCards: () => void;
 }) {
+  const { readingTitle } = useBookTitles();
   return (
     <RunningHead
-      label={`${runningHeadFor(entry)} · ${BOOK_COPY.readingTitle}`}
+      label={`${runningHeadFor(entry)} · ${readingTitle}`}
       action={
         <BookFloatButton label={BOOK_COPY.toCardsLabel} onPress={onToCards}>
           <span lang="en">{BOOK_COPY.toCards}</span>

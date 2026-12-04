@@ -15,7 +15,7 @@ import {
   readingOrder,
 } from "@/presentation/components/book/turning/turnPlan";
 
-const entries = contentsFor(BUILT_IN_TEMPLATES);
+const entries = contentsFor(BUILT_IN_TEMPLATES, "en");
 const phone = { entries, facingPages: false };
 const desk = { entries, facingPages: true };
 

@@ -258,7 +258,7 @@ test("a reload starts from the default spread, even in the middle of a round", a
 }) => {
   await page.getByRole("textbox", { name: /^主問題/u }).fill("下個月的方向");
   await arrange(page);
-  await page.getByRole("button", { name: "五張十字", exact: true }).click();
+  await page.getByRole("button", { name: "十字路口", exact: true }).click();
   await finishArranging(page);
   await deckPile(page).click();
   await pickAll(page, 5);
@@ -296,7 +296,7 @@ test("the table fits the viewport without horizontal scrolling", async ({
   page,
 }) => {
   await arrange(page);
-  await page.getByRole("button", { name: "圓環", exact: true }).click();
+  await page.getByRole("button", { name: "全景之環", exact: true }).click();
   await expect(page.locator("[data-slot]")).toHaveCount(8);
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
@@ -332,10 +332,10 @@ test("named templates are saved, deleted and restored across reloads", async ({
   await page.getByRole("button", { name: "儲存", exact: true }).click();
   await expect(page.getByText("已把目前牌陣存成「斜放三張」。")).toBeVisible();
 
-  await page.getByRole("button", { name: "刪除牌陣「經典三張」" }).click();
+  await page.getByRole("button", { name: "刪除牌陣「時間之流」" }).click();
   await page.getByRole("button", { name: "刪除", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "經典三張", exact: true }),
+    page.getByRole("button", { name: "時間之流", exact: true }),
   ).toHaveCount(0);
   await page.waitForTimeout(400);
 
@@ -349,7 +349,7 @@ test("named templates are saved, deleted and restored across reloads", async ({
   await saved.click();
   await arrange(page);
   await expect(
-    page.getByRole("button", { name: "經典三張", exact: true }),
+    page.getByRole("button", { name: "時間之流", exact: true }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "空白牌桌" }).click();
   await expect(page.locator("[data-slot]")).toHaveCount(0);
@@ -359,7 +359,7 @@ test("named templates are saved, deleted and restored across reloads", async ({
 
   await page.getByRole("button", { name: "還原預設範例" }).click();
   await expect(
-    page.getByRole("button", { name: "經典三張", exact: true }),
+    page.getByRole("button", { name: "時間之流", exact: true }),
   ).toBeVisible();
 });
 
@@ -762,7 +762,7 @@ test("a library saved before short names gives the built-ins theirs after a relo
         templates: [
           {
             id: "three-card",
-            name: "經典三張",
+            name: "時間之流",
             builtIn: true,
             positions: [
               {

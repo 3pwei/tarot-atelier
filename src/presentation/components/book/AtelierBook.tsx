@@ -55,6 +55,7 @@ import {
   type LeafPrints,
 } from "@/presentation/components/book/turning/usePageTurns";
 import type { TurnDirection } from "@/presentation/components/book/turning/turnPlan";
+import { BookLanguageProvider } from "@/presentation/components/book/bookLanguage";
 import { useSoundPreference } from "@/presentation/components/book/turning/useSoundPreference";
 import { useTurnOncePrinted } from "@/presentation/components/book/turning/useTurnOncePrinted";
 import { useBookLocation } from "@/presentation/components/book/useBookLocation";
@@ -75,6 +76,15 @@ const deskStyle = {
  * through the book turns its pages.
  */
 export function AtelierBook() {
+  return (
+    <BookLanguageProvider>
+      <BookPages />
+    </BookLanguageProvider>
+  );
+}
+
+/** The book itself, inside the reader's chosen language. */
+function BookPages() {
   const { place, turned, turnTo, replaceWith } = useBookLocation();
   const entries = useContents(place);
   const facingPages = useFacingPages();

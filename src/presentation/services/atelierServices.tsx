@@ -11,6 +11,7 @@ import type {
   ReadingHistoryStorage,
   RetiredTableStorage,
   SoundPreferenceStorage,
+  LanguagePreferenceStorage,
   SpreadTemplateStorage,
 } from "@/application/ports/textStorage";
 import type { DeckRegistry } from "@/domain/deck/deckRegistry";
@@ -35,6 +36,7 @@ export interface AtelierServices {
   readonly share: ShareServices;
   readonly pageSound: PageSound;
   readonly soundPreferenceStorage: SoundPreferenceStorage;
+  readonly languagePreferenceStorage: LanguagePreferenceStorage;
   readonly deckPreferenceStorage: DeckPreferenceStorage;
   readonly seenDecksStorage: SeenDecksStorage;
 }

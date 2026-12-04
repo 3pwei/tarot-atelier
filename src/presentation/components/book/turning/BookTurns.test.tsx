@@ -1,3 +1,4 @@
+import { languageStorageFor } from "@/application/testing/languageStorage";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PageSoundKind } from "@/application/ports/pageSound";
@@ -48,6 +49,8 @@ function renderBook(soundStorage = new MemoryTextStorage()) {
       play: (kind, durationMs) => played.push({ kind, durationMs }),
     },
     soundPreferenceStorage: soundStorage,
+    // These follow the turning, read by the English titles.
+    languagePreferenceStorage: languageStorageFor("en"),
   });
   render(
     <AtelierServicesProvider services={services}>
@@ -59,11 +62,18 @@ function renderBook(soundStorage = new MemoryTextStorage()) {
 
 const tap = (element: Element) => fireEvent.click(element, { detail: 1 });
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
-/** Lets the browser-only reads after mounting (storage, sizes) settle. */
+/**
+ * Lets the browser-only reads after mounting (storage, sizes) settle. They
+ * chain over two frames: the reader's language, then the contents titled
+ * in it.
+ */
 async function settle() {
-  await act(async () => {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  });
+  const frame = () =>
+    act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+  await frame();
+  await frame();
 }
 
 /** A tab turns once its page is laid out and copied for the leaf. */

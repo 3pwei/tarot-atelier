@@ -1,3 +1,5 @@
+import { languageStorageFor } from "@/application/testing/languageStorage";
+import type { SiteLanguage } from "@/application/use-cases/languagePreference";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryTextStorage } from "@/application/testing/memoryTextStorage";
@@ -43,8 +45,15 @@ function stubScreen({ facingPages }: { readonly facingPages: boolean }) {
   );
 }
 
-function renderBook(templateStorage = new MemoryTextStorage()) {
-  const services = createTestServices({ templateStorage });
+function renderBook(
+  templateStorage = new MemoryTextStorage(),
+  language: SiteLanguage = "en",
+) {
+  const services = createTestServices({
+    templateStorage,
+    // Read by the English titles; the Chinese ones have tests of their own.
+    languagePreferenceStorage: languageStorageFor(language),
+  });
   return render(
     <AtelierServicesProvider services={services}>
       <AtelierBook />
@@ -174,6 +183,59 @@ describe("AtelierBook", () => {
       "target",
       "_blank",
     );
+  });
+
+  it("titles the book in Chinese until the reader switches, and remembers the switch", async () => {
+    const languagePreferenceStorage = new MemoryTextStorage();
+    render(
+      <AtelierServicesProvider
+        services={createTestServices({ languagePreferenceStorage })}
+      >
+        <AtelierBook />
+      </AtelierServicesProvider>,
+    );
+    tap(screen.getByRole("button", { name: "打開魔法書" }));
+    tap(await screen.findByRole("button", { name: "翻到目錄" }));
+
+    expect(
+      await screen.findByRole("button", { name: /^十字路口，/u }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "目錄" })).toBeInTheDocument();
+    const chinese = screen.getByRole("button", { name: "章節名稱改用中文" });
+    expect(chinese).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "章節名稱改用英文" }));
+    expect(
+      await screen.findByRole("button", { name: /^The Cross，/u }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Contents" }),
+    ).toBeInTheDocument();
+    expect(JSON.parse(languagePreferenceStorage.value ?? "")).toMatchObject({
+      language: "en",
+    });
+  });
+
+  it("switches the titles even where the browser refuses to store the choice", async () => {
+    const languagePreferenceStorage = new MemoryTextStorage();
+    languagePreferenceStorage.write = () => {
+      throw new Error("storage is off");
+    };
+    render(
+      <AtelierServicesProvider
+        services={createTestServices({ languagePreferenceStorage })}
+      >
+        <AtelierBook />
+      </AtelierServicesProvider>,
+    );
+    tap(screen.getByRole("button", { name: "打開魔法書" }));
+    tap(await screen.findByRole("button", { name: "翻到目錄" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "章節名稱改用英文" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Contents" }),
+    ).toBeInTheDocument();
   });
 
   it("goes back to the contents from a chapter", async () => {

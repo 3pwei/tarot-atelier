@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookTitles } from "@/presentation/components/book/bookLanguage";
 import {
   useCallback,
   useEffect,
@@ -289,6 +290,7 @@ function RecordsSpread({
   recordHeadingId,
   ref,
 }: RecordsSpreadProps) {
+  const titles = useBookTitles();
   const facing = layout === "facing-pages";
   const listShown = facing || view.view === "list";
   const recordShown =
@@ -337,8 +339,8 @@ function RecordsSpread({
       {listShown && (
         <PageTitle
           id={titleId}
-          title={BOOK_COPY.recordsHeading}
-          language="en"
+          title={titles.records}
+          language={titles.language}
         />
       )}
       <div className="records paper-surface" data-layout={layout}>

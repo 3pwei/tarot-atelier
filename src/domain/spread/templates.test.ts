@@ -181,10 +181,10 @@ describe("deleting and restoring", () => {
 
     const restored = restoreBuiltIns(removal.library);
     expect(restored.map((t) => t.name)).toEqual([
-      "經典三張",
+      "時間之流",
       "單張指引",
-      "五張十字",
-      "圓環",
+      "十字路口",
+      "全景之環",
       "我的",
     ]);
     expect(missingBuiltIns(restored)).toEqual([]);
@@ -204,16 +204,79 @@ describe("template library storage", () => {
 
   it("offers the single-card spread first among the built-ins after three cards", () => {
     expect(BUILT_IN_TEMPLATES.map((template) => template.name)).toEqual([
-      "經典三張",
+      "時間之流",
       "單張指引",
-      "五張十字",
-      "圓環",
+      "十字路口",
+      "全景之環",
     ]);
     const single = BUILT_IN_TEMPLATES[1]!;
     expect(single.positions).toHaveLength(1);
     // It answers the main question itself, under the usual rule that every
     // position has a question.
     expect(single.positions[0]!.question).toBe("這個問題的答案是什麼？");
+  });
+
+  describe("a library saved before the built-ins were renamed (v3)", () => {
+    const OLD_NAMES: Readonly<Record<string, string>> = {
+      "three-card": "經典三張",
+      "five-card": "五張十字",
+      circle: "圓環",
+    };
+    const v3 = (templates: readonly unknown[]) => ({
+      schemaVersion: 3,
+      templates,
+    });
+    const asStored = BUILT_IN_TEMPLATES.map((template) => ({
+      ...template,
+      name: OLD_NAMES[template.id] ?? template.name,
+    }));
+
+    it("gives untouched built-ins their new names", () => {
+      expect(
+        parseTemplateLibrary(v3(asStored))?.map((template) => template.name),
+      ).toEqual(["時間之流", "單張指引", "十字路口", "全景之環"]);
+    });
+
+    it("keeps a name the reader gave a built-in", () => {
+      const renamed = asStored.map((template) =>
+        template.id === "circle" ? { ...template, name: "我的圓" } : template,
+      );
+      expect(
+        parseTemplateLibrary(v3(renamed))?.find(
+          (template) => template.id === "circle",
+        )?.name,
+      ).toBe("我的圓");
+    });
+
+    it("keeps the old name when a saved spread already uses the new one", () => {
+      const custom = {
+        ...asStored[2]!,
+        id: "mine",
+        name: "十字路口",
+        builtIn: false,
+      };
+      const library = parseTemplateLibrary(v3([...asStored, custom]));
+      expect(
+        library?.find((template) => template.id === "five-card")?.name,
+      ).toBe("五張十字");
+      expect(library?.find((template) => template.id === "mine")?.name).toBe(
+        "十字路口",
+      );
+    });
+
+    it("never renames a spread the reader saved under an old name", () => {
+      const custom = {
+        ...asStored[0]!,
+        id: "mine",
+        name: "圓環",
+        builtIn: false,
+      };
+      expect(
+        parseTemplateLibrary(
+          v3([...asStored.filter((t) => t.id !== "circle"), custom]),
+        )?.find((template) => template.id === "mine")?.name,
+      ).toBe("圓環");
+    });
   });
 
   describe("a library saved before the single-card spread (v1)", () => {
@@ -230,7 +293,7 @@ describe("template library storage", () => {
       );
       expect(
         parseTemplateLibrary(v1(library))?.map((template) => template.name),
-      ).toEqual(["經典三張", "單張指引", "五張十字", "圓環", "我的"]);
+      ).toEqual(["時間之流", "單張指引", "十字路口", "全景之環", "我的"]);
     });
 
     it("gets it first when the three-card spread was deleted", () => {
@@ -296,7 +359,7 @@ describe("template library storage", () => {
         schemaVersion: 1,
         templates: [
           BUILT_IN_TEMPLATES[0],
-          { ...BUILT_IN_TEMPLATES[1], name: "經典三張" },
+          { ...BUILT_IN_TEMPLATES[1], name: "時間之流" },
         ],
       },
     ],

@@ -54,6 +54,10 @@ Dependencies only point inward. `domain` is pure TypeScript and has no React, Ne
 - `PrewrittenReadingProvider` composes readings from versioned, lazily loaded content in `infrastructure/reading/content`. See [`reading.md`](./reading.md) and [ADR 0002](./decisions/0002-reading-provider-boundary.md).
 - AI readings: the browser's `FallbackReadingProvider` asks `HttpReadingProvider` first and falls back to pre-written readings. The endpoint (`server/readingsEndpoint.ts`) runs `serveReading` with `AiReadingProvider`, `WorkersAiTextGenerator` and `D1UsageLimiter` behind the `TextGenerator` and `UsageLimiter` ports. See [ADR 0003](./decisions/0003-ai-readings-on-pages-functions.md).
 
+## Language
+
+The reader chooses the language of the book's titles with 中 / EN on the contents page; Chinese until they choose (owner decision, 2026-12-04). The choice is a versioned preference (`application/use-cases/languagePreference.ts`, stored under `tarot-atelier:language`) shared through `BookLanguageProvider`, read before the first paint with `useSyncExternalStore` so the contents never shows one language and then the other. Every title the book prints in both languages lives in `presentation/components/book/bookTitles.ts`; a built-in spread's Chinese chapter title is its own name, and a spread the reader saved keeps its name in both. Only titles switch for now; the rest of the site and AI readings stay in Chinese, and a full English site is a later phase.
+
 ## Future extension points
 
 Table scenes and uploaded decks will use versioned schemas plus registries or application ports. Infrastructure implementations are injected rather than imported into domain code.

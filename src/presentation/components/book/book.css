@@ -315,6 +315,33 @@
   text-transform: none;
 }
 
+/* The contents' switches: the titles' language, then the page sound. */
+.book-contents__switches {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--book-space-2);
+}
+
+.book-language {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.book-language__option {
+  min-width: 32px;
+}
+
+/* The language in use is underlined; the other is quieter. */
+.book-language__option[aria-pressed="false"] {
+  opacity: 0.55;
+}
+
+.book-language__option[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .book-title {
   margin: var(--book-space-2) 0 0;
   font-family: var(--book-text);

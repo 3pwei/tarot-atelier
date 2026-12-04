@@ -43,7 +43,7 @@ test("cancelling keeps editing with the changes in place", async ({ page }) => {
   await page.getByRole("button", { name: "結束編輯" }).click();
 
   const dialog = unsavedDialog(page);
-  await expect(dialog).toContainText("牌陣庫裡的「經典三張」");
+  await expect(dialog).toContainText("牌陣庫裡的「時間之流」");
   // Cancel holds the focus, so Enter alone never discards the changes.
   await expect(dialog.getByRole("button", { name: "取消" })).toBeFocused();
   await dialog.getByRole("button", { name: "取消" }).click();
@@ -65,7 +65,7 @@ test("leaving anyway restores the library's version", async ({ page }) => {
   await expect(page.locator("[data-slot]")).toHaveCount(3);
   expect(await slotX(page, 1)).toBeCloseTo(before, 5);
   await expect(
-    page.getByText("已還原成牌陣庫裡的「經典三張」。"),
+    page.getByText("已還原成牌陣庫裡的「時間之流」。"),
   ).toBeAttached();
   await expect(page.getByRole("textbox", { name: /^主問題/u })).not.toHaveValue(
     "",
