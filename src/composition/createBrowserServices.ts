@@ -11,7 +11,10 @@ import {
   SOUND_PREFERENCE_STORAGE_KEY,
   SPREAD_TEMPLATE_STORAGE_KEY,
 } from "@/infrastructure/persistence/localStorageTextStorage";
-import { createBrowserReadingProvider } from "@/infrastructure/reading/readingProviders";
+import {
+  createBrowserReadingAllowance,
+  createBrowserReadingProvider,
+} from "@/infrastructure/reading/readingProviders";
 import { createBrowserSpreadDesigner } from "@/infrastructure/spread-design/spreadDesigners";
 import { BrowserSharer } from "@/infrastructure/share/browserSharer";
 import { WebAudioPageSound } from "@/infrastructure/sound/webAudioPageSound";
@@ -32,6 +35,7 @@ export function createBrowserServices(): AtelierServices {
       registry,
       browserReadingConfig,
     ),
+    readingAllowance: createBrowserReadingAllowance(browserReadingConfig),
     spreadDesigner: createBrowserSpreadDesigner(browserReadingConfig),
     templateStorage: new LocalStorageTextStorage(SPREAD_TEMPLATE_STORAGE_KEY),
     historyStorage: new LocalStorageTextStorage(READING_HISTORY_STORAGE_KEY),

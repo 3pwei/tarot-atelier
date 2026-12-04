@@ -1,6 +1,11 @@
 "use client";
 
 import { useId, type ReactNode, type Ref } from "react";
+import type { DrawnPosition } from "@/domain/reading/drawnCards";
+import {
+  standingOf,
+  type ReadingAllowance,
+} from "@/domain/reading/readingAllowance";
 import type { ReadingSource } from "@/domain/reading/types";
 import {
   FAILURE_MESSAGES,
@@ -9,8 +14,14 @@ import {
   READING_COPY,
   SOURCE_COPY,
 } from "@/presentation/components/reading/readingLabels";
+import { FrostedReading } from "@/presentation/components/reading/FrostedReading";
+import {
+  ReadingAllowanceNote,
+  UsedUpAllowance,
+} from "@/presentation/components/reading/ReadingAllowanceNote";
 import { ProfessionalNote } from "@/presentation/components/reading/ProfessionalNote";
 import { PrintedReading } from "@/presentation/components/reading/PrintedReading";
+import { isRetryable } from "@/presentation/components/reading/readingSession";
 import type { ReadingSession } from "@/presentation/components/reading/useReadingSession";
 import { SHARE_COPY } from "@/presentation/components/share/shareLabels";
 
@@ -26,6 +37,10 @@ interface ReadingPanelProps {
   readonly heading: ReactNode;
   /** The panel itself, which can take the focus when it is turned to. */
   readonly ref?: Ref<HTMLElement>;
+  /** Free AI readings left today; none is shown when this is unknown. */
+  readonly allowance?: ReadingAllowance;
+  /** The cards drawn, shown above the mist once readings are used up. */
+  readonly drawnPositions?: readonly DrawnPosition[];
 }
 
 /**
@@ -40,12 +55,21 @@ export function ReadingPanel({
   onShare,
   heading,
   ref,
+  allowance,
+  drawnPositions = [],
 }: ReadingPanelProps) {
   const titleId = useId();
   const { state, build, stale } = session;
   const loading = state.status === "loading";
   const result = state.status === "ready" ? state.result : undefined;
   const topics = result?.sensitiveTopics ?? [];
+  const failure =
+    state.status === "failed" && !stale ? state.failure : undefined;
+  // After a failure 「再試一次」 asks again; a generate button would repeat it.
+  const offersRetry = failure !== undefined && isRetryable(failure);
+  const usedUp =
+    failure === "allowance-used-up" ||
+    (allowance !== undefined && standingOf(allowance) === "used-up");
 
   return (
     <section
@@ -95,7 +119,12 @@ export function ReadingPanel({
                   {READING_COPY.cancel}
                 </button>
               </>
-            ) : (
+            ) : usedUp ? (
+              // With no reading yet, the notice sits on the mist instead.
+              result ? (
+                <UsedUpAllowance allowance={allowance} />
+              ) : null
+            ) : offersRetry ? null : (
               <button
                 type="button"
                 className="reading-generate"
@@ -115,12 +144,12 @@ export function ReadingPanel({
             >
               {SHARE_COPY.open}
             </button>
-            {state.status === "failed" && !stale ? (
+            {failure && failure !== "allowance-used-up" ? (
               <>
                 <span className="reading-status" role="status">
-                  {FAILURE_MESSAGES[state.failure]}
+                  {FAILURE_MESSAGES[failure]}
                 </span>
-                {state.failure === "cancelled" ? null : (
+                {offersRetry ? (
                   <button
                     type="button"
                     className="ghost-action"
@@ -128,8 +157,11 @@ export function ReadingPanel({
                   >
                     {READING_COPY.retry}
                   </button>
-                )}
+                ) : null}
               </>
+            ) : null}
+            {allowance && !loading && !usedUp ? (
+              <ReadingAllowanceNote allowance={allowance} />
             ) : null}
           </div>
 
@@ -146,6 +178,10 @@ export function ReadingPanel({
           ) : null}
 
           <ProfessionalNote topics={topics} />
+
+          {usedUp && !result && !loading ? (
+            <FrostedReading positions={drawnPositions} allowance={allowance} />
+          ) : null}
 
           {result ? (
             <PrintedReading

@@ -1,7 +1,12 @@
 import type {
+  UsageAllowanceReader,
   UsageClaim,
   UsageLimiter,
 } from "@/application/ports/usageLimiter";
+import {
+  allowanceOf,
+  type ReadingAllowance,
+} from "@/domain/reading/readingAllowance";
 
 /** The part of Cloudflare's D1 binding this adapter uses. */
 export interface D1Database {
@@ -63,6 +68,8 @@ const CLAIM = `INSERT INTO reading_usage (day, subject, count) VALUES (?1, ?2, 1
 const RELEASE = `UPDATE reading_usage SET count = count - 1
   WHERE day = ?1 AND subject = ?2 AND count > 0`;
 
+const COUNT = `SELECT count FROM reading_usage WHERE day = ?1 AND subject = ?2`;
+
 function daysBefore(day: string, days: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() - days);
@@ -99,7 +106,7 @@ export async function migrateUsageStore(db: D1Database): Promise<void> {
  * upsert that only counts while under the limit, so concurrent requests
  * cannot push a counter past it.
  */
-export class D1UsageLimiter implements UsageLimiter {
+export class D1UsageLimiter implements UsageLimiter, UsageAllowanceReader {
   readonly #db: D1Database;
   readonly #limits: UsageLimits;
 
@@ -117,10 +124,28 @@ export class D1UsageLimiter implements UsageLimiter {
       !(await this.#count(day, this.#subject(visitor), this.#limits.perVisitor))
     ) {
       // The site's count was taken for a use that will not happen.
-      await this.#db.prepare(RELEASE).bind(day, site).run();
+      await this.#uncount(day, site);
       return "visitor-limit";
     }
     return "granted";
+  }
+
+  async release(visitor: string, day: string): Promise<void> {
+    await this.#uncount(day, this.#subject(visitor));
+    await this.#uncount(day, this.#subject(SITE_SUBJECT));
+  }
+
+  async allowance(visitor: string, day: string): Promise<ReadingAllowance> {
+    const [used, siteUsed] = await Promise.all([
+      this.#used(day, this.#subject(visitor)),
+      this.#used(day, this.#subject(SITE_SUBJECT)),
+    ]);
+    return allowanceOf({
+      perVisitor: this.#limits.perVisitor,
+      used,
+      siteDaily: this.#limits.daily,
+      siteUsed,
+    });
   }
 
   /** Deletes counters older than the days kept; call once in a while. */
@@ -133,6 +158,18 @@ export class D1UsageLimiter implements UsageLimiter {
 
   #subject(subject: string): string {
     return `${USAGE_SCOPES[this.#limits.scope]}${subject}`;
+  }
+
+  async #uncount(day: string, subject: string): Promise<void> {
+    await this.#db.prepare(RELEASE).bind(day, subject).run();
+  }
+
+  async #used(day: string, subject: string): Promise<number> {
+    const row = await this.#db
+      .prepare(COUNT)
+      .bind(day, subject)
+      .first<{ count: number }>();
+    return row?.count ?? 0;
   }
 
   async #count(day: string, subject: string, limit: number): Promise<boolean> {

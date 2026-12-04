@@ -138,15 +138,15 @@ Next.js generates a new build ID on every build, so every release is a real file
 
 `scripts/site/` holds the build and release steps as small TypeScript modules, run directly by Node and unit-tested with Vitest:
 
-| Module             | Responsibility                                                                          |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `siteConfig.ts`    | The only place that names the slug (`tarot`), export and preview folders                |
-| `staticExport.ts`  | Build with the base path; refuse an export built for another one                        |
-| `preview.ts`       | Lay out the DEV preview and its Cloudflare host files                                   |
-| `gamesSite.ts`     | Stage a release into a `milespapa-games` checkout                                       |
-| `siteFunctions.ts` | Bundle each endpoint (readings, spread designs) and place it where Pages serves it      |
-| `process.ts`       | Run commands; injected so tests never spawn real builds                                 |
-| `cli.ts`           | The `preview` and `stage` commands behind `pnpm preview:build` and `pnpm release:stage` |
+| Module             | Responsibility                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| `siteConfig.ts`    | The only place that names the slug (`tarot`), export and preview folders                              |
+| `staticExport.ts`  | Build with the base path; refuse an export built for another one                                      |
+| `preview.ts`       | Lay out the DEV preview and its Cloudflare host files                                                 |
+| `gamesSite.ts`     | Stage a release into a `milespapa-games` checkout                                                     |
+| `siteFunctions.ts` | Bundle each endpoint (readings, reading allowance, spread designs) and place it where Pages serves it |
+| `process.ts`       | Run commands; injected so tests never spawn real builds                                               |
+| `cli.ts`           | The `preview` and `stage` commands behind `pnpm preview:build` and `pnpm release:stage`               |
 
 Another Next.js game can reuse the folder by changing `siteConfig.ts` only.
 

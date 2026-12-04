@@ -6,6 +6,7 @@ import {
   READING_COPY,
   SOURCE_COPY,
 } from "@/presentation/components/reading/readingLabels";
+import { isRetryable } from "@/presentation/components/reading/readingSession";
 import type { ReadingSession } from "@/presentation/components/reading/useReadingSession";
 
 /**
@@ -43,7 +44,7 @@ export function RecordReadingStatus({
     return (
       <div className="history-reading-status">
         <span role="status">{FAILURE_MESSAGES[state.failure]}</span>
-        {state.failure === "cancelled" ? null : (
+        {isRetryable(state.failure) ? (
           <button
             type="button"
             className="ghost-action"
@@ -51,7 +52,7 @@ export function RecordReadingStatus({
           >
             {READING_COPY.retry}
           </button>
-        )}
+        ) : null}
       </div>
     );
   }

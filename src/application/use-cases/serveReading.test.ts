@@ -21,9 +21,11 @@ function depsWith(
   claim: UsageClaim = "granted",
 ) {
   const claims: string[] = [];
+  const releases: string[] = [];
   const { provider, calls } = fakeProvider(answer);
   return {
     claims,
+    releases,
     calls,
     deps: {
       registry: standardRegistry,
@@ -33,6 +35,9 @@ function depsWith(
           claims.push(`${key}@${day}`);
           return claim;
         },
+        release: async (key: string, day: string) => {
+          releases.push(`${key}@${day}`);
+        },
       },
     },
   };
@@ -40,12 +45,43 @@ function depsWith(
 
 describe("serveReading", () => {
   it("serves a checked AI reading and counts it for the visitor", async () => {
-    const { deps, claims } = depsWith(async () => aiResult);
+    const { deps, claims, releases } = depsWith(async () => aiResult);
     expect(await serveReading(validRequest, visitor, deps)).toEqual({
       ok: true,
       result: aiResult,
     });
     expect(claims).toEqual(["visitor-hash@2026-11-07"]);
+    expect(releases).toEqual([]);
+  });
+
+  it("gives back the use when the AI fails, so a failure costs nothing", async () => {
+    const { deps, releases } = depsWith(async () => {
+      throw new Error("boom");
+    });
+    expect(await serveReading(validRequest, visitor, deps)).toMatchObject({
+      ok: false,
+      failure: "unavailable",
+    });
+    expect(releases).toEqual(["visitor-hash@2026-11-07"]);
+  });
+
+  it("gives back the use when the answer cannot be served", async () => {
+    const { deps, releases } = depsWith(async () => ({
+      ...aiResult,
+      deckId: "other",
+    }));
+    await serveReading(validRequest, visitor, deps);
+    expect(releases).toEqual(["visitor-hash@2026-11-07"]);
+  });
+
+  it("gives back the use when the reading is cancelled", async () => {
+    const { deps, releases } = depsWith(async () => {
+      throw new DOMException("stopped", "AbortError");
+    });
+    await expect(serveReading(validRequest, visitor, deps)).rejects.toThrow(
+      "stopped",
+    );
+    expect(releases).toEqual(["visitor-hash@2026-11-07"]);
   });
 
   it("refuses an invalid or unknown request without counting it", async () => {
@@ -78,12 +114,13 @@ describe("serveReading", () => {
   it.each(["visitor-limit", "daily-limit"] as const)(
     "stops at the %s without asking the AI",
     async (limit) => {
-      const { deps, calls } = depsWith(async () => aiResult, limit);
+      const { deps, calls, releases } = depsWith(async () => aiResult, limit);
       expect(await serveReading(validRequest, visitor, deps)).toEqual({
         ok: false,
         failure: limit,
       });
       expect(calls).toEqual([]);
+      expect(releases).toEqual([]);
     },
   );
 

@@ -8,8 +8,10 @@ import {
   createRequestId,
   fingerprintOf,
   initialReadingState,
+  isRetryable,
   isStale,
   readingReducer,
+  settledAttemptOf,
 } from "@/presentation/components/reading/readingSession";
 
 const fingerprint = fingerprintOf(validRequest);
@@ -81,5 +83,30 @@ describe("createRequestId", () => {
       true,
     );
     expect(createRequestId()).not.toBe(createRequestId());
+  });
+});
+
+describe("settledAttemptOf", () => {
+  it("changes only when an attempt finishes", () => {
+    expect(settledAttemptOf({ status: "idle" })).toBe("pending");
+    expect(
+      settledAttemptOf({ status: "loading", requestId: "a", fingerprint: "f" }),
+    ).toBe("pending");
+    expect(
+      settledAttemptOf({
+        status: "failed",
+        requestId: "a",
+        fingerprint: "f",
+        failure: "provider-failed",
+      }),
+    ).toBe("failed:a");
+  });
+});
+
+describe("isRetryable", () => {
+  it("offers a retry except after a cancel or with no readings left", () => {
+    expect(isRetryable("provider-failed")).toBe(true);
+    expect(isRetryable("cancelled")).toBe(false);
+    expect(isRetryable("allowance-used-up")).toBe(false);
   });
 });

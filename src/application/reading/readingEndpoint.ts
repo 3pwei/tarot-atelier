@@ -5,6 +5,9 @@
  */
 export const READINGS_ROUTE = "api/v1/readings";
 
+/** Where a visitor reads how many free AI readings they have left today. */
+export const READING_ALLOWANCE_ROUTE = "api/v1/reading-allowance";
+
 /** Where spreads are designed for a reader's situation, beside readings. */
 export const SPREAD_DESIGNS_ROUTE = "api/v1/spread-designs";
 

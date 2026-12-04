@@ -164,6 +164,100 @@
   opacity: 0.5;
 }
 
+/* The free readings left: a soft line under the controls, its own row. */
+.reading-panel .reading-allowance {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--book-ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* The last free reading is marked in the page's indigo, so it is noticed. */
+.reading-panel .reading-allowance[data-standing="last"] {
+  color: var(--book-ink-indigo);
+}
+
+/* Readings used up: a short notice where the generate button stood. */
+.reading-panel .reading-used-up {
+  flex-basis: 100%;
+}
+
+.reading-panel .reading-used-up p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.reading-panel .reading-used-up__title {
+  color: var(--book-ink-indigo);
+  font-size: 14px;
+}
+
+.reading-panel .reading-used-up__body {
+  color: var(--book-ink-soft);
+  font-size: 12px;
+}
+
+/* Readings used up before any reading: the cards drawn, then a mist where
+   the reading would be. The misted lines are drawn, never written. */
+.reading-panel .frosted-reading__cards {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--book-ink);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.reading-panel .frosted-reading__cards li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.reading-panel .frosted-reading__position {
+  color: var(--book-ink-indigo);
+}
+
+.reading-panel .frosted-reading__jumper {
+  color: var(--book-ink-soft);
+}
+
+.reading-panel .frosted-reading__mist {
+  position: relative;
+  display: grid;
+  min-height: 150px;
+}
+
+.reading-panel .frosted-reading__mist > * {
+  grid-area: 1 / 1;
+}
+
+.reading-panel .frosted-reading__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+  filter: blur(4px);
+  opacity: 0.55;
+}
+
+.reading-panel .frosted-reading__lines span {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--book-ink-soft);
+}
+
+.reading-panel .frosted-reading__mist .reading-used-up {
+  align-self: center;
+  justify-self: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--book-paper) 80%, transparent);
+  text-align: center;
+}
+
 /* ---- The reading ---- */
 
 /* A section may run on to the next column, but its heading never stays

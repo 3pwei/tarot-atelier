@@ -72,12 +72,12 @@ See [ADR 0003](./decisions/0003-ai-readings-on-pages-functions.md) for the decis
 
 **Endpoint** `POST /tarot/api/v1/readings` (`src/server/readingsEndpoint.ts`), body: a `ReadingRequest`.
 
-| Status        | Body                                             | Browser does                             |
-| ------------- | ------------------------------------------------ | ---------------------------------------- |
-| 200           | `{ result }` (source `ai`)                       | Shows it, labelled 「AI 解讀」           |
-| 429           | `{ reason: "visitor-limit" }` or `"daily-limit"` | Falls back and says the limit is used up |
-| 503           | `{ reason: "unavailable" }`                      | Falls back and says AI is unavailable    |
-| 400, 403, 413 | `{ error }`                                      | Falls back as unavailable                |
+| Status        | Body                                             | Browser does                                                                                |
+| ------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| 200           | `{ result }` (source `ai`)                       | Shows it, labelled 「AI 解讀」                                                              |
+| 429           | `{ reason: "visitor-limit" }` or `"daily-limit"` | Lists the cards drawn and mists the reading under 「今日免費解讀已用完」; no sample reading |
+| 503           | `{ reason: "unavailable" }`                      | Falls back and says AI is unavailable                                                       |
+| 400, 403, 413 | `{ error }`                                      | Falls back as unavailable                                                                   |
 
 The browser also falls back after 60 seconds without an answer (`READING_WAIT_MS`), or when the endpoint cannot be reached.
 
@@ -89,6 +89,9 @@ Each model call is logged as `reading.ai-call` with its outcome (`answered`, `ti
 2. Count it against the visitor's and the site's daily limit (UTC days, when Workers AI's allocation resets).
 3. Ask `AiReadingProvider`. It sends the model each card's name, orientation, deck meaning and keywords, and the questions as JSON data. The model returns only the texts: an interpretation per position, a jumper message where there is a jumper, the synthesis, reflection questions and suggestions. Card names and symbolism are filled in from the deck and the pre-written content.
 4. Refuse the answer unless it matches the draft schema, answers every position asked and no other, and contains no forbidden certainty phrase.
+5. Give the counted use back whenever no reading was served (the model failed or timed out, the answer was refused, or the request was cancelled), so a failure never costs the visitor one of their free readings.
+
+**Free readings left** `GET /tarot/api/v1/reading-allowance` (`src/server/readingAllowanceEndpoint.ts`) answers `{ allowance: { limit, remaining } }` for this visitor today, without counting a use; `remaining` is never more than the site has left. The reading panel reads it when it opens and after each attempt, and shows 「今日免費解讀 剩 N / 5 次」, 「今日最後 1 次免費解讀」 on the last one, and 「今日免費解讀已用完」 in place of the button when none are left. Where the count cannot be read (AI readings off, endpoint down), nothing is shown. Buying more readings is a later phase.
 
 Workers AI error 4006 (free allocation used up) is reported as `daily-limit`.
 

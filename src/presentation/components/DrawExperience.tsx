@@ -29,8 +29,13 @@ import { CardViewer } from "@/presentation/components/draw/CardViewer";
 import { PlacedCards } from "@/presentation/components/draw/PlacedCards";
 import { motionTimingStyle } from "@/presentation/components/draw/dealMotion";
 import { useMotionMode } from "@/presentation/components/draw/useMotionMode";
+import { drawnPositionsOf } from "@/domain/reading/drawnCards";
 import { ReadingPanel } from "@/presentation/components/reading/ReadingPanel";
-import { createRequestId as createReadingRequestId } from "@/presentation/components/reading/readingSession";
+import {
+  createRequestId as createReadingRequestId,
+  settledAttemptOf,
+} from "@/presentation/components/reading/readingSession";
+import { useReadingAllowance } from "@/presentation/components/reading/useReadingAllowance";
 import { useReadingServices } from "@/presentation/components/reading/useReadingServices";
 import { useReadingSession } from "@/presentation/components/reading/useReadingSession";
 import { ArrangeConfirmDialog } from "@/presentation/components/spread/ArrangeConfirmDialog";
@@ -200,6 +205,12 @@ export function DrawExperience({
     requester: readingRequester,
     createRequestId,
   });
+  const allowance = useReadingAllowance(settledAttemptOf(reading.state));
+  const drawnPositions = useMemo(
+    () =>
+      reading.build.ok ? drawnPositionsOf(reading.build.request, registry) : [],
+    [reading.build, registry],
+  );
   const selected = spread.positions.find((p) => p.id === selectedId);
   const filled = spread.positions.filter((p) => p.drawResult).length;
   // `allRevealed` also holds for an empty table (nothing left unrevealed); a
@@ -244,6 +255,8 @@ export function DrawExperience({
         source={readingProvider.source}
         onShare={shareRound}
         heading={heading}
+        allowance={allowance}
+        drawnPositions={drawnPositions}
       />
     </ReadingSpread>
   );
@@ -476,6 +489,8 @@ export function DrawExperience({
                   source={readingProvider.source}
                   onShare={shareRound}
                   heading={<ReadingTitle />}
+                  allowance={allowance}
+                  drawnPositions={drawnPositions}
                 />
               )}
             </div>

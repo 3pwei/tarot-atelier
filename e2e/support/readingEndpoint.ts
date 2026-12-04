@@ -1,5 +1,9 @@
 import type { Page, Route } from "@playwright/test";
-import { READINGS_ROUTE } from "../../src/application/reading/readingEndpoint";
+import {
+  READING_ALLOWANCE_ROUTE,
+  READINGS_ROUTE,
+} from "../../src/application/reading/readingEndpoint";
+import type { ReadingAllowance } from "../../src/domain/reading/readingAllowance";
 import type {
   ReadingRequest,
   ReadingResult,
@@ -85,4 +89,17 @@ export async function answerReadings(
         }));
   });
   return received;
+}
+
+/**
+ * Stands in for the allowance endpoint: each read answers with what
+ * `allowance` says now, so it can follow the readings served so far.
+ */
+export async function answerAllowance(
+  page: Page,
+  allowance: () => ReadingAllowance,
+): Promise<void> {
+  await page.route(`**/${READING_ALLOWANCE_ROUTE}`, (route: Route) =>
+    route.fulfill({ json: { allowance: allowance() } }),
+  );
 }

@@ -56,3 +56,17 @@ export const readingsUnavailableSchema = z.strictObject({
 export const readingsErrorSchema = z.strictObject({
   error: z.enum(["invalid-request", "forbidden-origin", "too-large"]),
 });
+
+/** GET reading-allowance: how many free AI readings the visitor has left. */
+export const readingAllowanceSchema = z
+  .strictObject({
+    limit: z.number().int().min(0),
+    remaining: z.number().int().min(0),
+  })
+  .refine((allowance) => allowance.remaining <= allowance.limit, {
+    message: "remaining must not exceed limit",
+  });
+
+export const readingAllowanceResponseSchema = z.strictObject({
+  allowance: readingAllowanceSchema,
+});
