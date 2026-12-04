@@ -74,6 +74,17 @@ describe("AtelierBook", () => {
     expect(screen.getByText("僅供娛樂與自我反思")).toBeInTheDocument();
   });
 
+  it("leads on from the frontispiece with Continue and a drawn arrow", async () => {
+    renderBook();
+    tap(screen.getByRole("button", { name: "打開魔法書" }));
+    const onward = await screen.findByRole("button", { name: "翻到目錄" });
+    expect(onward).toHaveTextContent("Continue");
+    expect(onward.querySelector("svg.book-continue-arrow")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
   it("on a phone, a tap anywhere on the frontispiece turns to the contents", async () => {
     stubScreen({ facingPages: false });
     renderBook();

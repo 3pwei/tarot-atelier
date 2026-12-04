@@ -14,6 +14,25 @@ interface FrontispiecePageProps {
   readonly onPaperPress?: () => void;
 }
 
+/**
+ * A long arrow drawn in the page's ink, nudging to the right now and then,
+ * so a phone reader sees at once that the page leads on (book.css).
+ */
+function ContinueArrow() {
+  return (
+    <svg
+      className="book-continue-arrow"
+      width="46"
+      height="18"
+      viewBox="0 0 46 18"
+      aria-hidden="true"
+    >
+      <path d="M2 9 C 14 7, 28 11, 40 9" />
+      <path d="M33 3 L41 9 L33 15" />
+    </svg>
+  );
+}
+
 /** Page one: the plate, and the reminder that this is for reflection. */
 export function FrontispiecePage({
   onToContents,
@@ -45,6 +64,7 @@ export function FrontispiecePage({
           onPress={onToContents}
         >
           <span lang="en">{BOOK_COPY.toContents}</span>
+          <ContinueArrow />
         </BookFloatButton>
       </div>
     </BookPage>
