@@ -46,7 +46,7 @@ export const SOURCE_COPY: Readonly<
   },
   ai: {
     badge: "AI 解讀",
-    loading: "正在產生解讀，約需十幾秒…",
+    loading: "思考中…",
   },
 });
 
