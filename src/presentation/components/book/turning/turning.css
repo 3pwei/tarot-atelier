@@ -52,6 +52,9 @@
 }
 
 /* The leaf's back printed with the left page it becomes, or was. */
+/* Every paper surface a turn paints keeps the torn edge, as the page it
+   stands for does, so the edge never turns straight mid-turn. The one
+   exception is a riffle's blank sheets in flight (see .page-turn__sheet). */
 .page-turn__back {
   position: absolute;
   inset: 0;
@@ -59,6 +62,7 @@
   overflow: hidden;
   background: var(--book-paper);
   transform: scaleX(-1);
+  mask: var(--book-torn-edge);
 }
 
 /* Turning forward, the page the leaf uncovers, printed under it. */
@@ -67,6 +71,7 @@
   inset: 0;
   display: flex;
   background: var(--book-paper);
+  mask: var(--book-torn-edge);
 }
 
 .page-turn__verso {
@@ -78,6 +83,7 @@
     var(--book-paper-deep)
   );
   opacity: 0.86;
+  mask: var(--book-torn-edge);
 }
 
 .page-turn__fold {
@@ -187,16 +193,19 @@
 }
 
 .page-turn__sheet {
+  --sheet-paper:
+    var(--book-grain),
+    linear-gradient(90deg, rgba(60, 35, 10, 0.3), rgba(60, 35, 10, 0) 9%),
+    linear-gradient(180deg, var(--book-paper), var(--book-paper-deep));
+  --sheet-shadow: inset 0 0 40px rgba(70, 30, 4, 0.5);
+
   position: absolute;
   inset: 0;
   transform-origin: 0 50%;
   will-change: transform;
   border-radius: 3px 8px 8px 3px;
-  background:
-    var(--book-grain),
-    linear-gradient(90deg, rgba(60, 35, 10, 0.3), rgba(60, 35, 10, 0) 9%),
-    linear-gradient(180deg, var(--book-paper), var(--book-paper-deep));
-  box-shadow: inset 0 0 40px rgba(70, 30, 4, 0.5);
+  background: var(--sheet-paper);
+  box-shadow: var(--sheet-shadow);
   animation: page-turn-sheet var(--sheet-ms) var(--sheet-delay)
     cubic-bezier(0.45, 0.05, 0.3, 1) both;
 }
@@ -208,8 +217,30 @@
 /* The last sheet's back, printed with the left page the riffle lands on.
    Turned over with the sheet, it faces the reader and reads the right way
    round; it sits a hair behind the sheet, so it is in front once flipped. */
+/* A riffle's blank sheets fly past too fast to see their edges, and masking
+   each one cost a phone about a sixth of the riffle's frame rate, so they
+   stay straight. The last sheet, which carries the page the riffle lands on
+   and settles in view, keeps the torn edge. A mask would flatten the 3D it
+   needs to show its back, so it paints its front paper on a masked layer of
+   its own. */
 .page-turn__sheet:has(.page-turn__sheet-back) {
   transform-style: preserve-3d;
+  background: none;
+  box-shadow: none;
+}
+
+.page-turn__sheet:has(.page-turn__sheet-back)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sheet-paper);
+  box-shadow: var(--sheet-shadow);
+  mask: var(--book-torn-edge);
+}
+
+.page-turn__sheet:has(.page-turn__sheet-back) i {
+  mask: var(--book-torn-edge);
 }
 
 .page-turn__sheet-back {
@@ -220,6 +251,7 @@
   border-radius: inherit;
   background: var(--book-paper);
   backface-visibility: hidden;
+  mask: var(--book-torn-edge);
   transform: translateZ(-1px) rotateY(180deg);
 }
 
@@ -672,7 +704,7 @@
     linear-gradient(90deg, rgba(60, 35, 10, 0.3), rgba(60, 35, 10, 0) 9%),
     linear-gradient(180deg, var(--book-paper), var(--book-paper-deep));
   box-shadow: inset 0 0 40px rgba(70, 30, 4, 0.5);
-  mask: var(--book-page-edge) 0 0 / 100% 100% no-repeat;
+  mask: var(--book-torn-edge);
 }
 
 /* Half of a still copy of a page spanning the open book (see PrintedHalf):

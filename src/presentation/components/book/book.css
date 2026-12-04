@@ -10,6 +10,9 @@
      and each part of the reading), set apart from the brown text; at least
      4.5:1 on every paper tone. */
   --book-ink-indigo: #2d3f6b;
+  /* The torn paper edge every sheet of paper wears, still or turning: one
+     fixed mask over the whole sheet. */
+  --book-torn-edge: var(--book-page-edge) 0 0 / 100% 100% no-repeat;
   --book-paper: #efe0bd;
   --book-paper-deep: #e4cf9f;
   --book-gold: #e6c57a;
@@ -179,7 +182,7 @@
     inset 0 0 22px rgba(50, 20, 2, 0.75),
     inset 0 0 4px rgba(30, 10, 0, 0.9);
   /* Ragged paper edges: a fixed mask, so scrolling never repaints them. */
-  mask: var(--book-page-edge) 0 0 / 100% 100% no-repeat;
+  mask: var(--book-torn-edge);
   overflow-y: auto;
   overscroll-behavior: contain;
   animation: book-page-in 260ms ease-out both;

@@ -60,7 +60,7 @@ export function LeftPageFace({ place }: LeafFaceProps) {
 
 /**
  * Blank paper, as light to paint as paper can be: no grain, one soft shade
- * and no torn-edge mask. It only ever moves or hides under a moving leaf, and
+ * and the torn edge. It only ever moves or hides under a moving leaf, and
  * painting a full page there delayed the turn's first frame.
  */
 export function PaperFace() {

@@ -38,3 +38,12 @@ The other scenarios (home, vortex, wheel, burn, table) are unchanged from the bo
 - Turns take 0.5 s (one page), 0.9 s (riffle) and 2 s (opening), or longer when the first frame is late; E2E waits for the new page as before.
 - While pages turn, a chapter or the appendix is blank paper; its title and table appear together once the turn ends.
 - Follow-up: a lighter desktop leaf and riffle (smaller windows, fewer sheets) if they are felt to stutter on real machines with a GPU.
+
+## Amendment 2026-12-04: torn edges while turning
+
+Only the pages themselves wore the torn-edge mask. The paper a turn paints for itself (the leaf's back, the page uncovered under it, the curled verso, and a riffle's sheets) were plain rectangles, so the edge turned straight mid-turn and torn again when the turn landed. Records → codex looked right only because every surface in that turn happened to be a masked page.
+
+- The mask is one value, `--book-torn-edge` (book.css), used by every paper surface.
+- The leaf's back, the uncovered page, the verso, and the sheet a riffle lands on (with its back) now wear it. A mask would flatten the 3D that landing sheet needs to show its back, so its front paper is a masked `::before` instead.
+- A riffle's blank sheets in flight stay straight. Masking each one cost a phone about a sixth of the riffle's frame rate, at 4× CPU throttling: about 50 → 41 fps. They pass too fast for their edges to be seen.
+- `e2e/torn-edges.spec.ts` watches a turn back and a riffle frame by frame and fails on any painted paper surface without the edge, except those left straight on purpose.
