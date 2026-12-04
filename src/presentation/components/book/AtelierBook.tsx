@@ -67,7 +67,6 @@ import { PUBLIC_BASE_PATH } from "@/shared/config/publicBasePath";
 const deskStyle = {
   "--desk-portrait": `url("${PUBLIC_BASE_PATH}/book/desk-portrait.webp")`,
   "--desk-landscape": `url("${PUBLIC_BASE_PATH}/book/desk-landscape.webp")`,
-  "--book-page-edge": `url("${PUBLIC_BASE_PATH}/book/page-edge.svg")`,
 } as CSSProperties;
 
 /**
