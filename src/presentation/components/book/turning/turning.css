@@ -450,16 +450,56 @@
   opacity: 0;
 }
 
+/* Rays of uneven width, spacing and strength, each rising and fading
+   softly, with a fainter set offset behind them: light through air, not a
+   pattern. They fade gradually outward. */
 .opening__rays {
+  --ray: 255 214 130;
+  --ray-faint: 255 226 160;
+
   width: calc(var(--opening-closed-width) * 3.2);
   margin: calc(var(--opening-closed-width) * -1.6);
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 214, 130, 0) 0 7deg,
-    rgba(255, 214, 130, 0.22) 9deg,
-    rgba(255, 214, 130, 0) 12deg
+  background:
+    conic-gradient(
+      from 8deg,
+      rgb(var(--ray) / 0) 0deg,
+      rgb(var(--ray) / 0.34) 9deg,
+      rgb(var(--ray) / 0) 22deg 31deg,
+      rgb(var(--ray) / 0.2) 37deg,
+      rgb(var(--ray) / 0) 46deg 70deg,
+      rgb(var(--ray) / 0.41) 80deg,
+      rgb(var(--ray) / 0) 96deg 112deg,
+      rgb(var(--ray) / 0.15) 118deg,
+      rgb(var(--ray) / 0) 125deg 150deg,
+      rgb(var(--ray) / 0.31) 163deg,
+      rgb(var(--ray) / 0) 178deg 196deg,
+      rgb(var(--ray) / 0.24) 204deg,
+      rgb(var(--ray) / 0) 214deg 238deg,
+      rgb(var(--ray) / 0.37) 251deg,
+      rgb(var(--ray) / 0) 268deg 287deg,
+      rgb(var(--ray) / 0.17) 293deg,
+      rgb(var(--ray) / 0) 301deg 322deg,
+      rgb(var(--ray) / 0.29) 333deg,
+      rgb(var(--ray) / 0) 348deg
+    ),
+    conic-gradient(
+      from 27deg,
+      rgb(var(--ray-faint) / 0) 0deg,
+      rgb(var(--ray-faint) / 0.14) 14deg,
+      rgb(var(--ray-faint) / 0) 34deg 95deg,
+      rgb(var(--ray-faint) / 0.12) 112deg,
+      rgb(var(--ray-faint) / 0) 134deg 190deg,
+      rgb(var(--ray-faint) / 0.15) 211deg,
+      rgb(var(--ray-faint) / 0) 230deg 280deg,
+      rgb(var(--ray-faint) / 0.1) 300deg,
+      rgb(var(--ray-faint) / 0) 320deg
+    );
+  mask: radial-gradient(
+    circle,
+    #000 10%,
+    rgb(0 0 0 / 0.7) 34%,
+    transparent 66%
   );
-  mask: radial-gradient(circle, #000 12%, transparent 62%);
   animation: opening-rays 2400ms ease-out both;
 }
 
