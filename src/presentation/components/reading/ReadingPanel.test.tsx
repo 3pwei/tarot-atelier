@@ -231,11 +231,11 @@ describe("ReadingPanel", () => {
     expect(await screen.findByText(/涉及財務/u)).toBeInTheDocument();
   });
 
-  it("shows how long an AI reading takes while it is generated", async () => {
+  it("says it is thinking while an AI reading is generated", async () => {
     const { requester } = manualRequester();
     render(<Harness requester={requester} source="ai" />);
     generate();
-    expect(await screen.findByText(/正在產生解讀/u)).toBeInTheDocument();
+    expect(await screen.findByText("思考中…")).toBeInTheDocument();
   });
 
   it("labels a fallback as a sample and says why AI did not answer", async () => {
