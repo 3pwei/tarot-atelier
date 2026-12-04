@@ -333,7 +333,7 @@ describe("ReadingPanel", () => {
         allowance={{ limit: 5, remaining: 0 }}
       />,
     );
-    expect(screen.getByText("今日的星象連結已用盡")).toBeInTheDocument();
+    expect(screen.getByText("今日免費解讀已用完")).toBeInTheDocument();
     expect(screen.getByText("明天會恢復 5 次免費解讀")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "產生解讀" }),
@@ -347,7 +347,7 @@ describe("ReadingPanel", () => {
     await act(async () =>
       calls[0]?.answer({ ok: false, failure: "allowance-used-up" }),
     );
-    expect(screen.getByText("今日的星象連結已用盡")).toBeInTheDocument();
+    expect(screen.getByText("今日免費解讀已用完")).toBeInTheDocument();
     expect(screen.getByText("明天會再恢復免費解讀")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "再試一次" }),
