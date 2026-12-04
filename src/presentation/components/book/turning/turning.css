@@ -44,8 +44,8 @@
   will-change: transform;
 }
 
-/* The leaf is a still copy: no fade, no scroll. It keeps the page's torn
-   edge, painted once into the leaf's layer, so nothing changes as it lands. */
+/* The leaf is a still copy: no fade, no scroll, so nothing changes as it
+   lands. */
 .page-turn .book-page {
   animation: none;
   overflow: hidden;
@@ -672,7 +672,6 @@
     linear-gradient(90deg, rgba(60, 35, 10, 0.3), rgba(60, 35, 10, 0) 9%),
     linear-gradient(180deg, var(--book-paper), var(--book-paper-deep));
   box-shadow: inset 0 0 40px rgba(70, 30, 4, 0.5);
-  mask: var(--book-page-edge) 0 0 / 100% 100% no-repeat;
 }
 
 /* Half of a still copy of a page spanning the open book (see PrintedHalf):
