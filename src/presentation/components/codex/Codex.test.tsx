@@ -12,6 +12,8 @@ import { InMemoryDeckRegistry } from "@/infrastructure/decks/inMemoryDeckRegistr
 import type { PageLayout } from "@/presentation/components/book/pageLayout";
 import { Codex } from "@/presentation/components/codex/Codex";
 import { AtelierServicesProvider } from "@/presentation/services/atelierServices";
+import { languageStorageFor } from "@/application/testing/languageStorage";
+import { BookLanguageProvider } from "@/presentation/components/book/bookLanguage";
 
 function renderCodex(
   registry = registerBuiltInDecks(new InMemoryDeckRegistry()),
@@ -191,5 +193,57 @@ describe("Codex", () => {
       "single-page",
     );
     expect(thumbnails()).toHaveLength(22);
+  });
+  it("reads entirely in English for a reader who chose English", async () => {
+    const { container } = render(
+      <AtelierServicesProvider
+        services={createTestServices({
+          registry: registerBuiltInDecks(new InMemoryDeckRegistry()),
+          languagePreferenceStorage: languageStorageFor("en"),
+        })}
+      >
+        <BookLanguageProvider>
+          <Codex layout="facing-pages" />
+        </BookLanguageProvider>
+      </AtelierServicesProvider>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "The Fool" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Major Arcana")).toBeInTheDocument();
+    expect(screen.getByText("Beginnings · Trust")).toBeInTheDocument();
+    expect(screen.getByText(/^Step out with curiosity/u)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cups" }));
+    expect(screen.getByText("14 cards")).toBeInTheDocument();
+
+    // Not one Chinese character in what the page says; the card faces are
+    // artwork, printed the same in either language.
+    const words = Array.from(
+      container.querySelectorAll(".codex__copy, .codex__tabs, .codex__credit"),
+    )
+      .map((part) => part.textContent)
+      .join(" ");
+    expect(words).not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it("shows a card with no English text in its own words", async () => {
+    const registry = new InMemoryDeckRegistry();
+    registry.register(phaseOneTestDeck);
+    render(
+      <AtelierServicesProvider
+        services={createTestServices({
+          registry,
+          languagePreferenceStorage: languageStorageFor("en"),
+        })}
+      >
+        <BookLanguageProvider>
+          <Codex layout="facing-pages" />
+        </BookLanguageProvider>
+      </AtelierServicesProvider>,
+    );
+    const [first] = phaseOneTestDeck.cards;
+    if (!first) throw new Error("no card");
+    expect(await screen.findByText(first.uprightMeaning)).toBeInTheDocument();
   });
 });

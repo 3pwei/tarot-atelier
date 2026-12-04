@@ -12,6 +12,9 @@ import { chooseDeck } from "./support/deckPicker";
 
 /** The second deck: chosen in the codex, remembered, and dealt from. */
 
+/** The codex in its default language, Chinese, as these read it. */
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test("choosing the pixel deck in the codex deals its cards on the table", async ({
   page,
 }) => {

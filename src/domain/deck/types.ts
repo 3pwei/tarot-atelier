@@ -32,6 +32,13 @@ export interface CardArtwork {
   readonly back: string;
 }
 
+/** What a card says: its keywords and its upright and reversed meanings. */
+export interface CardText {
+  readonly keywords: readonly string[];
+  readonly uprightMeaning: string;
+  readonly reversedMeaning: string;
+}
+
 export interface CardDefinition {
   readonly id: string;
   readonly name: LocalizedName;
@@ -39,6 +46,11 @@ export interface CardDefinition {
   readonly keywords: readonly string[];
   readonly uprightMeaning: string;
   readonly reversedMeaning: string;
+  /**
+   * The same in English, for readers who chose English. Optional: a card
+   * without it is shown in its own words in either language.
+   */
+  readonly english?: CardText;
   readonly category: CardCategory;
   readonly sequence: number;
   readonly suit?: TarotSuit;

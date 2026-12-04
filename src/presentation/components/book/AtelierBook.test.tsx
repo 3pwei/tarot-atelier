@@ -306,10 +306,9 @@ describe("AtelierBook", () => {
     expect(
       await screen.findByRole("heading", { name: "The Codex of Cards" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("region", { name: "單卡檢視" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("22 張")).toBeInTheDocument();
+    // In the reader's language, English here.
+    expect(screen.getByRole("region", { name: "Card" })).toBeInTheDocument();
+    expect(screen.getByText("22 cards")).toBeInTheDocument();
   });
 
   it("opens the records printed on the page, and Back returns to the contents", async () => {

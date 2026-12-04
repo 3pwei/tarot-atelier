@@ -35,3 +35,22 @@ test("titles a chapter and the records in Chinese", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { name: "歷史紀錄" })).toBeVisible();
 });
+
+test("reads the codex in English, with no Chinese, once English is chosen", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/#contents");
+  await page.getByRole("button", { name: "章節名稱改用英文" }).click();
+  await page.goto("/#codex");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "The Fool" }),
+  ).toBeVisible();
+  await expect(page.getByText("Beginnings · Trust")).toBeVisible();
+  const words = await page
+    .locator(".codex__copy, .codex__tabs, .codex__credit")
+    .allTextContents();
+  expect(words.join(" ")).not.toMatch(/\p{Script=Han}/u);
+  await expect(page.locator(".page-turn")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("codex-en.png") });
+});
