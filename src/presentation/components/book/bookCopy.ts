@@ -6,7 +6,7 @@ export const BOOK_COPY = {
   coverAlt: "皮革封面的魔法書：Tarot Atelier，中央壓著 milespapa 的金色標誌",
   frontispieceAlt:
     "扉頁插畫：巫師站在高塔上，舉著望遠鏡看星座與月亮；緞帶寫著 The Book of Starry Tarot",
-  toContents: "Contents ›",
+  toContents: "Continue",
   toContentsLabel: "翻到目錄",
   disclaimer: "僅供娛樂與自我反思",
   contentsTitle: "Contents",

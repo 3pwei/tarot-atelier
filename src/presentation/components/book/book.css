@@ -461,6 +461,41 @@
   gap: var(--book-space-2);
 }
 
+/* The frontispiece's way on: lettering, then a long drawn arrow. */
+.book-frontispiece__foot .book-float {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-continue-arrow {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 1px rgba(40, 18, 2, 0.45));
+  animation: book-continue-nudge 1.6s ease-in-out infinite;
+}
+
+/* A nudge to the right and back, on transform only. */
+@keyframes book-continue-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-continue-arrow {
+    animation: none;
+  }
+}
+
 .book-disclaimer {
   margin: 0;
   font-size: 11px;
