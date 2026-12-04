@@ -36,6 +36,16 @@ test("its tab comes second and opens the letter page", async ({ page }) => {
   await expect(page).toHaveURL(/#letter$/u);
 });
 
+test("says under the letter that it is not kept, with the privacy notes", async ({
+  page,
+}, testInfo) => {
+  await openLetter(page);
+  const note = page.getByText(/不會被保存，也不會拿去訓練 AI/u);
+  await note.scrollIntoViewIfNeeded();
+  await expect(note.getByRole("link", { name: "隱私說明" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("letter-note.png") });
+});
+
 test("designs a spread, reads with it here, and records the round", async ({
   page,
 }) => {

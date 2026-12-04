@@ -72,6 +72,14 @@ describe("LetterPage", () => {
     expect(screen.getByText("3 / 500")).toBeInTheDocument();
   });
 
+  it("says under the letter that it is not kept, linking to the privacy notes", () => {
+    renderPage();
+    expect(
+      screen.getByText(/不會被保存，也不會拿去訓練 AI/u),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "隱私說明" })).toBeInTheDocument();
+  });
+
   it("says, beside the field, what is wrong before asking anyone", () => {
     const { designer } = renderPage();
     fireEvent.click(designButton());

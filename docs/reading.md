@@ -112,3 +112,7 @@ Workers AI error 4006 (free allocation used up) is reported as `daily-limit`.
 Without the bindings or the salt, the endpoint logs which are missing and answers 503, so every reading falls back.
 
 The spread-design endpoint (`/<slug>/api/v1/spread-designs`, ADR 0026) shares these bindings, model and usage table. It counts its own daily limits, `DAILY_SPREAD_DESIGNS` and `VISITOR_DAILY_SPREAD_DESIGNS`, under the `spread-design:` subject prefix. Each attempt has 1,800 output tokens and 20 s, and the model gets at most two attempts.
+
+## Privacy notes
+
+The privacy notes live on their own page, `/tarot/privacy/` (`src/app/privacy/page.tsx`), so an app store listing can link to them. Their words are in `src/presentation/components/privacy/privacyCopy.ts`; change `updated` whenever a section changes, and keep the sections true to what the code does. By owner decision they name no AI provider and do not say how free readings are counted. A line under the letter and under the reading, and a link at the foot of the contents, open them in a new tab so a letter or reading in progress is never lost.

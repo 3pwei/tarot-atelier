@@ -5,6 +5,7 @@ import { BookFloatButton } from "@/presentation/components/book/BookFloatButton"
 import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
 import { BookPage } from "@/presentation/components/book/BookPage";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
+import { PrivacyLink } from "@/presentation/components/privacy/PrivacyLink";
 import { PageTitle } from "@/presentation/components/book/PageTitle";
 import { RunningHead } from "@/presentation/components/book/RunningHead";
 
@@ -120,6 +121,9 @@ export function ContentsPage({
       )}
       <p id={hintId} className="book-hint">
         {BOOK_COPY.contentsHint}
+      </p>
+      <p className="book-contents__privacy">
+        <PrivacyLink />
       </p>
     </BookPage>
   );

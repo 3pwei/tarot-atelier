@@ -19,6 +19,7 @@ import {
   ReadingAllowanceNote,
   UsedUpAllowance,
 } from "@/presentation/components/reading/ReadingAllowanceNote";
+import { PrivacyNote } from "@/presentation/components/privacy/PrivacyLink";
 import { ProfessionalNote } from "@/presentation/components/reading/ProfessionalNote";
 import { PrintedReading } from "@/presentation/components/reading/PrintedReading";
 import { isRetryable } from "@/presentation/components/reading/readingSession";
@@ -90,6 +91,7 @@ export function ReadingPanel({
         ) : null}
       </header>
       <p className="reading-disclaimer">{READING_COPY.disclaimer}</p>
+      <PrivacyNote />
 
       {!revealed ? (
         <button type="button" className="reading-generate" disabled>

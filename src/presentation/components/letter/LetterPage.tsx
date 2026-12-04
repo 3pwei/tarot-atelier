@@ -26,6 +26,7 @@ import {
   type ReplyStage,
 } from "@/presentation/components/letter/EnvelopeArt";
 import { LETTER_COPY as COPY } from "@/presentation/components/letter/letterCopy";
+import { PrivacyNote } from "@/presentation/components/privacy/PrivacyLink";
 import {
   useLetter,
   type LetterHandle,
@@ -265,6 +266,7 @@ function Describing({ letter }: { readonly letter: LetterHandle }) {
           <button type="submit" className="letter__submit">
             {COPY.submit}
           </button>
+          <PrivacyNote />
         </form>
       )}
     </>
