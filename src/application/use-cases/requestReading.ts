@@ -1,5 +1,6 @@
 import {
   isAbortError,
+  isUsedUpAllowance,
   type ReadingProvider,
 } from "@/application/ports/readingProvider";
 import { answersRequest } from "@/application/reading/answersRequest";
@@ -16,9 +17,19 @@ export type ReadingFailure =
   /** The same request ID was reused for a different request. */
   | "request-id-conflict"
   | "cancelled"
+  /** Today's free AI readings are used up, the visitor's or the site's. */
+  | "allowance-used-up"
   | "provider-failed"
   /** The provider answered with something that is not a valid reading. */
   | "invalid-result";
+
+function failureOf(
+  error: unknown,
+  signal: AbortSignal | undefined,
+): ReadingFailure {
+  if (isAbortError(error) || signal?.aborted) return "cancelled";
+  return isUsedUpAllowance(error) ? "allowance-used-up" : "provider-failed";
+}
 
 export type ReadingOutcome =
   | { readonly ok: true; readonly result: ReadingResult }
@@ -66,13 +77,7 @@ export function createReadingRequester(
     try {
       answer = await provider.interpret(request, { signal });
     } catch (error) {
-      return {
-        ok: false,
-        failure:
-          isAbortError(error) || signal?.aborted
-            ? "cancelled"
-            : "provider-failed",
-      };
+      return { ok: false, failure: failureOf(error, signal) };
     }
     if (signal?.aborted) return { ok: false, failure: "cancelled" };
 

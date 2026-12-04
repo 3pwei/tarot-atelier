@@ -22,6 +22,7 @@ export const FAILURE_MESSAGES: Readonly<Record<ReadingFailure, string>> =
     "invalid-request": "牌陣資料不完整，請確認每個牌位都有問題並已抽牌。",
     "request-id-conflict": "牌陣在產生途中改變了，請重新產生。",
     cancelled: "已取消這次解讀，牌陣保持不變。",
+    "allowance-used-up": "今日的免費解讀已用完，明天會再恢復。",
     "provider-failed": "解讀暫時無法產生，請再試一次。",
     "invalid-result": "解讀內容格式有誤，已略過。請再試一次。",
   });
@@ -99,4 +100,16 @@ export const READING_COPY = Object.freeze({
   professional: (topics: string) =>
     `你的問題涉及${topics}。牌卡只能提供反思的角度，重要決定請諮詢合格的專業人士。`,
   waiting: "翻開所有牌後即可解讀",
+});
+
+/** How many free AI readings are left today, under the generate button. */
+export const ALLOWANCE_COPY = Object.freeze({
+  available: (remaining: number, limit: number) =>
+    `今日免費解讀 剩 ${remaining} / ${limit} 次`,
+  last: "今日最後 1 次免費解讀",
+  usedUpTitle: "今日的星象連結已用盡",
+  usedUpBody: (limit: number | undefined) =>
+    limit === undefined
+      ? "明天會再恢復免費解讀"
+      : `明天會恢復 ${limit} 次免費解讀`,
 });

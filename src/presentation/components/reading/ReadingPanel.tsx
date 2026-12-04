@@ -1,6 +1,10 @@
 "use client";
 
 import { useId, type ReactNode, type Ref } from "react";
+import {
+  standingOf,
+  type ReadingAllowance,
+} from "@/domain/reading/readingAllowance";
 import type { ReadingSource } from "@/domain/reading/types";
 import {
   FAILURE_MESSAGES,
@@ -9,8 +13,13 @@ import {
   READING_COPY,
   SOURCE_COPY,
 } from "@/presentation/components/reading/readingLabels";
+import {
+  ReadingAllowanceNote,
+  UsedUpAllowance,
+} from "@/presentation/components/reading/ReadingAllowanceNote";
 import { ProfessionalNote } from "@/presentation/components/reading/ProfessionalNote";
 import { PrintedReading } from "@/presentation/components/reading/PrintedReading";
+import { isRetryable } from "@/presentation/components/reading/readingSession";
 import type { ReadingSession } from "@/presentation/components/reading/useReadingSession";
 import { SHARE_COPY } from "@/presentation/components/share/shareLabels";
 
@@ -26,6 +35,8 @@ interface ReadingPanelProps {
   readonly heading: ReactNode;
   /** The panel itself, which can take the focus when it is turned to. */
   readonly ref?: Ref<HTMLElement>;
+  /** Free AI readings left today; none is shown when this is unknown. */
+  readonly allowance?: ReadingAllowance;
 }
 
 /**
@@ -40,12 +51,18 @@ export function ReadingPanel({
   onShare,
   heading,
   ref,
+  allowance,
 }: ReadingPanelProps) {
   const titleId = useId();
   const { state, build, stale } = session;
   const loading = state.status === "loading";
   const result = state.status === "ready" ? state.result : undefined;
   const topics = result?.sensitiveTopics ?? [];
+  const failure =
+    state.status === "failed" && !stale ? state.failure : undefined;
+  const usedUp =
+    failure === "allowance-used-up" ||
+    (allowance !== undefined && standingOf(allowance) === "used-up");
 
   return (
     <section
@@ -95,6 +112,8 @@ export function ReadingPanel({
                   {READING_COPY.cancel}
                 </button>
               </>
+            ) : usedUp ? (
+              <UsedUpAllowance allowance={allowance} />
             ) : (
               <button
                 type="button"
@@ -115,12 +134,12 @@ export function ReadingPanel({
             >
               {SHARE_COPY.open}
             </button>
-            {state.status === "failed" && !stale ? (
+            {failure && failure !== "allowance-used-up" ? (
               <>
                 <span className="reading-status" role="status">
-                  {FAILURE_MESSAGES[state.failure]}
+                  {FAILURE_MESSAGES[failure]}
                 </span>
-                {state.failure === "cancelled" ? null : (
+                {isRetryable(failure) ? (
                   <button
                     type="button"
                     className="ghost-action"
@@ -128,8 +147,11 @@ export function ReadingPanel({
                   >
                     {READING_COPY.retry}
                   </button>
-                )}
+                ) : null}
               </>
+            ) : null}
+            {allowance && !loading && !usedUp ? (
+              <ReadingAllowanceNote allowance={allowance} />
             ) : null}
           </div>
 

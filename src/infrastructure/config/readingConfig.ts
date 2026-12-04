@@ -1,5 +1,6 @@
 import {
   AI_READINGS_ON,
+  READING_ALLOWANCE_ROUTE,
   READINGS_ROUTE,
   SPREAD_DESIGNS_ROUTE,
 } from "@/application/reading/readingEndpoint";
@@ -16,6 +17,8 @@ export interface BrowserReadingConfig {
   readonly aiReadings: boolean;
   readonly endpoint: string;
   readonly timeoutMs: number;
+  /** Where the visitor's free AI readings left today are read. */
+  readonly allowanceEndpoint: string;
   /** Spreads are designed only where AI readings are on. */
   readonly spreadDesigns: {
     readonly endpoint: string;
@@ -28,6 +31,7 @@ export const browserReadingConfig: BrowserReadingConfig = Object.freeze({
   aiReadings: process.env.NEXT_PUBLIC_AI_READINGS === AI_READINGS_ON,
   endpoint: `${PUBLIC_BASE_PATH}/${READINGS_ROUTE}`,
   timeoutMs: READING_WAIT_MS.browser,
+  allowanceEndpoint: `${PUBLIC_BASE_PATH}/${READING_ALLOWANCE_ROUTE}`,
   spreadDesigns: Object.freeze({
     endpoint: `${PUBLIC_BASE_PATH}/${SPREAD_DESIGNS_ROUTE}`,
     timeoutMs: SPREAD_DESIGN_WAIT_MS.browser,

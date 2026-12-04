@@ -25,11 +25,12 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("site functions", () => {
-  it("live where Pages serves /tarot/api/v1/readings and spread-designs", () => {
+  it("live where Pages serves /tarot/api/v1/readings, reading-allowance and spread-designs", () => {
     expect(
       SITE_FUNCTIONS.map(({ route }) => functionPath(testSite, route)),
     ).toEqual([
       "functions/tarot/api/v1/readings.js",
+      "functions/tarot/api/v1/reading-allowance.js",
       "functions/tarot/api/v1/spread-designs.js",
     ]);
   });
@@ -51,7 +52,7 @@ describe("site functions", () => {
     expect(files).toHaveLength(SITE_FUNCTIONS.length);
     for (const file of files) {
       const bundle = readFileSync(file, "utf8");
-      expect(bundle).toMatch(/export\s*\{[^}]*onRequestPost/u);
+      expect(bundle).toMatch(/export\s*\{[^}]*onRequest(Get|Post)/u);
       expect(bundle).not.toMatch(/from\s*"@\//u);
       expect(bundle).not.toMatch(/\bimport\s*["{*]/u);
     }

@@ -1,3 +1,4 @@
+import { ReadingUnavailableError } from "@/application/ports/readingProvider";
 import { describe, expect, it } from "vitest";
 import {
   createReadingRequester,
@@ -99,6 +100,21 @@ describe("createReadingRequester", () => {
     expect((await requester.request(REQUEST_ID, validRequest)).ok).toBe(true);
     expect(calls).toHaveLength(2);
   });
+
+  it.each(["visitor-limit", "daily-limit"] as const)(
+    "says today's free readings are used up when the provider hits the %s",
+    async (reason) => {
+      const { provider } = fakeProvider(async () => {
+        throw new ReadingUnavailableError(reason, "used up");
+      });
+      expect(
+        await createReadingRequester(provider).request(
+          REQUEST_ID,
+          validRequest,
+        ),
+      ).toEqual({ ok: false, failure: "allowance-used-up" });
+    },
+  );
 
   it("reports cancellation when aborted before or during the call", async () => {
     const { provider, calls } = fakeProvider(

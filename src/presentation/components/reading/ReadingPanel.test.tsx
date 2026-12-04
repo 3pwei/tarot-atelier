@@ -12,6 +12,7 @@ import {
   spreadOf,
   standardRegistry,
 } from "@/domain/reading/testing/readingFixtures";
+import type { ReadingAllowance } from "@/domain/reading/readingAllowance";
 import type { ReadingSource } from "@/domain/reading/types";
 import type { Spread } from "@/domain/spread/types";
 import { PrewrittenReadingProvider } from "@/infrastructure/reading/prewrittenReadingProvider";
@@ -44,6 +45,7 @@ function Harness(props: {
   readonly spread?: Spread;
   readonly revealed?: boolean;
   readonly source?: ReadingSource;
+  readonly allowance?: ReadingAllowance;
 }) {
   const [createRequestId] = useState(uuids);
   const session = useReadingSession({
@@ -59,6 +61,7 @@ function Harness(props: {
       source={props.source ?? "prewritten"}
       onShare={() => undefined}
       heading={<p>Card Reading</p>}
+      allowance={props.allowance}
     />
   );
 }
@@ -260,5 +263,58 @@ describe("ReadingPanel", () => {
     render(<Harness requester={realRequester()} spread={unfinished} />);
     expect(screen.getByRole("alert")).toHaveTextContent("牌位 2 還沒有抽牌。");
     expect(screen.getByRole("button", { name: "產生解讀" })).toBeDisabled();
+  });
+  it("shows how many free readings are left under the button", () => {
+    render(
+      <Harness
+        requester={realRequester()}
+        allowance={{ limit: 5, remaining: 3 }}
+      />,
+    );
+    expect(screen.getByText("今日免費解讀 剩 3 / 5 次")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "產生解讀" })).toBeEnabled();
+  });
+
+  it("marks the last free reading", () => {
+    render(
+      <Harness
+        requester={realRequester()}
+        allowance={{ limit: 5, remaining: 1 }}
+      />,
+    );
+    expect(screen.getByText("今日最後 1 次免費解讀")).toBeInTheDocument();
+  });
+
+  it("shows no count when the allowance is unknown", () => {
+    render(<Harness requester={realRequester()} />);
+    expect(screen.queryByText(/免費解讀/u)).not.toBeInTheDocument();
+  });
+
+  it("puts a used-up notice where the button stood once none are left", () => {
+    render(
+      <Harness
+        requester={realRequester()}
+        allowance={{ limit: 5, remaining: 0 }}
+      />,
+    );
+    expect(screen.getByText("今日的星象連結已用盡")).toBeInTheDocument();
+    expect(screen.getByText("明天會恢復 5 次免費解讀")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "產生解讀" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the used-up notice, with no retry, when the server says so", async () => {
+    const { requester, calls } = manualRequester();
+    render(<Harness requester={requester} />);
+    fireEvent.click(screen.getByRole("button", { name: "產生解讀" }));
+    await act(async () =>
+      calls[0]?.answer({ ok: false, failure: "allowance-used-up" }),
+    );
+    expect(screen.getByText("今日的星象連結已用盡")).toBeInTheDocument();
+    expect(screen.getByText("明天會再恢復免費解讀")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "再試一次" }),
+    ).not.toBeInTheDocument();
   });
 });

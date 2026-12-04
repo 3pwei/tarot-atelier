@@ -88,6 +88,7 @@ function unservableBecause(
  * Serves one AI reading on the server: validates the request, counts it
  * against the visitor's and the site's daily limits, asks the provider and
  * refuses any answer that is malformed, off-request or states certainty.
+ * A counted use that serves no reading is given back.
  */
 export async function serveReading(
   body: unknown,
@@ -104,9 +105,26 @@ export async function serveReading(
   const claim = await deps.limiter.claim(visitor.key, visitor.day);
   if (claim !== "granted") return { ok: false, failure: claim };
 
+  let outcome: ServeReadingOutcome;
+  try {
+    outcome = await askProvider(request, deps.provider, signal);
+  } catch (error) {
+    await deps.limiter.release(visitor.key, visitor.day);
+    throw error;
+  }
+  if (!outcome.ok) await deps.limiter.release(visitor.key, visitor.day);
+  return outcome;
+}
+
+/** The provider's answer once checked, or why it cannot be served. */
+async function askProvider(
+  request: ReadingRequest,
+  provider: ReadingProvider,
+  signal: AbortSignal | undefined,
+): Promise<ServeReadingOutcome> {
   let answer: ReadingResult;
   try {
-    answer = await deps.provider.interpret(request, { signal });
+    answer = await provider.interpret(request, { signal });
   } catch (error) {
     if (isAbortError(error)) throw error;
     return error instanceof ReadingUnavailableError

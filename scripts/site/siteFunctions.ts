@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildSync } from "esbuild";
 import {
+  READING_ALLOWANCE_ROUTE,
   READINGS_ROUTE,
   SPREAD_DESIGNS_ROUTE,
 } from "../../src/application/reading/readingEndpoint.ts";
@@ -22,6 +23,10 @@ const serverFile = (name: string) =>
 /** The site's endpoints, each bundled to its own Pages Function. */
 export const SITE_FUNCTIONS: readonly SiteFunction[] = Object.freeze([
   { route: READINGS_ROUTE, entry: serverFile("pagesReadingsFunction.ts") },
+  {
+    route: READING_ALLOWANCE_ROUTE,
+    entry: serverFile("pagesReadingAllowanceFunction.ts"),
+  },
   {
     route: SPREAD_DESIGNS_ROUTE,
     entry: serverFile("pagesSpreadDesignsFunction.ts"),

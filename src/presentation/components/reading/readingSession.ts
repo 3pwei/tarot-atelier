@@ -70,6 +70,21 @@ export function readingReducer(
   }
 }
 
+/**
+ * Names the last attempt that finished, so what depends on it (such as the
+ * free readings left) is read again once each attempt is over.
+ */
+export function settledAttemptOf(state: ReadingState): string {
+  return state.status === "ready" || state.status === "failed"
+    ? `${state.status}:${state.requestId}`
+    : "pending";
+}
+
+/** Trying again can help: not after a cancel, nor with no readings left. */
+export function isRetryable(failure: ReadingFailure): boolean {
+  return failure !== "cancelled" && failure !== "allowance-used-up";
+}
+
 /** Identifies a request's content; equal requests share a fingerprint. */
 export function fingerprintOf(request: ReadingRequest): string {
   return JSON.stringify(request);

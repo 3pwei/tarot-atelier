@@ -164,6 +164,40 @@
   opacity: 0.5;
 }
 
+/* The free readings left: a soft line under the controls, its own row. */
+.reading-panel .reading-allowance {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--book-ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* The last free reading is marked in the page's indigo, so it is noticed. */
+.reading-panel .reading-allowance[data-standing="last"] {
+  color: var(--book-ink-indigo);
+}
+
+/* Readings used up: a short notice where the generate button stood. */
+.reading-panel .reading-used-up {
+  flex-basis: 100%;
+}
+
+.reading-panel .reading-used-up p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.reading-panel .reading-used-up__title {
+  color: var(--book-ink-indigo);
+  font-size: 14px;
+}
+
+.reading-panel .reading-used-up__body {
+  color: var(--book-ink-soft);
+  font-size: 12px;
+}
+
 /* ---- The reading ---- */
 
 /* A section may run on to the next column, but its heading never stays

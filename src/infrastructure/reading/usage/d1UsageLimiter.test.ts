@@ -72,6 +72,47 @@ describe("D1UsageLimiter", () => {
     expect(countOf(db, "spread-design:site")).toBe(1);
   });
 
+  it("gives back a granted use for the visitor and the site", async () => {
+    const { db, limiter } = await limiterWith(10, 1);
+    await limiter.claim("a", DAY);
+    await limiter.release("a", DAY);
+    expect(countOf(db, "a")).toBe(0);
+    expect(countOf(db, "site")).toBe(0);
+    expect(await limiter.claim("a", DAY)).toBe("granted");
+  });
+
+  it("never gives back below none", async () => {
+    const { db, limiter } = await limiterWith(10, 1);
+    await limiter.release("a", DAY);
+    expect(countOf(db, "a")).toBe(0);
+    expect(countOf(db, "site")).toBe(0);
+  });
+
+  it("reads what a visitor has left without counting a use", async () => {
+    const { db, limiter } = await limiterWith(10, 5);
+    expect(await limiter.allowance("a", DAY)).toEqual({
+      limit: 5,
+      remaining: 5,
+    });
+    await limiter.claim("a", DAY);
+    await limiter.claim("a", DAY);
+    expect(await limiter.allowance("a", DAY)).toEqual({
+      limit: 5,
+      remaining: 3,
+    });
+    expect(countOf(db, "a")).toBe(2);
+  });
+
+  it("leaves a visitor no more than the site has left", async () => {
+    const { limiter } = await limiterWith(2, 5);
+    await limiter.claim("a", DAY);
+    await limiter.claim("b", DAY);
+    expect(await limiter.allowance("c", DAY)).toEqual({
+      limit: 5,
+      remaining: 0,
+    });
+  });
+
   it("forgets counters older than two days", async () => {
     const { db, limiter } = await limiterWith(10, 10);
     for (const day of ["2026-11-04", "2026-11-05", "2026-11-06", DAY]) {

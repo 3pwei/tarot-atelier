@@ -43,3 +43,10 @@ export class ReadingUnavailableError extends Error {
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
+
+/** The provider refused because today's free AI readings are used up. */
+export function isUsedUpAllowance(error: unknown): boolean {
+  return (
+    error instanceof ReadingUnavailableError && error.reason !== "unavailable"
+  );
+}

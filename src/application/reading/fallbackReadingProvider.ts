@@ -1,5 +1,6 @@
 import {
   isAbortError,
+  isUsedUpAllowance,
   ReadingUnavailableError,
   type InterpretOptions,
   type ReadingProvider,
@@ -17,9 +18,9 @@ function reasonOf(error: unknown): ReadingFallbackReason {
 }
 
 /**
- * Asks the primary provider first and, when it cannot answer, the fallback,
- * so a player always gets a reading. The result then records why the
- * fallback answered. Cancelling stops both and is never treated as a failure.
+ * Asks the primary provider first and, when it is unavailable, the
+ * fallback. The result then records why the fallback answered. A used-up
+ * allowance and the player's own cancel are passed on, never stood in for.
  */
 export class FallbackReadingProvider implements ReadingProvider {
   readonly id: string;
@@ -42,6 +43,9 @@ export class FallbackReadingProvider implements ReadingProvider {
       return await this.#primary.interpret(request, options);
     } catch (error) {
       if (isAbortError(error) || options.signal?.aborted) throw error;
+      // A pre-written reading in place of a used-up allowance reads like an
+      // answer that ignored the question; the player is told instead.
+      if (isUsedUpAllowance(error)) throw error;
       const result = await this.#fallback.interpret(request, options);
       return { ...result, fallback: { reason: reasonOf(error) } };
     }

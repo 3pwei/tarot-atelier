@@ -1,3 +1,4 @@
+import { NO_READING_ALLOWANCE } from "@/application/ports/readingAllowanceSource";
 import { FakeSpreadDesigner } from "@/application/testing/fakeSpreadDesigner";
 import { MemoryTextStorage } from "@/application/testing/memoryTextStorage";
 import { registerBuiltInDecks } from "@/application/use-cases/createDeckLibrary";
@@ -20,6 +21,7 @@ export function createTestServices(
   return {
     registry,
     readingProvider: new PrewrittenReadingProvider(registry),
+    readingAllowance: NO_READING_ALLOWANCE,
     spreadDesigner: new FakeSpreadDesigner(),
     templateStorage: new MemoryTextStorage(),
     historyStorage: new MemoryTextStorage(),

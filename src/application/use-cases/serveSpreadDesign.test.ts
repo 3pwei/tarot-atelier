@@ -25,6 +25,7 @@ function depsWith(
           claims.push(`${key}@${day}`);
           return claim;
         },
+        release: async () => undefined,
       },
     },
   };

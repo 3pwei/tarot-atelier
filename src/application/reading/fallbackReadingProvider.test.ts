@@ -26,7 +26,7 @@ describe("FallbackReadingProvider", () => {
 
   it("falls back and records the reason the primary gave", async () => {
     const primary = fakeProvider(async () => {
-      throw new ReadingUnavailableError("visitor-limit", "used up");
+      throw new ReadingUnavailableError("unavailable", "model down");
     });
     const fallback = fakeProvider(async (r) => resultFor(r));
     const provider = new FallbackReadingProvider(
@@ -36,9 +36,27 @@ describe("FallbackReadingProvider", () => {
 
     expect(await provider.interpret(validRequest)).toEqual({
       ...resultFor(validRequest),
-      fallback: { reason: "visitor-limit" },
+      fallback: { reason: "unavailable" },
     });
   });
+
+  it.each(["visitor-limit", "daily-limit"] as const)(
+    "passes on a used-up allowance (%s) instead of standing in for it",
+    async (reason) => {
+      const primary = fakeProvider(async () => {
+        throw new ReadingUnavailableError(reason, "used up");
+      });
+      const fallback = fakeProvider(async (r) => resultFor(r));
+      const provider = new FallbackReadingProvider(
+        primary.provider,
+        fallback.provider,
+      );
+      await expect(provider.interpret(validRequest)).rejects.toMatchObject({
+        reason,
+      });
+      expect(fallback.calls).toHaveLength(0);
+    },
+  );
 
   it("treats an unexpected failure as unavailable", async () => {
     const primary = fakeProvider(async () => {
