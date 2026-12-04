@@ -19,7 +19,10 @@ export const MOCK_PRIMARY_INTERPRETATION = "這是模擬的 AI 解讀。";
 export const MOCK_JUMPER_INTERPRETATION = "這是模擬的 AI 跳牌解讀。";
 
 /** A minimal AI reading that answers `request` position by position. */
-function aiReadingFor(request: ReadingRequest): ReadingResult {
+function aiReadingFor(
+  request: ReadingRequest,
+  interpretation = MOCK_PRIMARY_INTERPRETATION,
+): ReadingResult {
   const card = (
     id: string,
     orientation: "upright" | "reversed",
@@ -42,7 +45,7 @@ function aiReadingFor(request: ReadingRequest): ReadingResult {
       primary: card(
         position.primary.id,
         position.primary.orientation,
-        MOCK_PRIMARY_INTERPRETATION,
+        interpretation,
       ),
       ...(position.jumper
         ? {
@@ -62,7 +65,11 @@ function aiReadingFor(request: ReadingRequest): ReadingResult {
 }
 
 export type EndpointAnswer =
-  | { readonly kind: "reading" }
+  | {
+      readonly kind: "reading";
+      /** What each main card says; the short mock sentence by default. */
+      readonly interpretation?: string;
+    }
   | {
       readonly kind: "refusal";
       readonly status: number;
@@ -82,7 +89,9 @@ export async function answerReadings(
     const request = route.request().postDataJSON() as ReadingRequest;
     received.push(request);
     await (answer.kind === "reading"
-      ? route.fulfill({ json: { result: aiReadingFor(request) } })
+      ? route.fulfill({
+          json: { result: aiReadingFor(request, answer.interpretation) },
+        })
       : route.fulfill({
           status: answer.status,
           json: { reason: answer.reason },

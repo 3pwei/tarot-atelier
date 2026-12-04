@@ -67,4 +67,14 @@ describe("wrapping text by character", () => {
       wrapText({ text: "一\n二", maxWidth: 100, maxLines: 5, measure }),
     ).toEqual(["一", "二"]);
   });
+  it("breaks a run with no spaces, such as a link or a long word, by character", () => {
+    const lines = wrapText({
+      text: "https://example.com/aaaaaaaaaa",
+      maxWidth: 50,
+      maxLines: 20,
+      measure,
+    });
+    expect(lines.every((line) => measure(line) <= 50)).toBe(true);
+    expect(lines.join("")).toBe("https://example.com/aaaaaaaaaa");
+  });
 });

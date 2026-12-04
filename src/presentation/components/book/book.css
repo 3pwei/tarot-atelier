@@ -28,7 +28,16 @@
   position: relative;
   min-height: 100dvh;
   display: grid;
+  /* One column no wider than the desk: a long unbroken line on a page (a
+     record's question, cut short with an ellipsis) must never widen the
+     column and push the book off screen. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  /* A run with no break opportunity (a long English word, a link, a string
+     of digits) breaks rather than run off the paper. break-word, unlike
+     anywhere, leaves min-content alone, so tight rows of English lettering
+     never split mid-word. */
+  overflow-wrap: break-word;
   padding: 12px 10px;
   background: #1a0d05 var(--desk-portrait) center / cover no-repeat;
   color: var(--book-ink);

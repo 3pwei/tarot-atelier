@@ -38,6 +38,8 @@
     inset 0 0 4px rgba(30, 10, 0, 0.8),
     0 18px 40px rgba(8, 3, 0, 0.55);
   font-family: "Iansui", "Noto Serif TC", serif;
+  /* As in the book: an unbroken run breaks rather than leave the sheet. */
+  overflow-wrap: break-word;
 }
 
 .paper-sheet :is(h2, h3) {
