@@ -53,11 +53,12 @@ test("a chapter sets its table on the left page and its notes on the right, neve
 test("Card Reading turns a leaf to the reading, which runs on to the next spread", async ({
   page,
 }) => {
-  // The sample reading, which is long enough to run on past one spread.
+  // A reading long enough to run on past one spread.
   await answerReadings(page, {
-    kind: "refusal",
-    status: 429,
-    reason: "daily-limit",
+    kind: "reading",
+    interpretation: "這張牌提醒你放慢腳步，回頭看看自己真正在意的事。".repeat(
+      4,
+    ),
   });
   await openChapter(page, "circle");
   await askMainQuestion(page, "這段時間的方向？");
@@ -71,10 +72,10 @@ test("Card Reading turns a leaf to the reading, which runs on to the next spread
     page.getByRole("heading", { name: "Card Reading" }),
   ).toBeFocused();
   await expect(page.locator(".spread-board")).toHaveCount(0);
-  await expect(page.getByText("範例解牌，不是 AI")).toBeVisible();
+  await expect(page.getByText("AI 解讀", { exact: true })).toBeVisible();
   await expectNoVerticalScroll(page);
 
-  // Eight positions of the sample do not fit one spread: the rest is a leaf
+  // Eight positions of it do not fit one spread: the rest is a leaf
   // turn away.
   await page.getByRole("button", { name: "下一頁" }).click();
   await expect(page.getByRole("button", { name: "上一頁" })).toBeVisible();
