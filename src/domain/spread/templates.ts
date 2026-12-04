@@ -77,7 +77,7 @@ const SINGLE_CARD_ID = "single-card";
 export const BUILT_IN_TEMPLATES: TemplateLibrary = Object.freeze([
   {
     id: "three-card",
-    name: "經典三張",
+    name: "時間之流",
     builtIn: true,
     positions: onShape("line", [
       { name: "過去", question: "這件事的過去與起因是什麼？" },
@@ -95,7 +95,7 @@ export const BUILT_IN_TEMPLATES: TemplateLibrary = Object.freeze([
   },
   {
     id: "five-card",
-    name: "五張十字",
+    name: "十字路口",
     builtIn: true,
     positions: onShape("cross", [
       { name: "現況", question: "我現在真正的處境是什麼？" },
@@ -107,7 +107,7 @@ export const BUILT_IN_TEMPLATES: TemplateLibrary = Object.freeze([
   },
   {
     id: "circle",
-    name: "圓環",
+    name: "全景之環",
     builtIn: true,
     positions: onShape("circle", [
       { name: "核心", question: "此刻的核心能量是什麼？" },
@@ -307,7 +307,7 @@ export function restoreBuiltIns(library: TemplateLibrary): TemplateLibrary {
  * Version of the stored template library. Bump it whenever the stored shape
  * or the built-ins people should be given change, and register a migration.
  */
-export const TEMPLATE_LIBRARY_VERSION = 3;
+export const TEMPLATE_LIBRARY_VERSION = 4;
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
 
@@ -468,10 +468,49 @@ function nameStoredPositions(
   });
 }
 
+/** The built-ins' names before v4, by id, so a stored copy can be renamed. */
+const NAMES_BEFORE_V4: Readonly<Record<string, string>> = Object.freeze({
+  "three-card": "經典三張",
+  "five-card": "五張十字",
+  circle: "圓環",
+});
+
+/**
+ * v3 → v4: three built-ins were renamed (時間之流, 十字路口, 全景之環). A
+ * stored built-in still under its old name takes the new one, unless some
+ * template already uses it; a name the reader chose is never touched.
+ */
+function renameBuiltIns(templates: readonly unknown[]): readonly unknown[] {
+  const taken = new Set(
+    templates.flatMap((template) =>
+      isRecord(template) && typeof template.name === "string"
+        ? [template.name]
+        : [],
+    ),
+  );
+  return templates.map((template) => {
+    if (!isRecord(template) || template.builtIn !== true) return template;
+    const id = typeof template.id === "string" ? template.id : "";
+    const renamed = BUILT_IN_TEMPLATES.find((candidate) => candidate.id === id);
+    if (
+      !renamed ||
+      template.name !== NAMES_BEFORE_V4[id] ||
+      taken.has(renamed.name)
+    ) {
+      return template;
+    }
+    return { ...template, name: renamed.name };
+  });
+}
+
 /** Upgrades stored templates of version `n` (the key) to version `n + 1`. */
 const LIBRARY_UPGRADES: Readonly<
   Record<number, (templates: readonly unknown[]) => readonly unknown[]>
-> = Object.freeze({ 1: addSingleCard, 2: nameStoredPositions });
+> = Object.freeze({
+  1: addSingleCard,
+  2: nameStoredPositions,
+  3: renameBuiltIns,
+});
 
 function readLibrary(templates: unknown): TemplateLibrary | undefined {
   if (!Array.isArray(templates) || templates.length > MAX_SAVED_TEMPLATES) {

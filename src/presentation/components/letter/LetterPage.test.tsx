@@ -12,7 +12,7 @@ import { LetterPage } from "@/presentation/components/letter/LetterPage";
 import { LetterSessionProvider } from "@/presentation/components/letter/LetterSession";
 import { AtelierServicesProvider } from "@/presentation/services/atelierServices";
 
-const entry = contentsFor(BUILT_IN_TEMPLATES)[0]!;
+const entry = contentsFor(BUILT_IN_TEMPLATES, "en")[0]!;
 
 function renderPage(answer?: SpreadDesignAnswer) {
   const designer = new FakeSpreadDesigner(answer);

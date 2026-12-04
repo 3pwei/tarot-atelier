@@ -7,14 +7,15 @@ import {
   pickAll,
 } from "./support/spreadTable";
 
+/** The codex in its default language, Chinese, as these read it. */
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test("the codex shows every card a section at a time, printed on the page", async ({
   page,
 }) => {
   await page.goto("/#codex");
 
-  await expect(
-    page.getByRole("heading", { name: "The Codex of Cards" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "牌義圖鑑" })).toBeVisible();
   await expect(page.getByRole("region", { name: "單卡檢視" })).toBeVisible();
   let total = 0;
   for (const section of ["大牌", "權杖", "聖杯", "寶劍", "錢幣"]) {

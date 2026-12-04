@@ -499,7 +499,7 @@ describe("DrawExperience spread table", () => {
     renderTable();
     await ready();
     arrange();
-    fireEvent.click(screen.getByRole("button", { name: "五張十字" }));
+    fireEvent.click(screen.getByRole("button", { name: "十字路口" }));
     fireEvent.click(handle(2));
     fireEvent.click(screen.getByRole("button", { name: "刪除牌位" }));
 
@@ -820,7 +820,7 @@ describe("DrawExperience spread table", () => {
     // The whole spread starts over, the pack back in the middle.
     expect(deckPile()).toBeInTheDocument();
     expect(
-      await screen.findByText("已清除本次牌陣，重新從「經典三張」開始。"),
+      await screen.findByText("已清除本次牌陣，重新從「時間之流」開始。"),
     ).toBeInTheDocument();
   });
 
@@ -958,7 +958,7 @@ describe("DrawExperience spread table", () => {
     fireEvent.click(screen.getByRole("button", { name: "清除本次牌陣" }));
 
     expect(
-      await screen.findByText("已清除本次牌陣，重新從「經典三張」開始。"),
+      await screen.findByText("已清除本次牌陣，重新從「時間之流」開始。"),
     ).toBeInTheDocument();
     expect(document.querySelectorAll("[data-draw-card]")).toHaveLength(0);
     expect(screen.getByText("剩餘 78 張")).toBeInTheDocument();
@@ -1033,28 +1033,28 @@ describe("DrawExperience template library", () => {
     arrange();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "刪除牌陣「經典三張」" }),
+      screen.getByRole("button", { name: "刪除牌陣「時間之流」" }),
     );
     expect(
-      screen.getByText("刪除「經典三張」？之後可用「還原預設範例」找回。"),
+      screen.getByText("刪除「時間之流」？之後可用「還原預設範例」找回。"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "刪除" }));
 
     expect(
-      await screen.findByText("已刪除「經典三張」，可用「還原預設範例」找回。"),
+      await screen.findByText("已刪除「時間之流」，可用「還原預設範例」找回。"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "經典三張" }),
+      screen.queryByRole("button", { name: "時間之流" }),
     ).not.toBeInTheDocument();
     // The table keeps what is on it.
     expect(document.querySelectorAll("[data-slot]")).toHaveLength(3);
     await waitFor(() =>
-      expect(templateStorage.value).not.toContain("經典三張"),
+      expect(templateStorage.value).not.toContain("時間之流"),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "還原預設範例" }));
     expect(
-      await screen.findByRole("button", { name: "經典三張" }),
+      await screen.findByRole("button", { name: "時間之流" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "還原預設範例" }),
@@ -1065,9 +1065,13 @@ describe("DrawExperience template library", () => {
     renderTable();
     await ready();
     arrange();
-    fireEvent.click(screen.getByRole("button", { name: "刪除牌陣「圓環」" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "刪除牌陣「全景之環」" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    expect(screen.getByRole("button", { name: "圓環" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "全景之環" }),
+    ).toBeInTheDocument();
   });
 });
 

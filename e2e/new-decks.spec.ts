@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 import { PIXEL_NIGHT_DECK_ID } from "../src/domain/deck/builtinDecks";
 import { chooseDeck } from "./support/deckPicker";
 
+/** The codex in its default language, Chinese, as these read it. */
+test.use({ storageState: { cookies: [], origins: [] } });
+
 /** A deck the reader has not looked at is marked, on its tab and in the codex. */
 
 test("a new deck is marked until the reader chooses it", async ({ page }) => {

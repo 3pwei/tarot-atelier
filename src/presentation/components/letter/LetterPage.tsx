@@ -199,7 +199,11 @@ function LetterFrame({
       folio={entry.page}
     >
       <EntryHead entry={entry} onBack={onBack} />
-      <PageTitle id={titleId} title={entry.title} language="en" />
+      <PageTitle
+        id={titleId}
+        title={entry.title}
+        language={entry.titleLanguage}
+      />
       <div className="letter" data-layout={layout} data-stage={stage}>
         <div className="letter__left">{left}</div>
         <div className="letter__right">

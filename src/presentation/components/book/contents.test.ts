@@ -9,8 +9,8 @@ import {
   LETTER,
   RECORDS,
 } from "@/presentation/components/book/bookPlace";
+import { BUILT_IN_CHAPTER_TITLES } from "@/presentation/components/book/bookTitles";
 import {
-  BUILT_IN_CHAPTER_TITLES,
   chapterTitle,
   contentsFor,
   runningHeadFor,
@@ -30,17 +30,27 @@ describe("chapterTitle", () => {
     for (const template of BUILT_IN_TEMPLATES) {
       expect(BUILT_IN_CHAPTER_TITLES[template.id]).toBeTruthy();
     }
-    expect(chapterTitle(BUILT_IN_TEMPLATES[0]!)).toBe("The Three Cards");
+    expect(chapterTitle(BUILT_IN_TEMPLATES[0]!, "en")).toBe("The Three Cards");
   });
 
-  it("keeps the name the reader gave a saved spread", () => {
-    expect(chapterTitle(saved)).toBe("斜放三張");
+  it("in Chinese, takes the spread's own name", () => {
+    expect(BUILT_IN_TEMPLATES.map((t) => chapterTitle(t, "zh-Hant"))).toEqual([
+      "時間之流",
+      "單張指引",
+      "十字路口",
+      "全景之環",
+    ]);
+  });
+
+  it("keeps the name the reader gave a saved spread in both languages", () => {
+    expect(chapterTitle(saved, "en")).toBe("斜放三張");
+    expect(chapterTitle(saved, "zh-Hant")).toBe("斜放三張");
   });
 });
 
 describe("contentsFor", () => {
   it("lists the letter page, one chapter per spread in library order, then the appendix", () => {
-    const entries = contentsFor([...BUILT_IN_TEMPLATES, saved]);
+    const entries = contentsFor([...BUILT_IN_TEMPLATES, saved], "en");
     expect(entries[0]!.place).toEqual(LETTER);
     expect(entries.slice(1).map((entry) => entry.title)).toEqual([
       "The Three Cards",
@@ -59,7 +69,7 @@ describe("contentsFor", () => {
   });
 
   it("numbers entries in roman numerals and counts pages in order", () => {
-    const entries = contentsFor(BUILT_IN_TEMPLATES);
+    const entries = contentsFor(BUILT_IN_TEMPLATES, "en");
     expect(entries.map((entry) => entry.numeral)).toEqual([
       "",
       "I.",
@@ -85,11 +95,28 @@ describe("contentsFor", () => {
   });
 
   it("still has an appendix when every spread was deleted", () => {
-    expect(contentsFor([]).map((entry) => entry.title)).toEqual([
+    expect(contentsFor([], "en").map((entry) => entry.title)).toEqual([
       "The Letter",
       "The Codex",
       "The Records",
     ]);
+  });
+
+  it("titles every entry in Chinese when the reader chose Chinese", () => {
+    const entries = contentsFor([...BUILT_IN_TEMPLATES, saved], "zh-Hant");
+    expect(entries.map((entry) => entry.title)).toEqual([
+      "寫信",
+      "時間之流",
+      "單張指引",
+      "十字路口",
+      "全景之環",
+      "斜放三張",
+      "牌義圖鑑",
+      "歷史紀錄",
+    ]);
+    expect(entries.every((entry) => entry.titleLanguage === "zh-Hant")).toBe(
+      true,
+    );
   });
 });
 
@@ -120,7 +147,7 @@ describe("titleLanguageOf", () => {
 
 describe("runningHeadFor", () => {
   it("pairs the numeral and the title above a chapter", () => {
-    const [letter, first] = contentsFor(BUILT_IN_TEMPLATES);
+    const [letter, first] = contentsFor(BUILT_IN_TEMPLATES, "en");
     expect(runningHeadFor(first!)).toBe("I · The Three Cards");
     // the letter is not numbered: its head is its title alone.
     expect(runningHeadFor(letter!)).toBe("The Letter");

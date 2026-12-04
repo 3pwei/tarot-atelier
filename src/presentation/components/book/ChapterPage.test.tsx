@@ -1,6 +1,8 @@
+import { languageStorageFor } from "@/application/testing/languageStorage";
+import { BookLanguageProvider } from "@/presentation/components/book/bookLanguage";
 import { templateStart } from "@/presentation/components/spread/spreadState";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestServices } from "@/composition/testing/createTestServices";
 import { chapter } from "@/presentation/components/book/bookPlace";
@@ -42,6 +44,19 @@ beforeEach(() => {
   );
 });
 
+/** `node` inside a book whose titles are in English, as these tests read them. */
+function inEnglishBook(node: ReactNode) {
+  return (
+    <AtelierServicesProvider
+      services={createTestServices({
+        languagePreferenceStorage: languageStorageFor("en"),
+      })}
+    >
+      <BookLanguageProvider>{node}</BookLanguageProvider>
+    </AtelierServicesProvider>
+  );
+}
+
 /**
  * A chapter on facing pages in a book whose leaf turns land when `land` is
  * called, recording each turn's direction.
@@ -70,11 +85,7 @@ function renderChapter() {
     );
   }
 
-  render(
-    <AtelierServicesProvider services={createTestServices()}>
-      <Book />
-    </AtelierServicesProvider>,
-  );
+  render(inEnglishBook(<Book />));
   const land = () => act(() => landLeaf?.());
   return { turns, prints, land };
 }
@@ -125,11 +136,19 @@ describe("ChapterPage on facing pages", { timeout: 15_000 }, () => {
 
     const [toReading, toCards] = prints;
     // The reading's page, whole: running head, title and reading.
-    const { container: reading } = render(<>{toReading?.arriving}</>);
+    const { container: reading } = render(
+      inEnglishBook(<>{toReading?.arriving}</>),
+    );
+    // The reader's language is read from storage a frame after mounting.
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
     expect(reading).toHaveTextContent("The Three Cards · Card Reading");
     expect(reading).toHaveTextContent("塔羅解讀僅供娛樂");
     // The live table is cloned as it is left, and that copy turns back.
-    const { container: table } = render(<>{toCards?.arriving}</>);
+    const { container: table } = render(
+      inEnglishBook(<>{toCards?.arriving}</>),
+    );
     expect(table.querySelector(".cloned-page .draw-experience")).not.toBeNull();
     expect(table).toHaveTextContent("牌陣已完成");
     expect(toReading?.leaving).toBeDefined();

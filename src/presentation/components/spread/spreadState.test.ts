@@ -53,7 +53,9 @@ describe("clear", () => {
     });
     const cleared = reduce(hydrated, { type: "clear" });
     expect(cleared.spread.templateId).toBe("circle");
-    expect(cleared.notice?.text).toBe("已清除本次牌陣，重新從「圓環」開始。");
+    expect(cleared.notice?.text).toBe(
+      "已清除本次牌陣，重新從「全景之環」開始。",
+    );
   });
 
   it("starts the library's first spread outside a chapter", () => {

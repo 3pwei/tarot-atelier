@@ -3,6 +3,11 @@ import type { BookPlace } from "@/presentation/components/book/bookPlace";
 import { hashFor } from "@/presentation/components/book/bookPlace";
 import { BookFloatButton } from "@/presentation/components/book/BookFloatButton";
 import { BOOK_COPY } from "@/presentation/components/book/bookCopy";
+import {
+  useBookLanguage,
+  useBookTitles,
+} from "@/presentation/components/book/bookLanguage";
+import { LanguageSwitch } from "@/presentation/components/book/LanguageSwitch";
 import { BookPage } from "@/presentation/components/book/BookPage";
 import type { ContentsEntry } from "@/presentation/components/book/contents";
 import { PrivacyLink } from "@/presentation/components/privacy/PrivacyLink";
@@ -39,6 +44,8 @@ export function ContentsPage({
 }: ContentsPageProps) {
   const titleId = useId();
   const hintId = useId();
+  const titles = useBookTitles();
+  const language = useBookLanguage();
   // The codex and the records are reached by their tabs; the contents lists
   // the spreads.
   const spreads = entries?.filter((entry) => entry.section === "spreads");
@@ -61,22 +68,32 @@ export function ContentsPage({
   return (
     <BookPage side="right" labelledBy={titleId} folio={CONTENTS_FOLIO}>
       <RunningHead
-        label={BOOK_COPY.contentsHead}
+        label={titles.contents}
         action={
-          sound && (
-            <BookFloatButton
-              label={BOOK_COPY.soundLabel}
-              pressed={sound.on}
-              onPress={sound.onToggle}
-            >
-              <span lang="en">
-                {sound.on ? BOOK_COPY.soundOn : BOOK_COPY.soundOff}
-              </span>
-            </BookFloatButton>
-          )
+          <span className="book-contents__switches">
+            <LanguageSwitch
+              language={language.language}
+              onChoose={language.choose}
+            />
+            {sound && (
+              <BookFloatButton
+                label={BOOK_COPY.soundLabel}
+                pressed={sound.on}
+                onPress={sound.onToggle}
+              >
+                <span lang="en">
+                  {sound.on ? BOOK_COPY.soundOn : BOOK_COPY.soundOff}
+                </span>
+              </BookFloatButton>
+            )}
+          </span>
         }
       />
-      <PageTitle id={titleId} title={BOOK_COPY.contentsTitle} language="en" />
+      <PageTitle
+        id={titleId}
+        title={titles.contents}
+        language={titles.language}
+      />
       {spreads ? (
         <ul className="book-contents" aria-describedby={hintId}>
           {spreads.map((entry, index) => (
@@ -84,10 +101,10 @@ export function ContentsPage({
               {index === 0 && (
                 <div
                   className="book-contents__section"
-                  lang="en"
+                  lang={titles.language}
                   aria-hidden="true"
                 >
-                  {BOOK_COPY.spreadsSection}
+                  {titles.spreadsSection}
                 </div>
               )}
               <button

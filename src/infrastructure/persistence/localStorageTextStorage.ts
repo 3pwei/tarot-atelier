@@ -6,6 +6,7 @@ export const RETIRED_TABLE_STORAGE_KEY = "tarot-atelier:spread-session";
 export const SPREAD_TEMPLATE_STORAGE_KEY = "tarot-atelier:spread-templates";
 export const READING_HISTORY_STORAGE_KEY = "tarot-atelier:reading-history";
 export const SOUND_PREFERENCE_STORAGE_KEY = "tarot-atelier:sound";
+export const LANGUAGE_PREFERENCE_STORAGE_KEY = "tarot-atelier:language";
 export const DECK_PREFERENCE_STORAGE_KEY = "tarot-atelier:deck";
 export const SEEN_DECKS_STORAGE_KEY = "tarot-atelier:seen-decks";
 

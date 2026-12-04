@@ -3,6 +3,7 @@ import {
   DECK_SCHEMA_VERSION,
   type CardCategory,
   type CardDefinition,
+  type CardText,
   type DeckManifest,
   type LocalizedName,
   type TarotRank,
@@ -50,6 +51,41 @@ export class DeckManifestError extends Error {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readKeywords(
+  value: unknown,
+  path: string,
+  issues: string[],
+): readonly string[] {
+  const keywords = Array.isArray(value)
+    ? value.filter(
+        (keyword): keyword is string =>
+          typeof keyword === "string" && keyword.trim().length > 0,
+      )
+    : [];
+  if (!Array.isArray(value) || keywords.length !== value.length) {
+    issues.push(`${path} must contain only non-empty strings`);
+  }
+  return keywords;
+}
+
+/** A card's text in another language, when the manifest gives one. */
+function readCardText(
+  value: unknown,
+  path: string,
+  issues: string[],
+): CardText | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) {
+    issues.push(`${path} must be an object when provided`);
+    return undefined;
+  }
+  return {
+    keywords: readKeywords(value.keywords, `${path}.keywords`, issues),
+    uprightMeaning: readRequiredString(value, "uprightMeaning", path, issues),
+    reversedMeaning: readRequiredString(value, "reversedMeaning", path, issues),
+  };
 }
 
 function readRequiredString(
@@ -134,16 +170,8 @@ function readCard(
       }
     : { face: "", back: "" };
 
-  const keywordValue = value.keywords;
-  const keywords = Array.isArray(keywordValue)
-    ? keywordValue.filter(
-        (keyword): keyword is string =>
-          typeof keyword === "string" && keyword.trim().length > 0,
-      )
-    : [];
-  if (!Array.isArray(keywordValue) || keywords.length !== keywordValue.length) {
-    issues.push(`${path}.keywords must contain only non-empty strings`);
-  }
+  const keywords = readKeywords(value.keywords, `${path}.keywords`, issues);
+  const english = readCardText(value.english, `${path}.english`, issues);
 
   const category = value.category;
   if (
@@ -188,6 +216,7 @@ function readCard(
     keywords,
     uprightMeaning: readRequiredString(value, "uprightMeaning", path, issues),
     reversedMeaning: readRequiredString(value, "reversedMeaning", path, issues),
+    ...(english === undefined ? {} : { english }),
     category: category as CardCategory,
     sequence: sequence as number,
     ...(suit === undefined ? {} : { suit: suit as TarotSuit }),

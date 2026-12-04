@@ -12,7 +12,15 @@ import {
   inSection,
   type CardSection,
 } from "@/presentation/components/codex/cardFilters";
-import { CODEX_COPY } from "@/presentation/components/codex/codexCopy";
+import {
+  cardTextIn,
+  nameIn,
+} from "@/presentation/components/codex/cardInLanguage";
+import {
+  CODEX_COPY,
+  type CodexCopy,
+} from "@/presentation/components/codex/codexCopy";
+import { useBookLanguage } from "@/presentation/components/book/bookLanguage";
 import { DeckPicker } from "@/presentation/components/codex/DeckPicker";
 import { useNewDecks } from "@/presentation/components/codex/useNewDecks";
 import { CatalogCardArt } from "@/presentation/components/library/CatalogCardArt";
@@ -36,6 +44,8 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
   const [side, setSide] = useState<CardSide>("face");
   const [orientation, setOrientation] = useState<Orientation>("upright");
   const catalogTitleId = useId();
+  const { language } = useBookLanguage();
+  const copy = CODEX_COPY[language];
 
   const deck = registry.get(deckId) ?? initialDeck;
   const card = deck.getCard(cardId) ?? deck.cards[0];
@@ -65,69 +75,79 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
     setOrientation("upright");
   };
 
-  if (!card) return <p role="status">{CODEX_COPY.emptyDeck}</p>;
+  if (!card) return <p role="status">{copy.emptyDeck}</p>;
+  const text = cardTextIn(card, language);
 
   return (
     <div className="codex paper-surface" data-layout={layout}>
-      <section className="codex__card" aria-label={CODEX_COPY.cardLabel}>
+      <section className="codex__card" aria-label={copy.cardLabel}>
         <div className="codex__card-body">
           <div className="codex__art">
             <CardArtwork card={card} side={side} orientation={orientation} />
           </div>
           <div className="codex__copy">
-            <h2 className="codex__name">{card.name.zhHant}</h2>
+            <h2 className="codex__name" lang={language}>
+              {nameIn(card.name, language)}
+            </h2>
             <p className="codex__english">
-              <span lang="en">{card.name.en}</span> · {kindOf(card)}
+              {language === "zh-Hant" && (
+                <>
+                  <span lang="en">{card.name.en}</span> ·{" "}
+                </>
+              )}
+              {kindOf(card, copy)}
             </p>
-            <p className="codex__keywords" aria-label={CODEX_COPY.keywords}>
-              {card.keywords.join(" · ")}
+            <p
+              className="codex__keywords"
+              lang={text.language}
+              aria-label={copy.keywords}
+            >
+              {text.keywords.join(" · ")}
             </p>
-            <dl className="codex__meanings">
+            <dl className="codex__meanings" lang={text.language}>
               <div>
-                <dt>{CODEX_COPY.upright}</dt>
-                <dd>{card.uprightMeaning}</dd>
+                <dt>{copy.upright}</dt>
+                <dd>{text.uprightMeaning}</dd>
               </div>
               <div data-unavailable={!reversible || undefined}>
-                <dt>{CODEX_COPY.reversed}</dt>
-                <dd>
-                  {reversible ? card.reversedMeaning : CODEX_COPY.noReversals}
-                </dd>
+                <dt>{copy.reversed}</dt>
+                <dd>{reversible ? text.reversedMeaning : copy.noReversals}</dd>
               </div>
             </dl>
           </div>
         </div>
         <div className="codex__toggles">
-          <div role="group" aria-label={CODEX_COPY.sideLabel}>
+          <div role="group" aria-label={copy.sideLabel}>
             <BookFloatButton
-              label={CODEX_COPY.faceLabel}
+              label={copy.faceLabel}
               pressed={side === "face"}
               onPress={() => setSide("face")}
             >
-              <span lang="en">{CODEX_COPY.face}</span>
+              <span lang="en">{copy.face}</span>
             </BookFloatButton>
             <BookFloatButton
-              label={CODEX_COPY.backLabel}
+              label={copy.backLabel}
               pressed={side === "back"}
               onPress={() => setSide("back")}
             >
-              <span lang="en">{CODEX_COPY.back}</span>
+              <span lang="en">{copy.back}</span>
             </BookFloatButton>
           </div>
-          <div role="group" aria-label={CODEX_COPY.orientationLabel}>
+          <div role="group" aria-label={copy.orientationLabel}>
             <BookFloatButton
-              label={CODEX_COPY.upright}
+              label={copy.upright}
               pressed={orientation === "upright"}
               onPress={() => setOrientation("upright")}
             >
-              <span lang="en">{CODEX_COPY.uprightEnglish}</span>
+              <span lang="en">{copy.uprightEnglish}</span>
             </BookFloatButton>
             <BookFloatButton
-              label={CODEX_COPY.reversed}
+              label={copy.reversed}
               pressed={orientation === "reversed"}
               disabled={!reversible}
               onPress={() => setOrientation("reversed")}
             >
-              <span lang="en">{CODEX_COPY.reversedEnglish}</span>
+              <span lang="en">{copy.reversedEnglish}</span>
             </BookFloatButton>
           </div>
         </div>
@@ -135,10 +155,12 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
 
       <section className="codex__catalog" aria-labelledby={catalogTitleId}>
         <h2 id={catalogTitleId} className="sr-only">
-          {CODEX_COPY.catalogTitle}
+          {copy.catalogTitle}
         </h2>
         {decks.length > 1 && (
           <DeckPicker
+            copy={copy}
+            language={language}
             decks={decks}
             current={deck}
             newDeckIds={newDeckIds}
@@ -149,16 +171,16 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
           {sectioned &&
             CARD_SECTIONS.map((item) => (
               <button
-                key={item.id}
+                key={item}
                 type="button"
                 className="codex__tab"
-                aria-pressed={section === item.id}
-                onClick={() => setSection(item.id)}
+                aria-pressed={section === item}
+                onClick={() => setSection(item)}
               >
-                {item.label}
+                {copy.sections[item]}
               </button>
             ))}
-          <span className="codex__count">{CODEX_COPY.count(shown.length)}</span>
+          <span className="codex__count">{copy.count(shown.length)}</span>
         </div>
         <div className="codex__grid-frame">
           <div className="codex__grid">
@@ -169,7 +191,11 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
                 className="codex__thumb"
                 data-testid="catalog-card"
                 data-card-id={candidate.id}
-                aria-label={`${candidate.name.zhHant} ${candidate.name.en}`}
+                aria-label={
+                  language === "en"
+                    ? candidate.name.en
+                    : `${candidate.name.zhHant} ${candidate.name.en}`
+                }
                 aria-pressed={card.id === candidate.id}
                 onClick={() => chooseCard(candidate)}
               >
@@ -179,8 +205,8 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
           </div>
         </div>
         <p className="codex__credit">
-          {deck.manifest.name.zhHant} · {deck.manifest.artist} ·{" "}
-          {reversible ? CODEX_COPY.reversible : CODEX_COPY.uprightOnly} ·{" "}
+          {nameIn(deck.manifest.name, language)} · {deck.manifest.artist} ·{" "}
+          {reversible ? copy.reversible : copy.uprightOnly} ·{" "}
           {deck.manifest.license}
         </p>
       </section>
@@ -189,8 +215,7 @@ export function Codex({ layout }: { readonly layout: PageLayout }) {
 }
 
 /** What kind of card it is: the major arcana, a suit, or a deck's own. */
-function kindOf(card: CardDefinition): string {
-  if (card.category === "major") return CODEX_COPY.majorArcana;
-  const suit = CARD_SECTIONS.find((item) => item.id === card.suit);
-  return suit ? suit.label : CODEX_COPY.ownCard;
+function kindOf(card: CardDefinition, copy: CodexCopy): string {
+  if (card.category === "major") return copy.majorArcana;
+  return card.suit ? copy.suits[card.suit] : copy.ownCard;
 }

@@ -1,3 +1,4 @@
+import type { SiteLanguage } from "@/application/use-cases/languagePreference";
 import type {
   SpreadTemplate,
   TemplateLibrary,
@@ -9,26 +10,10 @@ import {
   RECORDS,
   type BookPlace,
 } from "@/presentation/components/book/bookPlace";
-
-/**
- * The book's English chapter titles for the built-in spreads, by template id.
- * A spread the reader saved keeps the name they gave it.
- */
-export const BUILT_IN_CHAPTER_TITLES: Readonly<Record<string, string>> =
-  Object.freeze({
-    "single-card": "The Single Card",
-    "three-card": "The Three Cards",
-    "five-card": "The Cross",
-    circle: "The Circle",
-  });
-
-/** The letter's page, before the chapters; the tab reaches it. */
-export const LETTER_TITLE = "The Letter";
-
-export const APPENDIX_TITLES = Object.freeze({
-  codex: "The Codex",
-  records: "The Records",
-});
+import {
+  BOOK_TITLES,
+  BUILT_IN_CHAPTER_TITLES,
+} from "@/presentation/components/book/bookTitles";
 
 export type ContentsSection = "oracle" | "spreads" | "appendix";
 export type TitleLanguage = "en" | "zh-Hant";
@@ -59,7 +44,12 @@ export function runningHeadFor(entry: ContentsEntry): string {
   return numeral ? `${numeral} · ${entry.title}` : entry.title;
 }
 
-export function chapterTitle(template: SpreadTemplate): string {
+/** A spread's chapter title: its English title, or its name in Chinese. */
+export function chapterTitle(
+  template: SpreadTemplate,
+  language: SiteLanguage,
+): string {
+  if (language === "zh-Hant") return template.name;
   return BUILT_IN_CHAPTER_TITLES[template.id] ?? template.name;
 }
 
@@ -70,12 +60,14 @@ export function chapterTitle(template: SpreadTemplate): string {
  */
 export function contentsFor(
   library: TemplateLibrary,
+  language: SiteLanguage,
 ): readonly ContentsEntry[] {
+  const titles = BOOK_TITLES[language];
   const chapters: ContentsEntry[] = library.map((template, index) => ({
     place: chapter(template.id),
     numeral: `${toRoman(index + 1)}.`,
-    title: chapterTitle(template),
-    titleLanguage: titleLanguageOf(chapterTitle(template)),
+    title: chapterTitle(template, language),
+    titleLanguage: titleLanguageOf(chapterTitle(template, language)),
     page: FIRST_CHAPTER_PAGE + index * PAGES_PER_CHAPTER,
     section: "spreads",
   }));
@@ -84,16 +76,16 @@ export function contentsFor(
     {
       place: CODEX,
       numeral: `${toRoman(library.length + 1)}.`,
-      title: APPENDIX_TITLES.codex,
-      titleLanguage: "en",
+      title: titles.codex,
+      titleLanguage: language,
       page: codexPage,
       section: "appendix",
     },
     {
       place: RECORDS,
       numeral: `${toRoman(library.length + 2)}.`,
-      title: APPENDIX_TITLES.records,
-      titleLanguage: "en",
+      title: titles.records,
+      titleLanguage: language,
       page: codexPage + CODEX_PAGES,
       section: "appendix",
     },
@@ -101,8 +93,8 @@ export function contentsFor(
   const letter: ContentsEntry = {
     place: LETTER,
     numeral: "",
-    title: LETTER_TITLE,
-    titleLanguage: "en",
+    title: titles.letter,
+    titleLanguage: language,
     page: LETTER_PAGE,
     section: "oracle",
   };

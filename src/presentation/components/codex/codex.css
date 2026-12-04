@@ -69,6 +69,11 @@
   text-align: justify;
 }
 
+/* English set justified in a narrow column opens wide gaps between words. */
+.codex__meanings:lang(en) dd {
+  text-align: start;
+}
+
 .codex__meanings div[data-unavailable] {
   color: var(--book-ink-soft);
 }
