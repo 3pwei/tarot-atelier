@@ -159,7 +159,6 @@
   display: flex;
   flex-direction: column;
   padding: 26px var(--book-page-inline) 14px;
-  border-radius: 4px 10px 10px 4px;
   background:
     var(--book-page-spine, none), var(--book-grain),
     radial-gradient(
@@ -184,7 +183,6 @@
 }
 
 .book-page[data-side="left"] {
-  border-radius: 10px 4px 4px 10px;
   background:
     var(--book-grain),
     radial-gradient(

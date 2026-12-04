@@ -39,10 +39,18 @@ The other scenarios (home, vortex, wheel, burn, table) are unchanged from the bo
 - While pages turn, a chapter or the appendix is blank paper; its title and table appear together once the turn ends.
 - Follow-up: a lighter desktop leaf and riffle (smaller windows, fewer sheets) if they are felt to stutter on real machines with a GPU.
 
-## Amendment 2026-12-04: straight page edges
+## Amendment 2026-12-04: straight edges, square corners
 
 Pages had torn edges, cut by a CSS mask on each page and on the blank leaf. The paper a turn paints for itself (the leaf's back, the page it uncovers, the curled verso, a riffle's sheets) had none, so edges went straight mid-turn and torn again on landing. Masking those surfaces too (PR #79) made turns visibly stutter on the owner's desktop: a mask is composited on every frame, for every moving layer.
 
-So no paper is masked any more. Every page, still or turning, has the same straight, rounded edge, and age comes only from the paper's colour, its darkened, burnt rim and its grain. Those are painted once into each layer.
+The same was true of corners. Pages were rounded, but most turning paper was square, so corners went sharp mid-turn. Rounding every layer kept turns no faster than before. Several turning layers clip a printed copy of a page, and a rounded clip costs every frame.
 
-Measured at 4× CPU throttling on desktop (fps, the mean of two to four runs): a single turn went from about 28 to about 34, and a riffle from about 30 to about 32.
+So paper is never masked or rounded any more. Every page and every sheet of a turn, still or moving, has the same straight edge and square corner. Age comes only from the paper's colour, its darkened, burnt rim and its grain, which are painted once into each layer. The cover keeps its rounded leather corners.
+
+Measured on desktop at 4× CPU throttling (fps, mean of two to four runs):
+
+|                                      | Single turn | Riffle   |
+| ------------------------------------ | ----------- | -------- |
+| Torn edges, round corners (before)   | about 28    | about 30 |
+| Straight edges, round corners        | about 35    | about 35 |
+| Straight edges, square corners (now) | about 45    | about 40 |
