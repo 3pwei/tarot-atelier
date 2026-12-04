@@ -156,6 +156,15 @@ describe("AtelierBook", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps a link to the privacy notes at the foot of the contents", async () => {
+    renderBook();
+    await openToContents();
+    expect(screen.getByRole("link", { name: "隱私說明" })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+  });
+
   it("goes back to the contents from a chapter", async () => {
     renderBook();
     const cross = await openToContents();

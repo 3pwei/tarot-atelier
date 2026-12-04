@@ -353,4 +353,11 @@ describe("ReadingPanel", () => {
       screen.queryByRole("button", { name: "再試一次" }),
     ).not.toBeInTheDocument();
   });
+  it("says the questions are not kept, linking to the privacy notes", () => {
+    render(<Harness requester={realRequester()} />);
+    expect(
+      screen.getByText(/不會被保存，也不會拿去訓練 AI/u),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "隱私說明" })).toBeInTheDocument();
+  });
 });

@@ -1,0 +1,94 @@
+/* The privacy notes: one sheet of the book's paper laid on the desk. */
+.privacy-page {
+  align-items: start;
+  padding-block: 24px;
+}
+
+.privacy-sheet {
+  width: min(100%, 34rem);
+  padding: 20px var(--book-page-inline) 28px;
+  line-height: 1.8;
+}
+
+.privacy-sheet__back {
+  color: var(--book-ink-soft);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.privacy-sheet__back:hover,
+.privacy-sheet__back:focus-visible {
+  text-decoration: underline;
+}
+
+.privacy-sheet__head {
+  margin: var(--book-space-2) 0 var(--book-space-2);
+  padding-bottom: var(--book-space-2);
+  border-bottom: 1px solid rgba(61, 42, 24, 0.35);
+  text-align: center;
+}
+
+.privacy-sheet__head h1 {
+  margin: 0;
+  font-family: var(--book-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.privacy-sheet__head p {
+  margin: 4px 0 0;
+  color: var(--book-ink-soft);
+}
+
+.privacy-sheet__section + .privacy-sheet__section {
+  margin-top: var(--book-space-2);
+}
+
+/* Headings in the indigo ink of a reading's headings. */
+.privacy-sheet__section h2 {
+  margin: 0;
+  color: var(--book-ink-indigo);
+  font-family: var(--book-text);
+  font-size: 1.05rem;
+}
+
+.privacy-sheet__section p {
+  margin: 2px 0 0;
+  color: var(--book-ink);
+  font-size: 0.95rem;
+}
+
+.privacy-sheet__updated {
+  margin: var(--book-space-3) 0 0;
+  color: var(--book-ink-soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The line under the letter and the reading, with its link. */
+.privacy-note {
+  margin: 0;
+  color: var(--book-ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.privacy-link {
+  margin-left: 0.35em;
+  color: var(--book-ink-indigo);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* On the contents page, a quiet link at the foot. */
+.book-contents__privacy {
+  margin: var(--book-space-1) 0 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+.book-contents__privacy .privacy-link {
+  margin-left: 0;
+  color: var(--book-ink-soft);
+}
